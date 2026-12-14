@@ -1316,9 +1316,7 @@
     }
 
     html, body {
-  overscroll-behavior: none;
   overscroll-behavior-y: none;
-  touch-action: pan-x pan-y; /* Evita gestos especiales del navegador sin bloquear el scroll normal */
   }
 
 #ptr-indicator {
@@ -1364,9 +1362,7 @@
   </style>
 </head>
 <body>
-  <div id="ptr-indicator" aria-hidden="true">
-  <div id="ptr-spinner"></div>
-</div>
+  
   <div class="ptr-indicador" id="ptrIndicador" aria-hidden="true">
     <svg class="ptr-icono" id="ptrIcono" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
     <div class="iosActivity pequena" id="ptrSpinner" style="display:none;" aria-hidden="true">
@@ -3818,81 +3814,6 @@
       document.addEventListener('touchcancel', finalizarGesto, { passive: true });
     })();
 
-  (function initCustomPullToRefresh() {
-  const indicator = document.getElementById('ptr-indicator');
-  const spinner = document.getElementById('ptr-spinner');
-  if (!indicator || !spinner) return;
-
-  let startY = 0;
-  let currentY = 0;
-  let pulling = false;
-  let refreshing = false;
-  const THRESHOLD = 85;
-
-  function getScrollTop() {
-    return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-  }
-
-  document.addEventListener('touchstart', (e) => {
-    if (getScrollTop() <= 0 && !refreshing && e.touches.length === 1) {
-      startY = e.touches[0].clientY;
-      currentY = startY;
-      pulling = true;
-      indicator.style.transition = 'none';
-    }
-  }, { passive: true, capture: true });
-
-  document.addEventListener('touchmove', (e) => {
-    if (!pulling || refreshing) return;
-    currentY = e.touches[0].clientY;
-    const diff = currentY - startY;
-
-    if (diff > 5 && getScrollTop() <= 0) {
-      if (e.cancelable) e.preventDefault(); // Bloquea la ruedita Material You de Android
-      const pullDistance = Math.min(diff * 0.45, 110);
-      indicator.classList.add('visible');
-      indicator.style.top = `${pullDistance - 42}px`;
-      spinner.style.transform = `rotate(${pullDistance * 4}deg)`;
-    } else if (diff < 0) {
-      pulling = false;
-      indicator.classList.remove('visible');
-      indicator.style.top = '-60px';
-    }
-  }, { passive: false, capture: true });
-
-  document.addEventListener('touchend', async () => {
-    if (!pulling || refreshing) return;
-    pulling = false;
-    const diff = currentY - startY;
-    indicator.style.transition = 'top 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s';
-
-    if (diff * 0.45 >= THRESHOLD * 0.45 && getScrollTop() <= 0) {
-      refreshing = true;
-      indicator.style.top = '18px';
-      indicator.classList.add('loading');
-
-      if (typeof cargarDatosIniciales === 'function') {
-        try {
-          await cargarDatosIniciales();
-        } finally {
-          resetIndicator();
-        }
-      } else {
-        setTimeout(() => location.reload(), 350);
-      }
-    } else {
-      resetIndicator();
-    }
-  }, { passive: true, capture: true });
-
-  function resetIndicator() {
-    refreshing = false;
-    indicator.classList.remove('loading', 'visible');
-    indicator.style.top = '-60px';
-    startY = 0;
-    currentY = 0;
-  }
-})();
     
   </script>
 </body>
