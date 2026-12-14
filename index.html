@@ -58,6 +58,12 @@
   </iframe>
 
   <script>
+
+    window.addEventListener('message', function (e) {
+    if (e.data && e.data.tipo === 'LCDP_RECARGAR') {
+      window.location.reload();
+    }
+  });
     (function () {
       // Reemplaza por tu URL /exec de Google Apps Script
       var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8NVe-bAFKzaToR2vhb-EKCaC8g82Es1FBLBtjtgSpkbmU2LdlZRZbURAVmzGGbEdmGg/exec";
