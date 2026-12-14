@@ -1316,7 +1316,7 @@
     }
 
     html, body {
-  overscroll-behavior-y: contain; /* Evita la animación nativa de Chrome/Android */
+  overscroll-behavior-y: none; /* Evita la animación nativa de Chrome/Android */
 }
 
 #ptr-indicator {
@@ -3842,6 +3842,7 @@
 
     if (diff > 0 && window.scrollY <= 0) {
       // Resistencia elástica suave
+      if (e.cancelable) e.preventDefault();
       const pullDistance = Math.min(diff * 0.45, 110);
       indicator.classList.add('visible');
       indicator.style.top = `${pullDistance - 42}px`;
@@ -3851,7 +3852,7 @@
       indicator.classList.remove('visible');
       indicator.style.top = '-60px';
     }
-  }, { passive: true });
+  }, { passive: false });
 
   window.addEventListener('touchend', async () => {
     if (!pulling || refreshing) return;
