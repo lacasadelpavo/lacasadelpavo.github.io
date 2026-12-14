@@ -3787,23 +3787,9 @@
           texto.textContent = 'Actualizando...';
           indicador.style.transform = 'translate(-50%, 16px) scale(1)';
 
-          if (window.CatalogoApp) CatalogoApp.reiniciarEstado();
-          iniciarAplicacion(true).finally(function () {
-            if ($('vistaMapa').classList.contains('activa')) {
-              MapaApp.cargarZonasSiHaceFalta(true);
-            } else if ($('vistaCatalogo').classList.contains('activa')) {
-              CatalogoApp.cargarSiHaceFalta();
-            }
-            setTimeout(function () {
-              recargando = false;
-              icono.style.display = '';
-              spinner.style.display = 'none';
-              indicador.classList.remove('listo');
-              texto.textContent = 'Desliza para actualizar';
-              indicador.style.opacity = '0';
-              indicador.style.transform = 'translate(-50%, -48px) scale(0.9)';
-            }, 300);
-          });
+          setTimeout(function () {
+            window.location.reload();
+          }, 250);
         } else {
           indicador.style.opacity = '0';
           indicador.style.transform = 'translate(-50%, -48px) scale(0.9)';
