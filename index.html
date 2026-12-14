@@ -5,22 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
   <title>La Casa Del Pavo</title>
 
-  <!-- 1. Icono de la pestaña del navegador (logo sin fondo) -->
+  <!-- 1. Icono de la pestaña del navegador -->
   <link rel="icon" type="image/png" href="logo.png">
-  <link rel="apple-touch-icon" href="preview.jpg">
+  <link rel="apple-touch-icon" href="preview.png">
 
-  <meta property="og:title" content="🦃 La Casa Del Pavo | Catálogo y Cobertura">
-  <meta property="og:description" content="Consulta nuestro catálogo, precios, sedes y zonas de domicilio.">
-  <meta property="og:image" content="https://lacasadelpavo.github.io/preview.jpg">
-  <meta property="og:image:secure_url" content="https://lacasadelpavo.github.io/preview.jpg">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:url" content="https://lacasadelpavo.github.io/">
-  <meta property="og:type" content="website"><link rel="apple-touch-icon" href="preview.png">
-
-  <!-- 2. Vista previa de WhatsApp (logo con fondo blanco de 110 KB) -->
+  <!-- 2. Vista previa de WhatsApp -->
   <meta property="og:title" content="🦃 La Casa Del Pavo | Catálogo y Cobertura">
   <meta property="og:description" content="Consulta nuestro catálogo, precios, sedes y zonas de domicilio.">
   <meta property="og:image" content="https://lacasadelpavo.github.io/preview.png">
+  <meta property="og:image:secure_url" content="https://lacasadelpavo.github.io/preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="600">
   <meta property="og:image:height" content="600">
@@ -33,6 +26,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background-color: #F5F5F7;
       font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
     }
@@ -58,21 +52,16 @@
   </iframe>
 
   <script>
-
     window.addEventListener('message', function (e) {
-    if (e.data && e.data.tipo === 'LCDP_RECARGAR') {
-      window.location.reload();
-    }
-  });
+      if (e.data && e.data.tipo === 'LCDP_RECARGAR') {
+        window.location.reload();
+      }
+    });
+
     (function () {
-      // Reemplaza por tu URL /exec de Google Apps Script
       var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8NVe-bAFKzaToR2vhb-EKCaC8g82Es1FBLBtjtgSpkbmU2LdlZRZbURAVmzGGbEdmGg/exec";
-
-      // Reenvía automáticamente parámetros como ?vista=catalogo o ?linea=1 al script
       var query = window.location.search || "";
-      var destino = APPS_SCRIPT_URL + query;
-
-      document.getElementById("appFrame").src = destino;
+      document.getElementById("appFrame").src = APPS_SCRIPT_URL + query;
     })();
   </script>
 </body>
