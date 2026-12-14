@@ -51,17 +51,24 @@
     referrerpolicy="no-referrer-when-downgrade">
   </iframe>
 
-  <script>
-    window.addEventListener('message', function (e) {
-      if (e.data && e.data.tipo === 'LCDP_RECARGAR') {
-        window.location.reload();
-      }
-    });
-
+<script>
     (function () {
       var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8NVe-bAFKzaToR2vhb-EKCaC8g82Es1FBLBtjtgSpkbmU2LdlZRZbURAVmzGGbEdmGg/exec";
-      var query = window.location.search || "";
-      document.getElementById("appFrame").src = APPS_SCRIPT_URL + query;
+      var frame = document.getElementById("appFrame");
+
+      function cargarFrame() {
+        var query = window.location.search || "";
+        // Se añade un timestamp interno opcional o se reasigna la URL para forzar recarga limpia del iframe
+        frame.src = APPS_SCRIPT_URL + query;
+      }
+
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.tipo === 'LCDP_RECARGAR') {
+          cargarFrame();
+        }
+      });
+
+      cargarFrame();
     })();
   </script>
 </body>
