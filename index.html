@@ -7,6 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>La Casa del Pavo · Centro de Distribución</title>
+  <link rel="preconnect" href="https://script.google.com">
   <style>
     :root {
       color-scheme: light dark;
@@ -36,7 +37,7 @@
       height: 100%;
       background: var(--bg);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
       overflow: hidden;
     }
     #appFrame {
@@ -45,95 +46,128 @@
       border: 0;
       display: block;
     }
-    #pantallaRescate {
+    #pantallaCarga {
       position: fixed;
       inset: 0;
+      z-index: 9999;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 24px;
       background: var(--bg);
-      z-index: 9999;
     }
-    #pantallaRescate.visible { display: flex; }
-    .tarjetaRescate {
+    #pantallaCarga.visible { display: flex; }
+    .tarjetaCarga {
       width: 100%;
       max-width: 380px;
       background: var(--surface);
       border-radius: 26px;
-      padding: 28px 22px;
+      padding: 32px 22px 26px;
       text-align: center;
-      box-shadow: 0 14px 36px rgba(0,0,0,.16), 0 0 0 1px var(--line);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, .16), 0 0 0 1px var(--line);
     }
-    .tarjetaRescate h2 {
+    .spinner {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      border: 3px solid var(--line);
+      border-top-color: var(--brand);
+      animation: giro .8s linear infinite;
+    }
+    @keyframes giro { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+    .tarjetaCarga h2 {
       margin: 0 0 8px;
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 700;
     }
-    .tarjetaRescate p {
-      margin: 0 0 20px;
-      font-size: 14.5px;
+    .tarjetaCarga p {
+      margin: 0;
+      font-size: 17px;
       line-height: 1.45;
       color: var(--ink-2);
     }
-    .btnRescate {
+    #accionesCarga { margin-top: 20px; display: none; }
+    #accionesCarga.visible { display: block; }
+    .btn {
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
-      height: 48px;
+      height: 54px;
       border-radius: 999px;
       border: none;
       font: inherit;
-      font-size: 15px;
+      font-size: 17px;
       font-weight: 600;
       text-decoration: none;
-      cursor: pointer;
       margin-top: 10px;
     }
-    .btnAbrirDirecto { background: var(--brand); color: #fff; }
-    .btnReintentar { background: transparent; color: var(--brand); border: 1.5px solid var(--line); }
-    .btnWaRescate { background: var(--wa); color: #fff; }
+    .btnPrim { background: var(--brand); color: #fff; }
+    .btnWa { background: var(--wa); color: #fff; display: none; }
   </style>
 </head>
 <body>
   <iframe id="appFrame" allow="geolocation" title="La Casa del Pavo"></iframe>
 
-  <div id="pantallaRescate" role="alert">
-    <div class="tarjetaRescate">
+  <div id="pantallaCarga" class="visible" role="status" aria-live="polite">
+    <div class="tarjetaCarga">
+      <div class="spinner" aria-hidden="true"></div>
       <h2>La Casa del Pavo</h2>
-      <p>Tu navegador bloqueó la vista integrada por configuración de cuentas de Google. Ábrelo directamente aquí:</p>
-      <a id="btnAbrirDirecto" class="btnRescate btnAbrirDirecto" href="#" rel="noopener noreferrer">Abrir portal</a>
-      <button type="button" id="btnReintentar" class="btnRescate btnReintentar">Reintentar aquí</button>
-      <a id="btnWaRescate" class="btnRescate btnWaRescate" href="#" style="display:none;">Volver a WhatsApp</a>
+      <p id="textoCarga">Cargando, un momento por favor…</p>
+      <div id="accionesCarga">
+        <a id="btnAbrirDirecto" class="btn btnPrim" href="#" rel="noopener">Abrir ahora</a>
+        <a id="btnWa" class="btn btnWa" href="#">Volver a WhatsApp</a>
+      </div>
     </div>
   </div>
 
   <script>
     (function () {
-      // REEMPLAZA ESTA URL POR LA URL /exec DE TU WEB APP DE APPS SCRIPT
+      // PEGA AQUÍ la URL /exec de tu implementación de Apps Script
       const URL_APPS_SCRIPT = 'https://script.google.com/macros/s/TU_DEPLOYMENT_ID/exec';
 
+      const MS_AVISO = 5000;       // aparece el botón "Abrir ahora"
+      const MS_DIRECTO = 10000;    // si no cargó, abre la app directo (sin iframe)
+      const HORAS_RECORDAR = 12;   // cuánto recuerda que este celular necesita modo directo
+      const CLAVE_MODO = 'lcdp_modo_directo';
+
       const frame = document.getElementById('appFrame');
-      const rescate = document.getElementById('pantallaRescate');
+      const pantalla = document.getElementById('pantallaCarga');
+      const textoCarga = document.getElementById('textoCarga');
+      const acciones = document.getElementById('accionesCarga');
       const btnDirecto = document.getElementById('btnAbrirDirecto');
-      const btnReintentar = document.getElementById('btnReintentar');
-      const btnWa = document.getElementById('btnWaRescate');
+      const btnWa = document.getElementById('btnWa');
 
       let appConfirmada = false;
-      let timerRescate = null;
+      let timerAviso = null;
+      let timerDirecto = null;
 
+      // ---------- Memoria del modo directo ----------
+      function modoDirectoActivo() {
+        try {
+          const t = Number(localStorage.getItem(CLAVE_MODO));
+          return !!t && (Date.now() - t) < HORAS_RECORDAR * 3600 * 1000;
+        } catch (e) { return false; }
+      }
+      function guardarModoDirecto() {
+        try { localStorage.setItem(CLAVE_MODO, String(Date.now())); } catch (e) {}
+      }
+      function olvidarModoDirecto() {
+        try { localStorage.removeItem(CLAVE_MODO); } catch (e) {}
+      }
+
+      // ---------- URLs ----------
       function obtenerParametrosLimpios() {
         const entrada = new URLSearchParams(window.location.search);
         const salida = new URLSearchParams();
-        const permitidos = ['wa', 'tel', 'linea', 'line', 'vista', 'v'];
-        permitidos.forEach(function (k) {
+        ['wa', 'tel', 'linea', 'line', 'vista', 'v'].forEach(function (k) {
           const val = entrada.get(k);
           if (val && val.trim()) salida.set(k, val.trim());
         });
         return salida;
       }
-
       function construirUrlDestino(conCacheBuster) {
         const params = obtenerParametrosLimpios();
         if (conCacheBuster) params.set('_r', String(Date.now()));
@@ -141,8 +175,19 @@
         return URL_APPS_SCRIPT + (qs ? '?' + qs : '');
       }
 
-      function configurarRescate(urlDirecta) {
-        btnDirecto.href = urlDirecta;
+      // ---------- Modo directo (sin iframe) ----------
+      function irDirecto(recordar) {
+        if (recordar) guardarModoDirecto();
+        window.location.replace(construirUrlDestino(false));
+      }
+
+      // ---------- Pantalla de carga ----------
+      function limpiarTimers() {
+        clearTimeout(timerAviso);
+        clearTimeout(timerDirecto);
+      }
+      function configurarAcciones() {
+        btnDirecto.href = construirUrlDestino(false);
         const p = obtenerParametrosLimpios();
         const wa = (p.get('wa') || p.get('tel') || '').replace(/[^\d]/g, '');
         if (wa.length >= 10) {
@@ -150,39 +195,58 @@
           btnWa.style.display = 'flex';
         }
       }
+      function mostrarCarga() {
+        textoCarga.textContent = 'Cargando, un momento por favor…';
+        acciones.classList.remove('visible');
+        pantalla.classList.add('visible');
+      }
+      function ocultarCarga() {
+        pantalla.classList.remove('visible');
+      }
 
       function cargarFrame(forzarRecarga) {
         appConfirmada = false;
-        rescate.classList.remove('visible');
-        clearTimeout(timerRescate);
+        limpiarTimers();
+        mostrarCarga();
+        configurarAcciones();
+        frame.src = construirUrlDestino(forzarRecarga);
 
-        const urlFinal = construirUrlDestino(forzarRecarga);
-        configurarRescate(construirUrlDestino(false));
-        frame.src = urlFinal;
+        timerAviso = setTimeout(function () {
+          if (appConfirmada) return;
+          textoCarga.textContent = 'Está tardando un poquito, ya casi…';
+          acciones.classList.add('visible');
+        }, MS_AVISO);
 
-        // Si en 4.5 s Apps Script no envía LCDP_LISTA (ej. pantalla de error de Drive), mostrar rescate
-        timerRescate = setTimeout(function () {
-          if (!appConfirmada) {
-            rescate.classList.add('visible');
-          }
-        }, 4500);
+        timerDirecto = setTimeout(function () {
+          if (!appConfirmada) irDirecto(true);
+        }, MS_DIRECTO);
       }
 
+      // ---------- Mensajes desde la app ----------
+      function origenValido(origin) {
+        return /^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/i.test(String(origin || ''));
+      }
       window.addEventListener('message', function (e) {
+        if (!origenValido(e.origin)) return;
         if (!e.data || typeof e.data !== 'object') return;
         if (e.data.tipo === 'LCDP_LISTA') {
           appConfirmada = true;
-          clearTimeout(timerRescate);
-          rescate.classList.remove('visible');
+          limpiarTimers();
+          olvidarModoDirecto();
+          ocultarCarga();
         } else if (e.data.tipo === 'LCDP_RECARGAR') {
           cargarFrame(true);
         }
       });
+      btnDirecto.addEventListener('click', guardarModoDirecto);
 
-      btnReintentar.addEventListener('click', function () {
-        cargarFrame(true);
-      });
-
+      // ---------- Arranque ----------
+      // ?modo=directo fuerza abrir sin iframe · ?modo=iframe ignora la memoria
+      const modo = new URLSearchParams(window.location.search).get('modo');
+      if (modo === 'directo' || (modo !== 'iframe' && modoDirectoActivo())) {
+        irDirecto(false);
+        return;
+      }
       cargarFrame(false);
     })();
   </script>
