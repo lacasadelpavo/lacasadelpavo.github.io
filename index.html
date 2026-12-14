@@ -1,74 +1,189 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" translate="no">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
-  <title>La Casa Del Pavo</title>
-
-  <!-- 1. Icono de la pestaña del navegador -->
-  <link rel="icon" type="image/png" href="logo.png">
-  <link rel="apple-touch-icon" href="preview.png">
-
-  <!-- 2. Vista previa de WhatsApp -->
-  <meta property="og:title" content="🦃 La Casa Del Pavo | Catálogo y Cobertura">
-  <meta property="og:description" content="Consulta nuestro catálogo, precios, sedes y zonas de domicilio.">
-  <meta property="og:image" content="https://lacasadelpavo.github.io/preview.png">
-  <meta property="og:image:secure_url" content="https://lacasadelpavo.github.io/preview.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="600">
-  <meta property="og:image:height" content="600">
-  <meta property="og:url" content="https://lacasadelpavo.github.io/">
-  <meta property="og:type" content="website">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>La Casa del Pavo · Centro de Distribución</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      overscroll-behavior: none;
-      background-color: #F5F5F7;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+    :root {
+      color-scheme: light dark;
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --ink: #1D1D1F;
+      --ink-2: #6E6E73;
+      --brand: #007AFF;
+      --wa: #25D366;
+      --line: #E5E5EA;
     }
     @media (prefers-color-scheme: dark) {
-      html, body { background-color: #000000; }
+      :root {
+        --bg: #000000;
+        --surface: #1C1C1E;
+        --ink: #F5F5F7;
+        --ink-2: #AEAEB2;
+        --brand: #0A84FF;
+        --line: #38383A;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+      overflow: hidden;
     }
     #appFrame {
-      position: fixed;
-      inset: 0;
       width: 100%;
-      height: 100dvh;
-      border: none;
+      height: 100%;
+      border: 0;
       display: block;
     }
+    #pantallaRescate {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg);
+      z-index: 9999;
+    }
+    #pantallaRescate.visible { display: flex; }
+    .tarjetaRescate {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border-radius: 26px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0,0,0,.16), 0 0 0 1px var(--line);
+    }
+    .tarjetaRescate h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .tarjetaRescate p {
+      margin: 0 0 20px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+    .btnRescate {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      border: none;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btnAbrirDirecto { background: var(--brand); color: #fff; }
+    .btnReintentar { background: transparent; color: var(--brand); border: 1.5px solid var(--line); }
+    .btnWaRescate { background: var(--wa); color: #fff; }
   </style>
 </head>
 <body>
-  <iframe
-    id="appFrame"
-    title="La Casa Del Pavo"
-    allow="geolocation *; fullscreen *"
-    referrerpolicy="no-referrer-when-downgrade">
-  </iframe>
+  <iframe id="appFrame" allow="geolocation" title="La Casa del Pavo"></iframe>
 
-<script>
+  <div id="pantallaRescate" role="alert">
+    <div class="tarjetaRescate">
+      <h2>La Casa del Pavo</h2>
+      <p>Tu navegador bloqueó la vista integrada por configuración de cuentas de Google. Ábrelo directamente aquí:</p>
+      <a id="btnAbrirDirecto" class="btnRescate btnAbrirDirecto" href="#" rel="noopener noreferrer">Abrir portal</a>
+      <button type="button" id="btnReintentar" class="btnRescate btnReintentar">Reintentar aquí</button>
+      <a id="btnWaRescate" class="btnRescate btnWaRescate" href="#" style="display:none;">Volver a WhatsApp</a>
+    </div>
+  </div>
+
+  <script>
     (function () {
-      var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8NVe-bAFKzaToR2vhb-EKCaC8g82Es1FBLBtjtgSpkbmU2LdlZRZbURAVmzGGbEdmGg/exec";
-      var frame = document.getElementById("appFrame");
+      // REEMPLAZA ESTA URL POR LA URL /exec DE TU WEB APP DE APPS SCRIPT
+      const URL_APPS_SCRIPT = 'https://script.google.com/macros/s/TU_DEPLOYMENT_ID/exec';
 
-      function cargarFrame() {
-        var query = window.location.search || "";
-        // Se añade un timestamp interno opcional o se reasigna la URL para forzar recarga limpia del iframe
-        frame.src = APPS_SCRIPT_URL + query;
+      const frame = document.getElementById('appFrame');
+      const rescate = document.getElementById('pantallaRescate');
+      const btnDirecto = document.getElementById('btnAbrirDirecto');
+      const btnReintentar = document.getElementById('btnReintentar');
+      const btnWa = document.getElementById('btnWaRescate');
+
+      let appConfirmada = false;
+      let timerRescate = null;
+
+      function obtenerParametrosLimpios() {
+        const entrada = new URLSearchParams(window.location.search);
+        const salida = new URLSearchParams();
+        const permitidos = ['wa', 'tel', 'linea', 'line', 'vista', 'v'];
+        permitidos.forEach(function (k) {
+          const val = entrada.get(k);
+          if (val && val.trim()) salida.set(k, val.trim());
+        });
+        return salida;
+      }
+
+      function construirUrlDestino(conCacheBuster) {
+        const params = obtenerParametrosLimpios();
+        if (conCacheBuster) params.set('_r', String(Date.now()));
+        const qs = params.toString();
+        return URL_APPS_SCRIPT + (qs ? '?' + qs : '');
+      }
+
+      function configurarRescate(urlDirecta) {
+        btnDirecto.href = urlDirecta;
+        const p = obtenerParametrosLimpios();
+        const wa = (p.get('wa') || p.get('tel') || '').replace(/[^\d]/g, '');
+        if (wa.length >= 10) {
+          btnWa.href = 'https://wa.me/' + wa;
+          btnWa.style.display = 'flex';
+        }
+      }
+
+      function cargarFrame(forzarRecarga) {
+        appConfirmada = false;
+        rescate.classList.remove('visible');
+        clearTimeout(timerRescate);
+
+        const urlFinal = construirUrlDestino(forzarRecarga);
+        configurarRescate(construirUrlDestino(false));
+        frame.src = urlFinal;
+
+        // Si en 4.5 s Apps Script no envía LCDP_LISTA (ej. pantalla de error de Drive), mostrar rescate
+        timerRescate = setTimeout(function () {
+          if (!appConfirmada) {
+            rescate.classList.add('visible');
+          }
+        }, 4500);
       }
 
       window.addEventListener('message', function (e) {
-        if (e.data && e.data.tipo === 'LCDP_RECARGAR') {
-          cargarFrame();
+        if (!e.data || typeof e.data !== 'object') return;
+        if (e.data.tipo === 'LCDP_LISTA') {
+          appConfirmada = true;
+          clearTimeout(timerRescate);
+          rescate.classList.remove('visible');
+        } else if (e.data.tipo === 'LCDP_RECARGAR') {
+          cargarFrame(true);
         }
       });
 
-      cargarFrame();
+      btnReintentar.addEventListener('click', function () {
+        cargarFrame(true);
+      });
+
+      cargarFrame(false);
     })();
   </script>
 </body>
