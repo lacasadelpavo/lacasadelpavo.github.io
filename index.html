@@ -1558,7 +1558,7 @@
       </button>
     </div>
 
-    <img class="logo" id="logoCabecera" src="" alt="Logo">
+    <img class="logo" id="logoCabecera" src="" alt="Logo" referrerpolicy="no-referrer">
 
     <section id="vistaInicio" class="vistaPagina activa">
       <h1>¿En qué te ayudamos?</h1>
@@ -1753,7 +1753,7 @@
     <section id="vistaCatalogo" class="vistaPagina">
       <div class="visor-header-fullscreen">
         <div class="visor-brand-compact">
-          <img id="logoVisorCatalogo" src="" alt="La Casa Del Pavo" class="visor-logo-mini">
+          <img id="logoVisorCatalogo" src="" alt="La Casa Del Pavo" class="visor-logo-mini" referrerpolicy="no-referrer">
           <span class="visor-titulo-compact">Catálogo · La Casa Del Pavo</span>
         </div>
 
@@ -2262,6 +2262,7 @@
           const img = document.createElement('img');
           img.src = logoSeguro;
           img.alt = 'Logo';
+          img.referrerPolicy = 'no-referrer';
           img.onload = function () {
             contLogo.innerHTML = '';
             contLogo.appendChild(img);
@@ -5462,7 +5463,11 @@
 
       const timerSeguridadLoader = setTimeout(ocultarLoaderInicial, 4500);
 
-      llamarAppsScript('config')
+      llamarAppsScript('init', {
+  vista: params.get('vista') || params.get('v') || '',
+  linea: params.get('linea') || params.get('line') || params.get('l') || '',
+  wa: params.get('wa') || params.get('tel') || ''
+})
         .then(function (cfg) {
           clearTimeout(timerSeguridadLoader);
           if (cfg && cfg.ok) {
