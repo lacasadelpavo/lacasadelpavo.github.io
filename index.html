@@ -1311,10 +1311,31 @@
   color: #b25e09;
 }
 
-/* Soporte opcional para modo oscuro */
-body.dark .badge-disponible { background-color: rgba(48, 209, 88, 0.18); color: #32d74b; }
-body.dark .badge-agotado    { background-color: rgba(255, 69, 58, 0.18); color: #ff453a; }
-body.dark .badge-pedido     { background-color: rgba(255, 159, 10, 0.18); color: #ff9f0a; }
+:root[data-tema="oscuro"] .badge-disponible { background-color: rgba(48, 209, 88, 0.18); color: #32d74b; }
+:root[data-tema="oscuro"] .badge-agotado    { background-color: rgba(255, 69, 58, 0.18); color: #ff453a; }
+:root[data-tema="oscuro"] .badge-pedido     { background-color: rgba(255, 159, 10, 0.18); color: #ff9f0a; }
+
+.prodDescripcion {
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.38;
+  margin-top: 2px;
+}
+
+.tarjetaProducto.agotado {
+  opacity: 0.78;
+}
+
+.btnAgregarProd:disabled {
+  background: var(--fill-2);
+  color: var(--ink-3);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+.btnAgregarProd:disabled:hover {
+  background: var(--fill-2);
+}
     
   </style>
 </head>
@@ -4223,7 +4244,15 @@ body.dark .badge-pedido     { background-color: rgba(255, 159, 10, 0.18); color:
         }
       }
 
+      function esProductoAgotado(prod) {
+        if (!prod) return true;
+        if (prod.agotado === true) return true;
+        const est = String(prod.disponibilidad || prod.nota || '');
+        return /agotado|sin\s*stock|no\s*disponible/i.test(est);
+      }
+
       function agregarALista(prod, unidad, precioUnitario) {
+        if (esProductoAgotado(prod)) return;
         const key = prod.id + '__' + unidad;
         const existente = listaPedidoMap.get(key);
         if (existente) {
@@ -4336,6 +4365,13 @@ body.dark .badge-pedido     { background-color: rgba(255, 159, 10, 0.18); color:
           botones[0].addEventListener('click', function () { cambiarCantidadItem(key, -1); });
           botones[1].addEventListener('click', function () { cambiarCantidadItem(key, 1); });
           caja.appendChild(stepper);
+        } else if (esProductoAgotado(prod)) {
+          const btnAgotado = document.createElement('button');
+          btnAgotado.type = 'button';
+          btnAgotado.className = 'btnAgregarProd';
+          btnAgotado.disabled = true;
+          btnAgotado.innerHTML = '<span>Agotado</span>';
+          caja.appendChild(btnAgotado);
         } else {
           const btnAdd = document.createElement('button');
           btnAdd.type = 'button';
@@ -4356,7 +4392,7 @@ body.dark .badge-pedido     { background-color: rgba(255, 159, 10, 0.18); color:
         const filtrados = (datosProductos.productos || []).filter(function (p) {
           if (categoriaActiva !== 'todas' && p.categoriaId !== categoriaActiva) return false;
           if (!q) return true;
-          const haystack = normalizarTexto(p.nombre + ' ' + p.presentacion + ' ' + p.categoria + ' ' + p.nota);
+          const haystack = normalizarTexto(p.nombre + ' ' + (p.descripcion || '') + ' ' + p.presentacion + ' ' + p.categoria + ' ' + (p.disponibilidad || p.nota || ''));
           return haystack.indexOf(q) !== -1;
         });
 
@@ -4393,18 +4429,30 @@ body.dark .badge-pedido     { background-color: rgba(255, 159, 10, 0.18); color:
           g.items.forEach(function (p) {
             const tienePaqEnLista = listaPedidoMap.has(p.id + '__paq');
             const tieneKgEnLista = listaPedidoMap.has(p.id + '__kg');
+            const agotado = esProductoAgotado(p);
+            const textoEstado = String(p.disponibilidad || p.nota || 'Disponible').trim();
+
+            let claseEstado = 'badge-disponible';
+            if (agotado) {
+              claseEstado = 'badge-agotado';
+            } else if (/pedido|encargo|pocas|limitad/i.test(textoEstado)) {
+              claseEstado = 'badge-pedido';
+            }
 
             const cardProd = document.createElement('div');
-            cardProd.className = 'tarjetaProducto' + ((tienePaqEnLista || tieneKgEnLista) ? ' seleccionado' : '');
+            cardProd.className = 'tarjetaProducto' +
+              ((tienePaqEnLista || tieneKgEnLista) ? ' seleccionado' : '') +
+              (agotado ? ' agotado' : '');
 
             const cab = document.createElement('div');
             cab.className = 'prodCabecera';
             cab.innerHTML =
               '<div class="prodTitulos">' +
                 '<span class="prodNombre">' + escHtml(p.nombre) + '</span>' +
+                (p.descripcion ? '<span class="prodDescripcion">' + escHtml(p.descripcion) + '</span>' : '') +
                 '<div class="prodBadges">' +
                   (p.presentacion ? '<span class="badgePresentacion">' + escHtml(p.presentacion) + '</span>' : '') +
-                  (p.nota ? '<span class="badgeNotaProd">' + escHtml(p.nota) + '</span>' : '') +
+                  (textoEstado ? '<span class="badge-estado ' + claseEstado + '">' + escHtml(textoEstado) + '</span>' : '') +
                 '</div>' +
               '</div>';
             cardProd.appendChild(cab);
