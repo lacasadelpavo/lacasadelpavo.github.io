@@ -117,6 +117,7 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { overscroll-behavior-y: none; }
     body {
       font-family: var(--font);
       background: var(--canvas);
@@ -972,10 +973,301 @@
     .btnWa { background: var(--wa-green); color: #fff; box-shadow: 0 4px 14px rgba(37, 211, 102, .3); }
     .btnWa:hover { background: var(--wa-green-hover); }
 
+    /* =====================================================================
+       VISTA CATÁLOGO (SWITCH INTERACTIVO VS PDF + LISTA DE PRODUCTOS)
+       ===================================================================== */
     #vistaCatalogo h1 {
       font-size: 23px;
       margin: 2px 0 3px;
     }
+    .switchCatalogoWrap {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 12px;
+    }
+    .switchCatalogoWrap .liquidSwitch {
+      max-width: 316px;
+    }
+
+    .panelCatalogoInteractivo {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .buscadorCatalogoWrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--fill);
+      border-radius: 999px;
+      padding: 0 12px 0 14px;
+      height: 42px;
+      border: 1.5px solid transparent;
+      transition: border-color .22s ease, background-color .22s ease, box-shadow .22s ease;
+    }
+    .buscadorCatalogoWrap:focus-within {
+      background: var(--surface);
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3.5px rgba(0, 122, 255, 0.14);
+    }
+    .buscadorCatalogoWrap svg.icBuscar {
+      width: 17px;
+      height: 17px;
+      color: var(--ink-3);
+      flex: none;
+      margin-right: 8px;
+    }
+    #inputBuscarProducto {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14.5px;
+      outline: none;
+    }
+    #inputBuscarProducto::placeholder {
+      color: var(--ink-3);
+    }
+    .btnLimpiarBusqueda {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 50%;
+      background: var(--fill-2);
+      color: var(--ink-2);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .btnLimpiarBusqueda.visible {
+      display: inline-flex;
+    }
+
+    .filtrosCategorias {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      scrollbar-width: none;
+    }
+    .filtrosCategorias::-webkit-scrollbar {
+      display: none;
+    }
+    .chipCategoria {
+      flex: none;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--fill);
+      color: var(--ink-2);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s var(--spring);
+    }
+    .chipCategoria:active {
+      transform: scale(.95);
+    }
+    .chipCategoria.activa {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(0, 122, 255, 0.24);
+    }
+    .chipCategoria .conteoCat {
+      font-size: 11.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(120, 120, 128, 0.14);
+      color: inherit;
+    }
+    .chipCategoria.activa .conteoCat {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .listaProductosMarco {
+      max-height: 55vh;
+      min-height: 290px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 2px 2px 6px;
+    }
+    .listaProductosMarco::-webkit-scrollbar { width: 5px; }
+    .listaProductosMarco::-webkit-scrollbar-thumb {
+      background: rgba(120, 120, 128, 0.32);
+      border-radius: 999px;
+    }
+
+    .grupoCategoriaProd {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tituloGrupoCat {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+    }
+
+    .tarjetaProducto {
+      background: var(--fill);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color .2s ease, background-color .2s ease;
+    }
+    .tarjetaProducto:hover {
+      border-color: rgba(0, 122, 255, 0.28);
+    }
+
+    .prodCabecera {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .prodTitulos {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .prodNombre {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .prodBadges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .badgePresentacion {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badgeNotaProd {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--brand-soft);
+      color: var(--brand-texto);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .btnPedirProducto {
+      flex: none;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: rgba(37, 211, 102, 0.16);
+      color: #169c48;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform .22s var(--spring), background-color .2s ease;
+    }
+    :root[data-tema="oscuro"] .btnPedirProducto {
+      background: rgba(37, 211, 102, 0.22);
+      color: #4ae383;
+    }
+    .btnPedirProducto:hover {
+      background: rgba(37, 211, 102, 0.26);
+    }
+    .btnPedirProducto:active {
+      transform: scale(.94);
+    }
+
+    .prodPreciosGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+    }
+    .cajaPrecio {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .cajaPrecio.destacado {
+      background: var(--brand-soft);
+      border-color: rgba(0, 122, 255, 0.22);
+    }
+    .etiquetaPrecio {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-3);
+    }
+    .cajaPrecio.destacado .etiquetaPrecio {
+      color: var(--brand-texto);
+    }
+    .valorPrecio {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.015em;
+    }
+    .cajaPrecio.destacado .valorPrecio {
+      color: var(--brand-texto);
+    }
+
+    .notaPieCategoria {
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--ink-2);
+      background: var(--fill);
+      border-radius: 12px;
+      padding: 9px 12px;
+      border: 1px dashed var(--line-strong);
+    }
+
     .subtitleCatalogo {
       margin: 0 0 10px; font-size: 13px; color: var(--ink-2); text-align: center;
     }
@@ -1199,6 +1491,7 @@
     }
     #vistaCatalogo.catalogo-fullscreen .burbuja-fullscreen-pdf,
     #vistaCatalogo.catalogo-fullscreen .tituloNormalCatalogo,
+    #vistaCatalogo.catalogo-fullscreen .switchCatalogoWrap,
     #vistaCatalogo.catalogo-fullscreen .subtitleCatalogo {
       display: none !important;
     }
@@ -1314,55 +1607,9 @@
     .ptr-indicador.listo .iosActivity i {
       background: #ffffff;
     }
-
-    html, body {
-  overscroll-behavior-y: none;
-  }
-
-#ptr-indicator {
-  position: fixed;
-  top: -60px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  transition: top 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
-  opacity: 0;
-  pointer-events: none;
-}
-
-#ptr-indicator.visible {
-  opacity: 1;
-}
-
-#ptr-spinner {
-  width: 22px;
-  height: 22px;
-  border: 2.5px solid #e5e7eb;
-  border-top-color: #b91c1c; /* Cambia este hex por el color principal de tu marca */
-  border-radius: 50%;
-  transition: transform 0.1s linear;
-}
-
-#ptr-indicator.loading #ptr-spinner {
-  animation: ptr-spin 0.75s linear infinite;
-}
-
-@keyframes ptr-spin {
-  to { transform: rotate(360deg); }
-}
-    
   </style>
 </head>
 <body>
-  
   <div class="ptr-indicador" id="ptrIndicador" aria-hidden="true">
     <svg class="ptr-icono" id="ptrIcono" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
     <div class="iosActivity pequena" id="ptrSpinner" style="display:none;" aria-hidden="true">
@@ -1620,42 +1867,83 @@
       </div>
 
       <h1 class="tituloNormalCatalogo">Nuestro Catálogo</h1>
-      <p class="subtitleCatalogo">Pellizca para hacer zoom y desliza libremente</p>
 
-      <div class="barraControles">
-        <div class="grupoZoom">
-          <button type="button" class="btnControl" id="btnZoomOut" aria-label="Alejar" title="Alejar">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 12h14"/></svg>
+      <div class="switchCatalogoWrap">
+        <div class="liquidSwitch" id="switchModoCatalogo" role="tablist" aria-label="Formato del catálogo">
+          <div class="liquidThumb" id="thumbCatalogo"></div>
+
+          <button type="button" class="liquidOpcion activa" role="tab" aria-selected="true" data-vista-cat="lista">
+            <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            <span>Lista Interactiva</span>
           </button>
-          <span class="nivelZoom" id="lblZoom">100%</span>
-          <button type="button" class="btnControl" id="btnZoomIn" aria-label="Acercar" title="Acercar">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+
+          <button type="button" class="liquidOpcion" role="tab" aria-selected="false" data-vista-cat="pdf">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Catálogo PDF</span>
           </button>
-          <button type="button" class="btnControl" id="btnZoomReset" title="Ajustar al ancho">100%</button>
         </div>
-
-        <span class="indicadorPaginas" id="lblPaginas"></span>
       </div>
 
-      <div class="visorContenedorRelativo">
-        <button type="button" id="btnFullscreenCatalogo" class="burbuja-fullscreen-pdf" title="Pantalla completa" aria-label="Pantalla completa">
-          <svg viewBox="0 0 24 24">
-            <path d="M8 3H5a2 2 0 0 0-2 2v3" />
-            <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
-            <path d="M3 16v3a2 2 0 0 0 2 2h3" />
-            <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
-          </svg>
-          <span>Pantalla completa</span>
-        </button>
+      <!-- SUB-VISTA 1: LISTA INTERACTIVA DE PRODUCTOS Y PRECIOS -->
+      <div id="bloqueCatalogoLista" class="panelCatalogoInteractivo">
+        <div class="buscadorCatalogoWrap">
+          <svg class="icBuscar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="search" id="inputBuscarProducto" placeholder="Buscar producto (ej: pechuga, pavo, pernil...)" autocomplete="off">
+          <button type="button" id="btnLimpiarBusqueda" class="btnLimpiarBusqueda" aria-label="Limpiar búsqueda">×</button>
+        </div>
 
-        <div class="visorMarco" id="visorMarco">
-          <div class="listaHojas" id="listaHojas">
-            <div class="estadoVisor" id="estadoVisor">
-              <div class="iosActivity" aria-hidden="true">
-                <i></i><i></i><i></i><i></i><i></i><i></i>
-                <i></i><i></i><i></i><i></i><i></i><i></i>
+        <div class="filtrosCategorias" id="filtrosCategorias"></div>
+
+        <div class="listaProductosMarco" id="listaProductosMarco">
+          <div class="estadoVisor">
+            <div class="iosActivity" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <span>Cargando lista de precios...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VISTA 2: CATÁLOGO PDF ORIGINAL -->
+      <div id="bloqueCatalogoPdf" style="display:none;">
+        <p class="subtitleCatalogo">Pellizca para hacer zoom y desliza libremente</p>
+
+        <div class="barraControles">
+          <div class="grupoZoom">
+            <button type="button" class="btnControl" id="btnZoomOut" aria-label="Alejar" title="Alejar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 12h14"/></svg>
+            </button>
+            <span class="nivelZoom" id="lblZoom">100%</span>
+            <button type="button" class="btnControl" id="btnZoomIn" aria-label="Acercar" title="Acercar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button type="button" class="btnControl" id="btnZoomReset" title="Ajustar al ancho">100%</button>
+          </div>
+
+          <span class="indicadorPaginas" id="lblPaginas"></span>
+        </div>
+
+        <div class="visorContenedorRelativo">
+          <button type="button" id="btnFullscreenCatalogo" class="burbuja-fullscreen-pdf" title="Pantalla completa" aria-label="Pantalla completa">
+            <svg viewBox="0 0 24 24">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+              <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+            </svg>
+            <span>Pantalla completa</span>
+          </button>
+
+          <div class="visorMarco" id="visorMarco">
+            <div class="listaHojas" id="listaHojas">
+              <div class="estadoVisor" id="estadoVisor">
+                <div class="iosActivity" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <span>Cargando catálogo...</span>
               </div>
-              <span>Cargando catálogo...</span>
             </div>
           </div>
         </div>
@@ -1689,13 +1977,13 @@
       ciudad: 'Bogotá, Colombia',
       webUrl: '',
       tieneCatalogo: true,
+      tieneCatalogoInteractivo: true,
       whatsappNum: '',
       sedes: []
     };
 
     const $ = function (id) { return document.getElementById(id); };
 
-    // Puente de llamadas anónimas hacia Apps Script (credentials: 'omit')
     function llamarAppsScript(accion, paramsExtra) {
       const url = new URL(URL_APPS_SCRIPT);
       url.searchParams.set('accion', accion);
@@ -2144,7 +2432,7 @@
         cont.innerHTML = '';
         btnWaEl = null;
 
-        if (CONFIG_INICIAL.tieneCatalogo) {
+        if (CONFIG_INICIAL.tieneCatalogo || CONFIG_INICIAL.tieneCatalogoInteractivo) {
           const btnCat = document.createElement('button');
           btnCat.type = 'button';
           btnCat.className = 'btnEnlace btnCatalogo';
@@ -3281,7 +3569,7 @@
     })();
 
     // =====================================================================
-    //  VISTA 3: VISOR PDF CON PELLIZCO TÁCTIL + PANEO LIBRE
+    //  VISTA 3: CATÁLOGO (LISTA INTERACTIVA DE GOOGLE SHEETS + VISOR PDF)
     // =====================================================================
     const CatalogoApp = (function () {
       const marco = $('visorMarco');
@@ -3293,6 +3581,22 @@
       const btnReset = $('btnZoomReset');
       const pie = $('accionesPie');
 
+      const switchCat = $('switchModoCatalogo');
+      const thumbCat = $('thumbCatalogo');
+      const opcionesCat = Array.from(switchCat.querySelectorAll('.liquidOpcion'));
+      const bloqueLista = $('bloqueCatalogoLista');
+      const bloquePdf = $('bloqueCatalogoPdf');
+      const inputBuscar = $('inputBuscarProducto');
+      const btnLimpiarBusq = $('btnLimpiarBusqueda');
+      const contFiltrosCat = $('filtrosCategorias');
+      const contProductos = $('listaProductosMarco');
+
+      let subModo = 'lista'; // 'lista' | 'pdf'
+      let estadoProductos = 'idle'; // 'idle' | 'cargando' | 'listo' | 'error'
+      let datosProductos = { categorias: [], productos: [] };
+      let categoriaFiltro = 'todas';
+      let textoFiltro = '';
+
       let zoom = 100;
       const MIN = 60, MAX = 300, PASO = 25;
       let canvases = [];
@@ -3300,6 +3604,228 @@
       let estadoCarga = 'idle';
       let base64Guardado = null;
       let renderizadoEnDom = false;
+
+      function formatearPesos(n) {
+        return '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function normalizarTexto(s) {
+        return String(s || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function maxDesplazamientoCat() {
+        return switchCat.clientWidth - 8 - thumbCat.offsetWidth;
+      }
+
+      function cambiarSubModoCatalogo(nuevoModo) {
+        subModo = nuevoModo === 'pdf' ? 'pdf' : 'lista';
+        const esPdf = subModo === 'pdf';
+        const tx = esPdf ? maxDesplazamientoCat() : 0;
+        thumbCat.style.setProperty('--tx', tx + 'px');
+        thumbCat.style.transform = 'translateX(' + tx + 'px)';
+
+        opcionesCat.forEach(function (btn, idx) {
+          const act = (idx === 1) === esPdf;
+          btn.classList.toggle('activa', act);
+          btn.setAttribute('aria-selected', String(act));
+        });
+
+        bloqueLista.style.display = esPdf ? 'none' : 'flex';
+        bloquePdf.style.display = esPdf ? 'block' : 'none';
+
+        if (esPdf) {
+          cargarPdfSiHaceFalta();
+        } else {
+          cargarProductosSiHaceFalta();
+        }
+      }
+
+      opcionesCat.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          cambiarSubModoCatalogo(btn.dataset.vistaCat);
+        });
+      });
+
+      window.addEventListener('resize', function () {
+        const tx = subModo === 'pdf' ? maxDesplazamientoCat() : 0;
+        thumbCat.style.setProperty('--tx', tx + 'px');
+        thumbCat.style.transform = 'translateX(' + tx + 'px)';
+        if (renderizadoEnDom && subModo === 'pdf') aplicarZoom(zoom);
+      });
+
+      function renderizarChipsCategorias() {
+        contFiltrosCat.innerHTML = '';
+        const cats = datosProductos.categorias || [];
+        if (cats.length <= 1) {
+          contFiltrosCat.style.display = 'none';
+          return;
+        }
+        contFiltrosCat.style.display = 'flex';
+
+        const todas = [{ id: 'todas', nombre: 'Todos', total: (datosProductos.productos || []).length }].concat(cats);
+        todas.forEach(function (c) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chipCategoria' + (categoriaFiltro === c.id ? ' activa' : '');
+          btn.innerHTML =
+            '<span>' + escHtml(c.nombre) + '</span>' +
+            '<span class="conteoCat">' + escHtml(c.total) + '</span>';
+          btn.addEventListener('click', function () {
+            categoriaFiltro = c.id;
+            renderizarChipsCategorias();
+            renderizarListaProductos();
+          });
+          contFiltrosCat.appendChild(btn);
+        });
+      }
+
+      function renderizarListaProductos() {
+        const q = normalizarTexto(textoFiltro.trim());
+        const cats = datosProductos.categorias || [];
+        const prods = datosProductos.productos || [];
+
+        const filtrados = prods.filter(function (p) {
+          if (categoriaFiltro !== 'todas' && p.categoriaId !== categoriaFiltro) return false;
+          if (!q) return true;
+          const haystack = normalizarTexto(p.nombre + ' ' + p.presentacion + ' ' + p.nota + ' ' + p.categoria);
+          return haystack.indexOf(q) !== -1;
+        });
+
+        contProductos.innerHTML = '';
+
+        if (!filtrados.length) {
+          contProductos.innerHTML =
+            '<div class="estadoVisor">' +
+              '<span>No encontramos productos que coincidan con "' + escHtml(textoFiltro) + '".</span>' +
+            '</div>';
+          return;
+        }
+
+        const gruposOrdenados = cats.filter(function (c) {
+          return categoriaFiltro === 'todas' || c.id === categoriaFiltro;
+        });
+
+        gruposOrdenados.forEach(function (cat) {
+          const itemsCat = filtrados.filter(function (p) { return p.categoriaId === cat.id; });
+          if (!itemsCat.length) return;
+
+          const bloqueGrupo = document.createElement('div');
+          bloqueGrupo.className = 'grupoCategoriaProd';
+
+          const headerGrupo = document.createElement('div');
+          headerGrupo.className = 'tituloGrupoCat';
+          headerGrupo.innerHTML =
+            '<span>' + escHtml(cat.nombre) + '</span>' +
+            '<span>' + escHtml(itemsCat.length) + (itemsCat.length === 1 ? ' producto' : ' productos') + '</span>';
+          bloqueGrupo.appendChild(headerGrupo);
+
+          itemsCat.forEach(function (p) {
+            const card = document.createElement('div');
+            card.className = 'tarjetaProducto';
+
+            const msgPedido = 'Hola, vi en el catálogo "' + p.nombre + '"' +
+              (p.presentacion ? ' (' + p.presentacion + ')' : '') +
+              ' y me gustaría hacer un pedido.';
+            const urlWaProd = WhatsAppOrigenApp.getUrlConTexto(msgPedido);
+            const tieneWa = Boolean(WhatsAppOrigenApp.getNumero());
+
+            let preciosHtml = '';
+            if (p.precioKg > 0) {
+              preciosHtml +=
+                '<div class="cajaPrecio">' +
+                  '<span class="etiquetaPrecio">Precio por kg</span>' +
+                  '<span class="valorPrecio">' + escHtml(formatearPesos(p.precioKg)) + '</span>' +
+                '</div>';
+            }
+            if (p.precioPaq > 0) {
+              const etiquetaPaq = p.presentacion ? ('Precio (' + p.presentacion + ')') : 'Precio paquete';
+              preciosHtml +=
+                '<div class="cajaPrecio destacado">' +
+                  '<span class="etiquetaPrecio">' + escHtml(etiquetaPaq) + '</span>' +
+                  '<span class="valorPrecio">' + escHtml(formatearPesos(p.precioPaq)) + '</span>' +
+                '</div>';
+            }
+
+            card.innerHTML =
+              '<div class="prodCabecera">' +
+                '<div class="prodTitulos">' +
+                  '<span class="prodNombre">' + escHtml(p.nombre) + '</span>' +
+                  '<div class="prodBadges">' +
+                    (p.presentacion ? '<span class="badgePresentacion">' + escHtml(p.presentacion) + '</span>' : '') +
+                    (p.nota ? '<span class="badgeNotaProd">' + escHtml(p.nota) + '</span>' : '') +
+                  '</div>' +
+                '</div>' +
+                (tieneWa
+                  ? '<a href="' + urlWaProd + '" target="_blank" rel="noopener noreferrer" class="btnPedirProducto">Pedir</a>'
+                  : '') +
+              '</div>' +
+              '<div class="prodPreciosGrid">' + preciosHtml + '</div>';
+
+            bloqueGrupo.appendChild(card);
+          });
+
+          if (cat.notaPie) {
+            const notaEl = document.createElement('div');
+            notaEl.className = 'notaPieCategoria';
+            notaEl.textContent = '* ' + cat.notaPie;
+            bloqueGrupo.appendChild(notaEl);
+          }
+
+          contProductos.appendChild(bloqueGrupo);
+        });
+      }
+
+      inputBuscar.addEventListener('input', function () {
+        textoFiltro = inputBuscar.value;
+        btnLimpiarBusq.classList.toggle('visible', textoFiltro.length > 0);
+        if (estadoProductos === 'listo') renderizarListaProductos();
+      });
+
+      btnLimpiarBusq.addEventListener('click', function () {
+        textoFiltro = '';
+        inputBuscar.value = '';
+        btnLimpiarBusq.classList.remove('visible');
+        if (estadoProductos === 'listo') renderizarListaProductos();
+        inputBuscar.focus();
+      });
+
+      function cargarProductosSiHaceFalta() {
+        if (estadoProductos === 'listo' || estadoProductos === 'cargando') return;
+        estadoProductos = 'cargando';
+        contProductos.innerHTML =
+          '<div class="estadoVisor">' +
+            '<div class="iosActivity" aria-hidden="true">' +
+              '<i></i><i></i><i></i><i></i><i></i><i></i>' +
+              '<i></i><i></i><i></i><i></i><i></i><i></i>' +
+            '</div>' +
+            '<span>Cargando lista de precios...</span>' +
+          '</div>';
+
+        llamarAppsScript('productos')
+          .then(function (res) {
+            if (res && res.ok && Array.isArray(res.productos)) {
+              datosProductos = {
+                categorias: res.categorias || [],
+                productos: res.productos || []
+              };
+              estadoProductos = 'listo';
+              renderizarChipsCategorias();
+              renderizarListaProductos();
+            } else {
+              estadoProductos = 'error';
+              contProductos.innerHTML =
+                '<div class="estadoVisor"><span>' + escHtml((res && res.error) || 'No se pudo cargar la lista de precios.') + '</span></div>';
+            }
+          })
+          .catch(function (err) {
+            estadoProductos = 'error';
+            contProductos.innerHTML =
+              '<div class="estadoVisor"><span>Error de conexión: ' + escHtml(err && err.message ? err.message : err) + '</span></div>';
+          });
+      }
 
       function asegurarBotonWaPie() {
         pie.innerHTML = '';
@@ -3316,6 +3842,7 @@
             '<span>Pedir por WhatsApp</span>';
           pie.appendChild(aWa);
         }
+        if (estadoProductos === 'listo') renderizarListaProductos();
       }
 
       function cargarLibreriaPdf() {
@@ -3400,9 +3927,6 @@
         marco.scrollTo({ left: 0, behavior: 'smooth' });
       });
       marco.addEventListener('scroll', actualizarPaginaVisible, { passive: true });
-      window.addEventListener('resize', function () {
-        if (renderizadoEnDom) aplicarZoom(zoom);
-      });
 
       (function () {
         let pellizcando = false;
@@ -3547,27 +4071,27 @@
             if (res && res.ok && res.base64) {
               base64Guardado = res.base64;
               estadoCarga = 'listo';
-              if ($('vistaCatalogo').classList.contains('activa')) {
+              if ($('vistaCatalogo').classList.contains('activa') && subModo === 'pdf') {
                 renderizarPdf(base64Guardado);
               }
             } else {
               estadoCarga = 'error';
-              if ($('vistaCatalogo').classList.contains('activa')) {
+              if ($('vistaCatalogo').classList.contains('activa') && subModo === 'pdf') {
                 mostrarError((res && res.error) || 'No se pudo cargar el archivo.');
               }
             }
           })
           .catch(function (err) {
             estadoCarga = 'error';
-            if ($('vistaCatalogo').classList.contains('activa')) {
+            if ($('vistaCatalogo').classList.contains('activa') && subModo === 'pdf') {
               mostrarError('Error de conexión: ' + (err && err.message ? err.message : err));
             }
           });
       }
 
-      function cargarSiHaceFalta() {
+      function cargarPdfSiHaceFalta() {
         if (!CONFIG_INICIAL.tieneCatalogo) {
-          mostrarError('No se encontró ningún catálogo configurado en el documento.');
+          mostrarError('No se encontró ningún catálogo PDF configurado en el documento.');
           return;
         }
         if (renderizadoEnDom) {
@@ -3584,8 +4108,16 @@
         }
       }
 
+      function cargarSiHaceFalta() {
+        if (subModo === 'pdf') {
+          cargarPdfSiHaceFalta();
+        } else {
+          cargarProductosSiHaceFalta();
+        }
+      }
+
       function reajustarAncho() {
-        if (renderizadoEnDom) aplicarZoom(zoom);
+        if (renderizadoEnDom && subModo === 'pdf') aplicarZoom(zoom);
       }
 
       function reiniciarEstado() {
@@ -3593,6 +4125,7 @@
         base64Guardado = null;
         renderizadoEnDom = false;
         canvases = [];
+        estadoProductos = 'idle';
         lista.innerHTML =
           '<div class="estadoVisor" id="estadoVisor">' +
             '<div class="iosActivity" aria-hidden="true">' +
@@ -3714,93 +4247,120 @@
       const MAX_ARRASTRE = 100;
       let inicioY = 0;
       let inicioX = 0;
-      let activo = false;
-      let umbralSuperado = false;
+      let rastreando = false;
+      let listoParaRecargar = false;
       let recargando = false;
 
-      function estaEnZonaBloqueada(target) {
-        if (!target || !target.closest) return false;
-        return Boolean(target.closest('#mapaCobertura, .miniMapaLocal, #visorMarco, .contenedorScrollLista, .overlayAlerta, #vistaCatalogo.catalogo-fullscreen'));
+      function tieneScrollInternoActivo(nodo) {
+        while (nodo && nodo !== document.body && nodo !== document.documentElement) {
+          if (nodo.scrollTop > 0) return true;
+          nodo = nodo.parentElement;
+        }
+        return false;
       }
 
       document.addEventListener('touchstart', function (e) {
         if (recargando || e.touches.length !== 1) return;
-        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-        if (scrollTop > 2 || estaEnZonaBloqueada(e.target)) {
-          activo = false;
+        const vistaCat = $('vistaCatalogo');
+        if (vistaCat && vistaCat.classList.contains('catalogo-fullscreen')) return;
+
+        const scrollVentana = window.scrollY || document.documentElement.scrollTop || 0;
+        if (scrollVentana > 2 || tieneScrollInternoActivo(e.target)) {
+          rastreando = false;
           return;
         }
+
         inicioY = e.touches[0].clientY;
         inicioX = e.touches[0].clientX;
-        activo = true;
-        umbralSuperado = false;
+        rastreando = true;
+        listoParaRecargar = false;
       }, { passive: true });
 
       document.addEventListener('touchmove', function (e) {
-        if (!activo || recargando || e.touches.length !== 1) return;
+        if (!rastreando || recargando || e.touches.length !== 1) return;
 
-        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
         const dy = e.touches[0].clientY - inicioY;
         const dx = Math.abs(e.touches[0].clientX - inicioX);
 
-        if (scrollTop > 2 || dy <= 6 || dx > dy) {
-          if (dy <= 0) {
-            activo = false;
+        if (dy <= 0 || dx > dy) {
+          if (dy < -8) {
+            rastreando = false;
+            indicador.classList.remove('arrastrando', 'listo');
             indicador.style.opacity = '0';
+            indicador.style.transform = 'translate(-50%, -48px) scale(0.9)';
           }
           return;
         }
 
-        if (e.cancelable) e.preventDefault();
-
-        const desplazamiento = Math.min(MAX_ARRASTRE, dy * 0.58);
+        const desplazamiento = Math.min(MAX_ARRASTRE, dy * 0.45);
         const progreso = Math.min(1, desplazamiento / UMBRAL_PX);
-        const alcanzo = desplazamiento >= UMBRAL_PX;
 
         indicador.classList.add('arrastrando');
-        indicador.style.opacity = String(Math.min(1, progreso * 1.3));
-        indicador.style.transform =
-          'translate(-50%, ' + (desplazamiento - 36) + 'px) scale(' + (alcanzo ? 1.04 : (0.92 + progreso * 0.08)) + ')';
+        indicador.style.opacity = String(progreso);
+        indicador.style.transform = 'translate(-50%, ' + (desplazamiento - 40) + 'px) scale(' + (0.92 + progreso * 0.08) + ')';
 
-        if (alcanzo && !umbralSuperado) {
-          umbralSuperado = true;
+        if (desplazamiento >= UMBRAL_PX && !listoParaRecargar) {
+          listoParaRecargar = true;
           indicador.classList.add('listo');
-          texto.textContent = 'Suelta para recargar';
+          texto.textContent = 'Suelta para actualizar';
           if (navigator.vibrate) {
-            try { navigator.vibrate(25); } catch (_) {}
+            try { navigator.vibrate(10); } catch (_) {}
           }
-        } else if (!alcanzo && umbralSuperado) {
-          umbralSuperado = false;
+        } else if (desplazamiento < UMBRAL_PX && listoParaRecargar) {
+          listoParaRecargar = false;
           indicador.classList.remove('listo');
           texto.textContent = 'Desliza para actualizar';
         }
-      }, { passive: false });
+      }, { passive: true });
 
-      function finalizarGesto() {
-        if (!activo || recargando) return;
-        activo = false;
+      function soltarGesto() {
+        if (!rastreando) return;
+        rastreando = false;
         indicador.classList.remove('arrastrando');
-        if (umbralSuperado) {
+
+        if (listoParaRecargar && !recargando) {
           recargando = true;
           icono.style.display = 'none';
           spinner.style.display = 'inline-block';
-          texto.textContent = 'Actualizando...';
+          texto.textContent = 'Actualizando datos...';
+          indicador.style.opacity = '1';
           indicador.style.transform = 'translate(-50%, 16px) scale(1)';
 
-          setTimeout(function () {
-            window.location.reload();
-          }, 220);
+          try { localStorage.removeItem(CLAVE_CACHE_CFG); } catch (e) {}
+          if (window.CatalogoApp) window.CatalogoApp.reiniciarEstado();
+
+          Promise.all([
+            iniciarAplicacion(true),
+            new Promise(function (res) {
+              if ($('vistaMapa').classList.contains('activa') && window.MapaApp) {
+                window.MapaApp.cargarZonasSiHaceFalta(true);
+              }
+              if ($('vistaCatalogo').classList.contains('activa') && window.CatalogoApp) {
+                window.CatalogoApp.cargarSiHaceFalta();
+              }
+              setTimeout(res, 650);
+            })
+          ]).finally(function () {
+            recargando = false;
+            indicador.classList.remove('listo');
+            indicador.style.opacity = '0';
+            indicador.style.transform = 'translate(-50%, -48px) scale(0.9)';
+            setTimeout(function () {
+              icono.style.display = 'block';
+              spinner.style.display = 'none';
+              texto.textContent = 'Desliza para actualizar';
+            }, 260);
+          });
         } else {
+          indicador.classList.remove('listo');
           indicador.style.opacity = '0';
           indicador.style.transform = 'translate(-50%, -48px) scale(0.9)';
         }
       }
 
-      document.addEventListener('touchend', finalizarGesto, { passive: true });
-      document.addEventListener('touchcancel', finalizarGesto, { passive: true });
+      document.addEventListener('touchend', soltarGesto, { passive: true });
+      document.addEventListener('touchcancel', soltarGesto, { passive: true });
     })();
-
-    
   </script>
 </body>
 </html>
