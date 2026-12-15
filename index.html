@@ -1276,6 +1276,46 @@
     .ptr-indicador.listo .ptr-icono { transform: rotate(180deg); }
     .ptr-indicador .iosActivity.pequena { width: 16px; height: 16px; }
     .ptr-indicador.listo .iosActivity i { background: #ffffff; }
+
+    .badge-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.badge-estado::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.badge-disponible {
+  background-color: #e8f8ed;
+  color: #16793b;
+}
+
+.badge-agotado {
+  background-color: #fdebec;
+  color: #c82333;
+}
+
+.badge-pedido {
+  background-color: #fff4e5;
+  color: #b25e09;
+}
+
+/* Soporte opcional para modo oscuro */
+body.dark .badge-disponible { background-color: rgba(48, 209, 88, 0.18); color: #32d74b; }
+body.dark .badge-agotado    { background-color: rgba(255, 69, 58, 0.18); color: #ff453a; }
+body.dark .badge-pedido     { background-color: rgba(255, 159, 10, 0.18); color: #ff9f0a; }
+    
   </style>
 </head>
 <body>
