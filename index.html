@@ -797,13 +797,10 @@
       background: var(--fill); border: 1.5px solid var(--line); border-radius: 18px;
       padding: 13px 14px; display: flex; flex-direction: column; gap: 10px;
       cursor: pointer;
-      transition: border-color .2s ease, background-color .2s ease, transform .22s var(--spring);
-    }
-    .tarjetaProducto:hover {
-      border-color: rgba(0, 122, 255, 0.32);
+      transition: border-color .2s ease, background-color .2s ease, transform .2s var(--spring);
     }
     .tarjetaProducto:active {
-      transform: scale(.99);
+      transform: scale(0.988);
     }
     .tarjetaProducto.seleccionado {
       border-color: var(--brand);
@@ -813,33 +810,33 @@
     .prodCabecera {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
     }
-    .prodTitulos { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+    .prodTitulos { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .prodNombre { font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.25; letter-spacing: -0.01em; }
     .prodImg { width: 76px; height: 76px; flex: none; object-fit: cover; border-radius: 14px; background: var(--fill-2); }
-    .prodBadges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+    .prodBadges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .badgePresentacion {
       display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 8px;
       background: var(--surface); border: 1px solid var(--line); color: var(--ink-2);
       font-size: 12px; font-weight: 600;
     }
-    .badgeVerDetalle {
-      display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 8px;
-      background: rgba(120, 120, 128, 0.12); color: var(--ink-2); font-size: 11.5px; font-weight: 600;
+    .badgeNotaProd {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 8px;
+      background: var(--brand-soft); color: var(--brand-texto); font-size: 11.5px; font-weight: 600;
     }
 
     .prodPreciosGrid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px;
     }
     .cajaPrecioAccion {
-      background: var(--surface); border-radius: 14px; padding: 10px 12px;
+      background: var(--surface); border-radius: 14px; padding: 9px 11px;
       border: 1.5px solid var(--line); display: flex; align-items: center;
-      justify-content: space-between; gap: 10px;
+      justify-content: space-between; gap: 8px;
       transition: border-color .2s ease, background-color .2s ease;
     }
     .cajaPrecioAccion.enLista {
       border-color: var(--brand);
     }
-    .infoPrecioProd { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+    .infoPrecioProd { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
     .etiquetaPrecio {
       font-size: 11px; font-weight: 600; text-transform: uppercase;
       letter-spacing: 0.03em; color: var(--ink-3);
@@ -852,20 +849,56 @@
     .cajaPrecioAccion.destacado .valorPrecio { color: var(--brand-texto); }
 
     /* =====================================================================
-       SLIDER VISUAL ESTILO iOS (NO MANIPULABLE) PARA RANGO DE PRECIO Y PESO
+       SLIDER VISUAL DE RANGO DE PRECIO Y PESO ESTILO APPLE (NO MANIPULABLE)
        ===================================================================== */
-    .rangoSliderIos {
+    .rangoSliderApple {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
+      margin-top: 4px;
       width: 100%;
     }
+    .rangoSliderPista {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(120, 120, 128, 0.16);
+      display: flex;
+      align-items: center;
+      margin: 4px 2px;
+    }
+    :root[data-tema="oscuro"] .rangoSliderPista {
+      background: rgba(120, 120, 128, 0.28);
+    }
+    .rangoSliderRelleno {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(0, 122, 255, 0.55) 0%, var(--brand) 100%);
+    }
+    .rangoSliderThumb {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid var(--brand);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .rangoSliderThumb.min { left: 0; }
+    .rangoSliderThumb.max { right: 0; }
+
     .rangoSliderExtremos {
       display: flex;
-      align-items: baseline;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
-      font-variant-numeric: tabular-nums;
     }
     .rangoExtremoItem {
       display: flex;
@@ -886,131 +919,27 @@
     .rangoExtremoVal {
       font-size: 13.5px;
       font-weight: 700;
-      color: var(--ink);
+      color: var(--brand-texto);
+      font-variant-numeric: tabular-nums;
       letter-spacing: -0.015em;
     }
-    .cajaPrecioAccion.destacado .rangoExtremoVal {
-      color: var(--brand-texto);
-    }
-    .rangoTrackVisual {
-      position: relative;
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--fill-2);
-      display: flex;
-      align-items: center;
-      margin: 3px 0;
-    }
-    .rangoTrackFill {
-      position: absolute;
-      left: 6%;
-      right: 6%;
-      top: 0;
-      bottom: 0;
-      border-radius: 999px;
-      background: linear-gradient(90deg, rgba(0, 122, 255, 0.45), var(--brand));
-    }
-    .rangoThumbVisual {
-      position: absolute;
-      top: 50%;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      border: 2px solid var(--brand);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-    }
-    .rangoThumbVisual.min { left: 7%; }
-    .rangoThumbVisual.max { left: 93%; }
-    .rangoSubNota {
+    .rangoExtremoPeso {
       font-size: 11px;
-      color: var(--ink-3);
       font-weight: 500;
+      color: var(--ink-2);
     }
 
     /* =====================================================================
-       MODAL DE DETALLE DE PRODUCTO (ESTILO APPLE SHEET / OVERLAY)
+       MODAL DETALLE DE PRODUCTO ESTILO APPLE SHEET
        ===================================================================== */
-    .overlayDetalleProd {
-      position: fixed;
-      inset: 0;
-      z-index: 9850;
-      background: rgba(0, 0, 0, 0.48);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
-      backdrop-filter: blur(12px) saturate(160%);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .26s ease;
-    }
-    @media (min-width: 540px) {
-      .overlayDetalleProd {
-        align-items: center;
-        padding: 20px;
-      }
-    }
-    .overlayDetalleProd.abierto {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .modalDetalleProd {
-      width: 100%;
-      max-width: 460px;
-      max-height: 90dvh;
-      background: var(--surface);
-      color: var(--ink);
-      border-radius: 28px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.36), 0 0 0 1px var(--line);
+    .detalleProdHero {
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      transform: translateY(24px) scale(.96);
-      transition: transform .36s var(--spring);
+      gap: 12px;
     }
-    .overlayDetalleProd.abierto .modalDetalleProd {
-      transform: translateY(0) scale(1);
-    }
-    .detalleProdHeader {
-      flex: none;
-      padding: 14px 18px 12px;
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .detalleProdCatPill {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--brand-texto);
-      background: var(--brand-soft);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .detalleProdScroll {
-      flex: 1 1 auto;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
-      padding: 16px 20px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .detalleProdScroll::-webkit-scrollbar { width: 5px; }
-    .detalleProdScroll::-webkit-scrollbar-thumb { background: rgba(120, 120, 128, 0.32); border-radius: 999px; }
-
-    .detalleProdImagenWrap {
+    .detalleProdImgWrap {
       width: 100%;
-      max-height: 230px;
+      max-height: 220px;
       border-radius: 20px;
       overflow: hidden;
       background: var(--fill);
@@ -1019,147 +948,68 @@
       align-items: center;
       justify-content: center;
     }
-    .detalleProdImagenWrap img {
+    .detalleProdImgWrap img {
       width: 100%;
       height: 220px;
       object-fit: cover;
       display: block;
     }
-    .detalleProdTituloRow {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .detalleProdNombre {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.22;
-      color: var(--ink);
-    }
     .detalleProdBadges {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
-    .detalleProdDescripcion {
-      margin: 0;
-      font-size: 14.5px;
+    .detalleProdDesc {
+      font-size: 14px;
       line-height: 1.48;
       color: var(--ink-2);
+      margin: 0;
     }
-    .detalleTarjetaDato {
+    .detalleProdCardInfo {
       background: var(--fill);
       border: 1px solid var(--line);
       border-radius: 18px;
-      padding: 13px 15px;
+      padding: 14px 15px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
-    .detalleTarjetaTitulo {
+    .detalleProdFilaDato {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--ink-3);
-    }
-    .detalleTarjetaTitulo span.datoExtra {
-      text-transform: none;
-      letter-spacing: 0;
-      font-size: 12.5px;
-      color: var(--brand-texto);
-    }
-    .detalleProdFooter {
-      flex: none;
-      padding: 12px 20px 16px;
-      border-top: 1px solid var(--line);
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
       gap: 10px;
+      font-size: 13.5px;
     }
-    .detalleAccionesFila {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .detalleProdFilaDato span {
+      color: var(--ink-2);
+      font-weight: 500;
     }
-    .detalleAccionesFila .btnCerrarDetalleSec {
-      flex: 0 0 auto;
-      height: 46px;
-      padding: 0 18px;
-      border: none;
-      border-radius: 999px;
-      background: var(--fill);
+    .detalleProdFilaDato strong {
       color: var(--ink);
-      font: inherit;
-      font-size: 14.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform .2s var(--spring), background-color .2s ease;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
-    .detalleAccionesFila .btnCerrarDetalleSec:active {
-      transform: scale(.96);
+    .detalleProdSeparador {
+      height: 1px;
+      background: var(--line);
+      width: 100%;
     }
-    .detalleControlesListaWrap {
-      flex: 1;
+    .detalleProdControlesWrap {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .btnAgregarDetallePrincipal {
-      width: 100%;
-      height: 46px;
-      padding: 0 18px;
-      border: none;
-      border-radius: 999px;
-      background: var(--brand);
-      color: #fff;
-      font: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 4px 14px rgba(0, 122, 255, 0.28);
-      transition: transform .22s var(--spring), background-color .2s ease;
-    }
-    .btnAgregarDetallePrincipal:hover { background: var(--brand-hover); }
-    .btnAgregarDetallePrincipal:active { transform: scale(.97); }
-    .btnAgregarDetallePrincipal:disabled {
-      background: var(--fill-2);
-      color: var(--ink-3);
-      box-shadow: none;
-      cursor: not-allowed;
-      transform: none;
-    }
-    .stepperDetalleGrande {
-      width: 100%;
-      height: 46px;
+    .detalleProdAccionFila {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--brand-soft);
-      border: 1.5px solid rgba(0, 122, 255, 0.3);
-      border-radius: 999px;
-      padding: 4px 6px;
-    }
-    .stepperDetalleGrande .btnStep {
-      width: 36px;
-      height: 36px;
-      font-size: 18px;
-    }
-    .stepperDetalleGrande .numStep {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--brand-texto);
+      gap: 10px;
+      background: var(--fill);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 14px;
     }
 
     .btnAgregarProd {
@@ -1659,7 +1509,6 @@
     .btnAgregarProd:disabled:hover {
       background: var(--fill-2);
     }
-
   </style>
 </head>
 <body>
@@ -2018,22 +1867,20 @@
     </section>
   </div>
 
-  <!-- MODAL SUPERPUESTO ESTILO APPLE: DETALLE COMPLETO DEL PRODUCTO -->
-  <div class="overlayDetalleProd" id="overlayDetalleProd" role="dialog" aria-modal="true" aria-labelledby="detalleProdTitulo">
-    <div class="modalDetalleProd">
-      <div class="detalleProdHeader">
-        <span class="detalleProdCatPill" id="detalleProdCat">Categoría</span>
-        <button type="button" id="btnCerrarDetalleProdTop" class="btnCerrarSheet" aria-label="Cerrar">×</button>
-      </div>
-
-      <div class="detalleProdScroll" id="detalleProdBody"></div>
-
-      <div class="detalleProdFooter">
-        <div class="detalleAccionesFila">
-          <button type="button" id="btnCerrarDetalleProdBot" class="btnCerrarDetalleSec">Cerrar</button>
-          <div class="detalleControlesListaWrap" id="detalleControlesListaWrap"></div>
+  <!-- MODAL DETALLE DE PRODUCTO (MENÚ SUPERPUESTO ESTILO APPLE) -->
+  <div class="overlaySheetPedido" id="overlayDetalleProducto" role="dialog" aria-modal="true" aria-labelledby="tituloDetalleProd">
+    <div class="modalSheetPedido">
+      <div class="sheetHeader">
+        <div class="sheetHeaderTitulos">
+          <h2 id="tituloDetalleProd">Detalle del producto</h2>
+          <span id="subtituloDetalleProd">Categoría</span>
         </div>
+        <button type="button" id="btnCerrarDetalleProd" class="btnCerrarSheet" aria-label="Cerrar">×</button>
       </div>
+
+      <div class="sheetBodyScroll" id="bodyDetalleProd"></div>
+
+      <div class="sheetFooter" id="footerDetalleProd"></div>
     </div>
   </div>
 
@@ -2256,7 +2103,7 @@
     }
 
     function formatearKg(n) {
-      return String(Math.round((Number(n) || 0) * 100) / 100).replace('.', ',');
+      return String(Math.round((Number(n) || 0) * 10) / 10).replace('.', ',');
     }
 
     function escHtml(str) {
@@ -3910,6 +3757,7 @@
       function calcularMinimoDiaHabil() {
         const hoy = new Date();
         const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+        // Sumar al menos 1 día hábil (lunes a sábado; salta domingo)
         let habilesSumados = 0;
         while (habilesSumados < 1) {
           d.setDate(d.getDate() + 1);
@@ -4523,7 +4371,7 @@
     })();
 
     // =====================================================================
-    //  LÓGICA DE LA VISTA DE CATÁLOGO (LISTA + DETALLE PRODUCTO + VISOR PDF)
+    //  LÓGICA DE LA VISTA DE CATÁLOGO (LISTA + LISTA DE PEDIDO + VISOR PDF)
     // =====================================================================
     window.CatalogoApp = (function () {
       const marco = $('visorMarco');
@@ -4551,11 +4399,13 @@
       const thumbCatEl = $('thumbCatalogo');
       const opcionesCat = Array.from(switchCatEl.querySelectorAll('.liquidOpcion'));
 
-      // Elementos del modal de detalle de producto
-      const overlayDetalle = $('overlayDetalleProd');
-      const detalleCatEl = $('detalleProdCat');
-      const detalleBodyEl = $('detalleProdBody');
-      const detalleControlesEl = $('detalleControlesListaWrap');
+      // Referencias del Modal de Detalle de Producto
+      const overlayDetalle = $('overlayDetalleProducto');
+      const tituloDetalle = $('tituloDetalleProd');
+      const subtituloDetalle = $('subtituloDetalleProd');
+      const bodyDetalle = $('bodyDetalleProd');
+      const footerDetalle = $('footerDetalleProd');
+      const btnCerrarDetalle = $('btnCerrarDetalleProd');
       let productoDetalleActivo = null;
 
       let vistaActualCat = 'lista';
@@ -4565,7 +4415,7 @@
       let categoriaActiva = 'todas';
       let textoBusqueda = '';
 
-      // Mapa de ítems agregados a la lista de pedido
+      // Mapa de ítems agregados a la lista de pedido: key -> { key, id, nombre, presentacion, unidad, precioUnitario, cantidad }
       const listaPedidoMap = new Map();
 
       let pdfCargado = false;
@@ -4582,52 +4432,6 @@
       let puntoFocalY = 0;
       let anclaScrollX = 0;
       let anclaScrollY = 0;
-
-      // Calcula rango de precio estimado en función del peso min/max
-      function calcularRangoPrecioProducto(prod, unidad, precioBase) {
-        const pMin = Number(prod.pesoMin) || 0;
-        const pMax = Number(prod.pesoMax) || 0;
-        if (unidad === 'kg' && pMin > 0 && pMax > 0 && pMax >= pMin) {
-          return {
-            tieneRango: true,
-            min: Math.round(precioBase * pMin),
-            max: Math.round(precioBase * pMax),
-            pesoMin: pMin,
-            pesoMax: pMax
-          };
-        }
-        return {
-          tieneRango: false,
-          min: precioBase,
-          max: precioBase,
-          pesoMin: pMin,
-          pesoMax: pMax
-        };
-      }
-
-      // Genera HTML de slider visual (no manipulable) estilo iOS para rango de precio o rango de peso
-      function construirHtmlSliderRango(lblIzq, valIzq, lblDer, valDer, subNota) {
-        return (
-          '<div class="rangoSliderIos" aria-hidden="true">' +
-            '<div class="rangoSliderExtremos">' +
-              '<div class="rangoExtremoItem">' +
-                '<span class="rangoExtremoLbl">' + escHtml(lblIzq) + '</span>' +
-                '<span class="rangoExtremoVal">' + escHtml(valIzq) + '</span>' +
-              '</div>' +
-              '<div class="rangoExtremoItem der">' +
-                '<span class="rangoExtremoLbl">' + escHtml(lblDer) + '</span>' +
-                '<span class="rangoExtremoVal">' + escHtml(valDer) + '</span>' +
-              '</div>' +
-            '</div>' +
-            '<div class="rangoTrackVisual">' +
-              '<div class="rangoTrackFill"></div>' +
-              '<span class="rangoThumbVisual min"></span>' +
-              '<span class="rangoThumbVisual max"></span>' +
-            '</div>' +
-            (subNota ? '<span class="rangoSubNota">' + escHtml(subNota) + '</span>' : '') +
-          '</div>'
-        );
-      }
 
       function actualizarBarraFlotante() {
         let totalUnidades = 0;
@@ -4653,6 +4457,44 @@
         return /agotado|sin\s*stock|no\s*disponible/i.test(est);
       }
 
+      function obtenerRangoPrecioProducto(prod, precioKg) {
+        const pKg = Number(precioKg) || Number(prod.precioKg) || 0;
+        const pMin = Number(prod.pesoMin) || 0;
+        const pMax = Number(prod.pesoMax) || 0;
+        if (pKg <= 0 || pMin <= 0 || pMax <= 0) return null;
+        return {
+          precioMin: Math.round(pKg * pMin),
+          precioMax: Math.round(pKg * pMax),
+          pesoMinTxt: formatearKg(pMin) + ' kg',
+          pesoMaxTxt: formatearKg(pMax) + ' kg'
+        };
+      }
+
+      function crearSliderRangoHtml(rango) {
+        if (!rango) return '';
+        return (
+          '<div class="rangoSliderApple" aria-hidden="true">' +
+            '<div class="rangoSliderPista">' +
+              '<div class="rangoSliderRelleno"></div>' +
+              '<span class="rangoSliderThumb min"></span>' +
+              '<span class="rangoSliderThumb max"></span>' +
+            '</div>' +
+            '<div class="rangoSliderExtremos">' +
+              '<div class="rangoExtremoItem">' +
+                '<span class="rangoExtremoLbl">Mín. aprox.</span>' +
+                '<span class="rangoExtremoVal">' + escHtml(formatearPesos(rango.precioMin)) + '</span>' +
+                '<span class="rangoExtremoPeso">' + escHtml(rango.pesoMinTxt) + '</span>' +
+              '</div>' +
+              '<div class="rangoExtremoItem der">' +
+                '<span class="rangoExtremoLbl">Máx. aprox.</span>' +
+                '<span class="rangoExtremoVal">' + escHtml(formatearPesos(rango.precioMax)) + '</span>' +
+                '<span class="rangoExtremoPeso">' + escHtml(rango.pesoMaxTxt) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
       function agregarALista(prod, unidad, precioUnitario) {
         if (esProductoAgotado(prod)) return;
         const key = prod.id + '__' + unidad;
@@ -4665,12 +4507,12 @@
             id: prod.id,
             nombre: prod.nombre,
             presentacion: prod.presentacion || '',
-            unidad: unidad,
+            unidad: unidad, // 'paq' | 'kg'
             precioUnitario: (unidad === 'kg' && Number(prod.pesoEst) > 0)
               ? Math.round((Number(precioUnitario) || 0) * Number(prod.pesoEst))
               : (Number(precioUnitario) || 0),
             precioKg: unidad === 'kg' ? (Number(precioUnitario) || 0) : 0,
-            pesoEst: unidad === 'kg' ? (Number(prod.pesoEst) || 0) : 0,
+            pesoEst: (unidad === 'kg' && Number(prod.pesoEst) > 0) ? Number(prod.pesoEst) : 0,
             rangoPeso: prod.rangoPeso || '',
             cantidad: 1
           });
@@ -4678,33 +4520,30 @@
         actualizarBarraFlotante();
         renderizarListaProductos();
         if (productoDetalleActivo && productoDetalleActivo.id === prod.id) {
-          renderizarControlesDetalle(productoDetalleActivo);
+          renderizarDetalleProducto(productoDetalleActivo);
         }
       }
 
       function cambiarCantidadItem(key, delta) {
         const it = listaPedidoMap.get(key);
         if (!it) return;
-        const nuevaCant = it.cantidad + delta;
-        if (nuevaCant <= 0) {
+        it.cantidad += delta;
+        if (it.cantidad <= 0) {
           listaPedidoMap.delete(key);
-        } else {
-          it.cantidad = nuevaCant;
         }
         actualizarBarraFlotante();
         renderizarListaProductos();
-        if (productoDetalleActivo && productoDetalleActivo.id === it.id) {
-          renderizarControlesDetalle(productoDetalleActivo);
+        if (productoDetalleActivo && key.indexOf(productoDetalleActivo.id + '__') === 0) {
+          renderizarDetalleProducto(productoDetalleActivo);
         }
       }
 
       function eliminarItemLista(key) {
-        const it = listaPedidoMap.get(key);
         listaPedidoMap.delete(key);
         actualizarBarraFlotante();
         renderizarListaProductos();
-        if (it && productoDetalleActivo && productoDetalleActivo.id === it.id) {
-          renderizarControlesDetalle(productoDetalleActivo);
+        if (productoDetalleActivo && key.indexOf(productoDetalleActivo.id + '__') === 0) {
+          renderizarDetalleProducto(productoDetalleActivo);
         }
       }
 
@@ -4712,188 +4551,207 @@
         return Array.from(listaPedidoMap.values());
       }
 
-      $('btnAbrirModalPedido').addEventListener('click', function () {
-        if (window.PedidoModalApp) window.PedidoModalApp.abrir(1);
-      });
-
       // ===================================================================
-      //  MODAL SUPERPUESTO ESTILO APPLE: DETALLE COMPLETO DEL PRODUCTO
+      //  MODAL DE DETALLE DEL PRODUCTO (MENÚ SUPERPUESTO ESTILO APPLE)
       // ===================================================================
-      function obtenerOpcionPrincipalProducto(prod) {
-        const opciones = [];
-        if (prod.precioKg > 0) {
-          opciones.push({ unidad: 'kg', etiqueta: 'Por Kilogramo', valor: prod.precioKg });
-        }
-        if (prod.precioPaq > 0) {
-          opciones.push({ unidad: 'paq', etiqueta: 'Por Paquete', valor: prod.precioPaq });
-        }
-        if (!opciones.length && prod.precioOtro > 0) {
-          opciones.push({ unidad: 'und', etiqueta: 'Precio', valor: prod.precioOtro });
-        }
-        return opciones;
+      function cerrarDetalleProducto() {
+        productoDetalleActivo = null;
+        overlayDetalle.classList.remove('abierto');
       }
 
-      function renderizarControlesDetalle(prod) {
-        detalleControlesEl.innerHTML = '';
+      function renderizarDetalleProducto(prod) {
+        if (!prod) return;
         const agotado = esProductoAgotado(prod);
-        const opciones = obtenerOpcionPrincipalProducto(prod);
-
-        if (!opciones.length) {
-          const btnConsulta = document.createElement('button');
-          btnConsulta.type = 'button';
-          btnConsulta.className = 'btnAgregarDetallePrincipal';
-          btnConsulta.textContent = 'Consultar disponibilidad';
-          btnConsulta.addEventListener('click', function () {
-            const url = WhatsAppOrigenApp.getUrlConTexto('Hola, quisiera consultar el precio y disponibilidad de: ' + prod.nombre, true);
-            if (url && url !== '#') window.open(url, '_blank', 'noopener,noreferrer');
-          });
-          detalleControlesEl.appendChild(btnConsulta);
-          return;
+        const textoEstado = String(prod.disponibilidad || prod.nota || 'Disponible').trim();
+        let claseEstado = 'badge-disponible';
+        if (agotado) {
+          claseEstado = 'badge-agotado';
+        } else if (/pedido|encargo|pocas|limitad/i.test(textoEstado)) {
+          claseEstado = 'badge-pedido';
         }
 
-        opciones.forEach(function (op) {
-          const key = prod.id + '__' + op.unidad;
-          const itemEnLista = listaPedidoMap.get(key);
-          const cantActual = itemEnLista ? itemEnLista.cantidad : 0;
-          const sufijoOpcion = opciones.length > 1 ? (' (' + (op.unidad === 'kg' ? 'Kg' : 'Paq.') + ')') : '';
+        tituloDetalle.textContent = prod.nombre;
+        subtituloDetalle.textContent = prod.categoria || 'Producto';
 
-          if (cantActual > 0) {
-            const stepper = document.createElement('div');
-            stepper.className = 'stepperDetalleGrande';
-            stepper.innerHTML =
-              '<button type="button" class="btnStep" data-act="menos" aria-label="Quitar">−</button>' +
-              '<span class="numStep">' + cantActual + (cantActual === 1 ? ' en tu lista' : ' en tu lista') + sufijoOpcion + '</span>' +
-              '<button type="button" class="btnStep" data-act="mas" aria-label="Agregar">+</button>';
-            stepper.querySelector('[data-act="menos"]').addEventListener('click', function () {
-              cambiarCantidadItem(key, -1);
-            });
-            stepper.querySelector('[data-act="mas"]').addEventListener('click', function () {
-              cambiarCantidadItem(key, 1);
-            });
-            detalleControlesEl.appendChild(stepper);
+        const urlImg = escUrl(prod.imagen);
+        const rangoPrecio = prod.precioKg > 0 ? obtenerRangoPrecioProducto(prod, prod.precioKg) : null;
+
+        let htmlBody = '<div class="detalleProdHero">';
+        if (urlImg) {
+          htmlBody +=
+            '<div class="detalleProdImgWrap">' +
+              '<img src="' + escHtml(urlImg) + '" alt="' + escHtml(prod.nombre) + '" referrerpolicy="no-referrer" onerror="this.parentElement.remove()">' +
+            '</div>';
+        }
+
+        htmlBody += '<div class="detalleProdBadges">';
+        if (textoEstado) {
+          htmlBody += '<span class="badge-estado ' + claseEstado + '">' + escHtml(textoEstado) + '</span>';
+        }
+        if (prod.presentacion) {
+          htmlBody += '<span class="badgePresentacion">' + escHtml(prod.presentacion) + '</span>';
+        }
+        htmlBody += '</div>';
+
+        if (prod.descripcion) {
+          htmlBody += '<p class="detalleProdDesc">' + escHtml(prod.descripcion) + '</p>';
+        }
+
+        htmlBody += '<div class="detalleProdCardInfo">';
+        if (prod.precioKg > 0) {
+          htmlBody +=
+            '<div class="detalleProdFilaDato">' +
+              '<span>Precio por kilogramo</span>' +
+              '<strong>' + escHtml(formatearPesos(prod.precioKg)) + ' / kg</strong>' +
+            '</div>';
+        }
+        if (prod.precioPaq > 0) {
+          htmlBody +=
+            '<div class="detalleProdFilaDato">' +
+              '<span>Precio por paquete / und.</span>' +
+              '<strong>' + escHtml(formatearPesos(prod.precioPaq)) + '</strong>' +
+            '</div>';
+        }
+        if (prod.rangoPeso) {
+          htmlBody +=
+            '<div class="detalleProdFilaDato">' +
+              '<span>Rango de peso aproximado</span>' +
+              '<strong>' + escHtml(prod.rangoPeso) + '</strong>' +
+            '</div>';
+        }
+        if (rangoPrecio) {
+          htmlBody += '<div class="detalleProdSeparador"></div>';
+          htmlBody +=
+            '<div>' +
+              '<span class="etiquetaPrecio" style="display:block; margin-bottom:4px;">Rango de precio estimado por unidad</span>' +
+              crearSliderRangoHtml(rangoPrecio) +
+            '</div>';
+        }
+        htmlBody += '</div>';
+        htmlBody += '</div>';
+
+        bodyDetalle.innerHTML = htmlBody;
+
+        // Footer del modal con controles de agregar a la lista y cerrar
+        footerDetalle.innerHTML = '';
+
+        const opcionesUnidad = [];
+        if (prod.precioPaq > 0) {
+          opcionesUnidad.push({ unidad: 'paq', label: 'Paquete / Und.', precio: prod.precioPaq });
+        }
+        if (prod.precioKg > 0) {
+          opcionesUnidad.push({ unidad: 'kg', label: 'Por Kilogramo (' + formatearPesos(prod.precioKg) + '/kg)', precio: prod.precioKg });
+        }
+
+        if (opcionesUnidad.length === 1) {
+          const op = opcionesUnidad[0];
+          const key = prod.id + '__' + op.unidad;
+          const enLista = listaPedidoMap.get(key);
+
+          const filaBtns = document.createElement('div');
+          filaBtns.className = 'filaBotonesSheet';
+
+          const btnCerrarSec = document.createElement('button');
+          btnCerrarSec.type = 'button';
+          btnCerrarSec.className = 'btnSecundarioSheet';
+          btnCerrarSec.textContent = 'Cerrar';
+          btnCerrarSec.addEventListener('click', cerrarDetalleProducto);
+          filaBtns.appendChild(btnCerrarSec);
+
+          if (enLista) {
+            const wrapStep = document.createElement('div');
+            wrapStep.className = 'stepperCantidad';
+            wrapStep.style.justifyContent = 'space-between';
+            wrapStep.style.height = '46px';
+            wrapStep.style.padding = '4px 8px';
+            wrapStep.innerHTML =
+              '<button type="button" class="btnStep" style="width:36px; height:36px; font-size:18px;" aria-label="Restar">−</button>' +
+              '<span class="numStep" style="font-size:15px;">' + escHtml(enLista.cantidad) + ' en lista</span>' +
+              '<button type="button" class="btnStep" style="width:36px; height:36px; font-size:18px;" aria-label="Sumar">+</button>';
+            const btns = wrapStep.querySelectorAll('.btnStep');
+            btns[0].addEventListener('click', function () { cambiarCantidadItem(key, -1); });
+            btns[1].addEventListener('click', function () { cambiarCantidadItem(key, 1); });
+            filaBtns.appendChild(wrapStep);
           } else {
-            const btnAdd = document.createElement('button');
-            btnAdd.type = 'button';
-            btnAdd.className = 'btnAgregarDetallePrincipal';
-            if (agotado) {
-              btnAdd.disabled = true;
-              btnAdd.textContent = 'Producto agotado';
-            } else {
-              btnAdd.textContent = '+ Agregar a la lista' + sufijoOpcion;
-              btnAdd.addEventListener('click', function () {
-                agregarALista(prod, op.unidad, op.valor);
-              });
-            }
-            detalleControlesEl.appendChild(btnAdd);
+            const btnAddPrim = document.createElement('button');
+            btnAddPrim.type = 'button';
+            btnAddPrim.className = 'btnPrimarioSheet azul';
+            btnAddPrim.style.height = '46px';
+            btnAddPrim.textContent = agotado ? 'Agotado' : '+ Agregar a la lista';
+            btnAddPrim.disabled = agotado;
+            btnAddPrim.addEventListener('click', function () {
+              agregarALista(prod, op.unidad, op.precio);
+            });
+            filaBtns.appendChild(btnAddPrim);
           }
-        });
+
+          footerDetalle.appendChild(filaBtns);
+        } else {
+          // Si tiene ambas presentaciones (Paquete y Kg) o solo consulta
+          const wrapControles = document.createElement('div');
+          wrapControles.className = 'detalleProdControlesWrap';
+
+          opcionesUnidad.forEach(function (op) {
+            const key = prod.id + '__' + op.unidad;
+            const enLista = listaPedidoMap.get(key);
+            const filaOp = document.createElement('div');
+            filaOp.className = 'detalleProdAccionFila';
+
+            const infoOp = document.createElement('div');
+            infoOp.className = 'infoPrecioProd';
+            infoOp.innerHTML =
+              '<span class="etiquetaPrecio">' + escHtml(op.label) + '</span>' +
+              '<span class="valorPrecio">' + escHtml(formatearPesos(op.precio)) + '</span>';
+            filaOp.appendChild(infoOp);
+
+            if (enLista) {
+              const step = document.createElement('div');
+              step.className = 'stepperCantidad';
+              step.innerHTML =
+                '<button type="button" class="btnStep" aria-label="Restar">−</button>' +
+                '<span class="numStep">' + escHtml(enLista.cantidad) + '</span>' +
+                '<button type="button" class="btnStep" aria-label="Sumar">+</button>';
+              const bSt = step.querySelectorAll('.btnStep');
+              bSt[0].addEventListener('click', function () { cambiarCantidadItem(key, -1); });
+              bSt[1].addEventListener('click', function () { cambiarCantidadItem(key, 1); });
+              filaOp.appendChild(step);
+            } else {
+              const bAdd = document.createElement('button');
+              bAdd.type = 'button';
+              bAdd.className = 'btnAgregarProd';
+              bAdd.textContent = agotado ? 'Agotado' : '+ Agregar';
+              bAdd.disabled = agotado;
+              bAdd.addEventListener('click', function () {
+                agregarALista(prod, op.unidad, op.precio);
+              });
+              filaOp.appendChild(bAdd);
+            }
+
+            wrapControles.appendChild(filaOp);
+          });
+
+          if (wrapControles.children.length > 0) {
+            footerDetalle.appendChild(wrapControles);
+          }
+
+          const btnCerrarFull = document.createElement('button');
+          btnCerrarFull.type = 'button';
+          btnCerrarFull.className = 'btnSecundarioSheet';
+          btnCerrarFull.style.width = '100%';
+          btnCerrarFull.textContent = 'Cerrar';
+          btnCerrarFull.addEventListener('click', cerrarDetalleProducto);
+          footerDetalle.appendChild(btnCerrarFull);
+        }
       }
 
       function abrirDetalleProducto(prod) {
         if (!prod) return;
         productoDetalleActivo = prod;
-
-        detalleCatEl.textContent = prod.categoria || 'Producto';
-        const imgUrl = escUrl(prod.imagen);
-        const agotado = esProductoAgotado(prod);
-        const estadoTexto = String(prod.disponibilidad || prod.nota || (agotado ? 'Agotado' : 'Disponible')).trim();
-        const estadoLower = estadoTexto.toLowerCase();
-        const claseEstado = agotado
-          ? 'badge-agotado'
-          : (estadoLower.indexOf('pedido') !== -1 || estadoLower.indexOf('encargo') !== -1)
-            ? 'badge-pedido'
-            : 'badge-disponible';
-
-        const pMin = Number(prod.pesoMin) || 0;
-        const pMax = Number(prod.pesoMax) || 0;
-        const tieneRangoPeso = (pMin > 0 && pMax > 0 && pMax >= pMin);
-
-        let htmlDetalle = '';
-
-        if (imgUrl) {
-          htmlDetalle +=
-            '<div class="detalleProdImagenWrap">' +
-              '<img src="' + escHtml(imgUrl) + '" alt="' + escHtml(prod.nombre) + '">' +
-            '</div>';
-        }
-
-        htmlDetalle +=
-          '<div class="detalleProdTituloRow">' +
-            '<h2 class="detalleProdNombre" id="detalleProdTitulo">' + escHtml(prod.nombre) + '</h2>' +
-            '<div class="detalleProdBadges">' +
-              '<span class="badge-estado ' + claseEstado + '">' + escHtml(estadoTexto) + '</span>' +
-              (prod.presentacion ? '<span class="badgePresentacion">' + escHtml(prod.presentacion) + '</span>' : '') +
-            '</div>' +
-          '</div>';
-
-        if (prod.descripcion) {
-          htmlDetalle += '<p class="detalleProdDescripcion">' + escHtml(prod.descripcion) + '</p>';
-        }
-
-        // Tarjeta de Rango de Peso con Slider visual
-        if (tieneRangoPeso) {
-          const notaPeso = prod.pesoEst > 0 ? ('Peso promedio: ~' + formatearKg(prod.pesoEst) + ' kg') : '';
-          htmlDetalle +=
-            '<div class="detalleTarjetaDato">' +
-              '<div class="detalleTarjetaTitulo">' +
-                '<span>Rango de peso aproximado</span>' +
-                (prod.rangoPeso ? '<span class="datoExtra">' + escHtml(prod.rangoPeso) + '</span>' : '') +
-              '</div>' +
-              construirHtmlSliderRango(
-                'Mínimo', formatearKg(pMin) + ' kg',
-                'Máximo', formatearKg(pMax) + ' kg',
-                notaPeso
-              ) +
-            '</div>';
-        } else if (prod.rangoPeso) {
-          htmlDetalle +=
-            '<div class="detalleTarjetaDato">' +
-              '<div class="detalleTarjetaTitulo"><span>Peso de referencia</span></div>' +
-              '<div class="valorPrecio">' + escHtml(prod.rangoPeso) + '</div>' +
-            '</div>';
-        }
-
-        // Tarjeta(s) de Rango de Precio con Slider visual
-        const opcionesPrecio = obtenerOpcionPrincipalProducto(prod);
-        opcionesPrecio.forEach(function (op) {
-          const rangoP = calcularRangoPrecioProducto(prod, op.unidad, op.valor);
-          if (rangoP.tieneRango) {
-            htmlDetalle +=
-              '<div class="detalleTarjetaDato">' +
-                '<div class="detalleTarjetaTitulo">' +
-                  '<span>Rango de precio estimado</span>' +
-                  '<span class="datoExtra">' + escHtml(formatearPesos(op.valor)) + ' / kg</span>' +
-                '</div>' +
-                construirHtmlSliderRango(
-                  'Mín. (' + formatearKg(rangoP.pesoMin) + ' kg)', '~' + formatearPesos(rangoP.min),
-                  'Máx. (' + formatearKg(rangoP.pesoMax) + ' kg)', '~' + formatearPesos(rangoP.max),
-                  'El valor final se ajusta al peso exacto de la pieza'
-                ) +
-              '</div>';
-          } else {
-            htmlDetalle +=
-              '<div class="detalleTarjetaDato">' +
-                '<div class="detalleTarjetaTitulo">' +
-                  '<span>' + escHtml(op.etiqueta) + '</span>' +
-                '</div>' +
-                '<div class="valorPrecio">' + escHtml(formatearPesos(op.valor)) + (op.unidad === 'kg' ? ' / kg' : '') + '</div>' +
-              '</div>';
-          }
-        });
-
-        detalleBodyEl.innerHTML = htmlDetalle;
-        detalleBodyEl.scrollTop = 0;
-        renderizarControlesDetalle(prod);
+        renderizarDetalleProducto(prod);
         overlayDetalle.classList.add('abierto');
       }
 
-      function cerrarDetalleProducto() {
-        overlayDetalle.classList.remove('abierto');
-        productoDetalleActivo = null;
-      }
-
-      $('btnCerrarDetalleProdTop').addEventListener('click', cerrarDetalleProducto);
-      $('btnCerrarDetalleProdBot').addEventListener('click', cerrarDetalleProducto);
+      btnCerrarDetalle.addEventListener('click', cerrarDetalleProducto);
       overlayDetalle.addEventListener('click', function (e) {
         if (e.target === overlayDetalle) cerrarDetalleProducto();
       });
@@ -4903,63 +4761,81 @@
         }
       });
 
-      function maxDesplazamientoCat() {
-        return switchCatEl.clientWidth - 8 - thumbCatEl.offsetWidth;
-      }
+      function crearCajaPrecio(prod, unidad, etiqueta, precio, esDestacado) {
+        const key = prod.id + '__' + unidad;
+        const enLista = listaPedidoMap.get(key);
+        const agotado = esProductoAgotado(prod);
+        const rangoPrecio = (unidad === 'kg') ? obtenerRangoPrecioProducto(prod, precio) : null;
 
-      function cambiarSubVistaCatalogo(modo, animar) {
-        const esPdf = modo === 'pdf';
-        vistaActualCat = esPdf ? 'pdf' : 'lista';
-
-        const tx = esPdf ? maxDesplazamientoCat() : 0;
-        thumbCatEl.style.setProperty('--tx', tx + 'px');
-        thumbCatEl.style.transform = 'translateX(' + tx + 'px)';
-
-        opcionesCat.forEach(function (btn, idx) {
-          const act = (idx === 1) === esPdf;
-          btn.classList.toggle('activa', act);
-          btn.setAttribute('aria-selected', String(act));
-        });
-
-        bloqueLista.style.display = esPdf ? 'none' : 'flex';
-        bloquePdf.style.display = esPdf ? 'block' : 'none';
-
-        if (esPdf) {
-          if (!pdfCargado && !cargandoPdf) cargarPdf();
-        } else {
-          if (!productosCargados && !cargandoProductos) cargarProductos();
+        const caja = document.createElement('div');
+        caja.className = 'cajaPrecioAccion' + (esDestacado ? ' destacado' : '') + (enLista ? ' enLista' : '');
+        if (rangoPrecio) {
+          caja.style.alignItems = 'flex-start';
         }
+
+        const info = document.createElement('div');
+        info.className = 'infoPrecioProd';
+
+        if (rangoPrecio) {
+          info.innerHTML =
+            '<span class="etiquetaPrecio">' + escHtml(etiqueta) + ' · ' + escHtml(formatearPesos(precio)) + '/kg</span>' +
+            crearSliderRangoHtml(rangoPrecio);
+        } else {
+          info.innerHTML =
+            '<span class="etiquetaPrecio">' + escHtml(etiqueta) + '</span>' +
+            '<span class="valorPrecio">' + escHtml(formatearPesos(precio)) + '</span>';
+        }
+        caja.appendChild(info);
+
+        if (enLista) {
+          const stepper = document.createElement('div');
+          stepper.className = 'stepperCantidad';
+          if (rangoPrecio) stepper.style.marginTop = '4px';
+          stepper.innerHTML =
+            '<button type="button" class="btnStep" aria-label="Restar">−</button>' +
+            '<span class="numStep">' + escHtml(enLista.cantidad) + '</span>' +
+            '<button type="button" class="btnStep" aria-label="Sumar">+</button>';
+
+          const botones = stepper.querySelectorAll('.btnStep');
+          botones[0].addEventListener('click', function (e) {
+            e.stopPropagation();
+            cambiarCantidadItem(key, -1);
+          });
+          botones[1].addEventListener('click', function (e) {
+            e.stopPropagation();
+            cambiarCantidadItem(key, 1);
+          });
+          caja.appendChild(stepper);
+        } else {
+          const btnAdd = document.createElement('button');
+          btnAdd.type = 'button';
+          btnAdd.className = 'btnAgregarProd';
+          if (rangoPrecio) btnAdd.style.marginTop = '4px';
+          btnAdd.textContent = agotado ? 'Agotado' : '+ Agregar';
+          btnAdd.disabled = agotado;
+          btnAdd.addEventListener('click', function (e) {
+            e.stopPropagation();
+            agregarALista(prod, unidad, precio);
+          });
+          caja.appendChild(btnAdd);
+        }
+
+        return caja;
       }
 
-      opcionesCat.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          cambiarSubVistaCatalogo(btn.dataset.vistaCat, true);
-        });
-      });
-
-      window.addEventListener('resize', function () {
-        const tx = vistaActualCat === 'pdf' ? maxDesplazamientoCat() : 0;
-        thumbCatEl.style.setProperty('--tx', tx + 'px');
-        thumbCatEl.style.transform = 'translateX(' + tx + 'px)';
-      });
-
-      function normalizarTextoBusqueda(txt) {
-        return String(txt || '')
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .trim();
+      function normalizarTexto(str) {
+        return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       }
 
       function renderizarChipsCategorias() {
         filtrosCatEl.innerHTML = '';
-        const cats = datosProductos.categorias || [];
-        if (!cats.length) return;
+        const total = datosProductos.productos.length;
+        if (!total) return;
 
         const btnTodas = document.createElement('button');
         btnTodas.type = 'button';
         btnTodas.className = 'chipCategoria' + (categoriaActiva === 'todas' ? ' activa' : '');
-        btnTodas.innerHTML = '<span>Todos</span><span class="conteoCat">' + (datosProductos.productos || []).length + '</span>';
+        btnTodas.innerHTML = '<span>Todos</span><span class="conteoCat">' + total + '</span>';
         btnTodas.addEventListener('click', function () {
           categoriaActiva = 'todas';
           renderizarChipsCategorias();
@@ -4967,14 +4843,15 @@
         });
         filtrosCatEl.appendChild(btnTodas);
 
-        cats.forEach(function (c) {
-          const count = (datosProductos.productos || []).filter(function (p) { return p.categoria === c.nombre; }).length;
+        datosProductos.categorias.forEach(function (cat) {
+          const conteo = datosProductos.productos.filter(function (p) { return p.categoria === cat.nombre; }).length;
+          if (!conteo) return;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'chipCategoria' + (categoriaActiva === c.nombre ? ' activa' : '');
-          btn.innerHTML = '<span>' + escHtml(c.nombre) + '</span><span class="conteoCat">' + count + '</span>';
+          btn.className = 'chipCategoria' + (categoriaActiva === cat.nombre ? ' activa' : '');
+          btn.innerHTML = '<span>' + escHtml(cat.nombre) + '</span><span class="conteoCat">' + conteo + '</span>';
           btn.addEventListener('click', function () {
-            categoriaActiva = c.nombre;
+            categoriaActiva = cat.nombre;
             renderizarChipsCategorias();
             renderizarListaProductos();
           });
@@ -4984,203 +4861,103 @@
 
       function renderizarListaProductos() {
         listaProdEl.innerHTML = '';
-        const todos = datosProductos.productos || [];
-        const q = normalizarTextoBusqueda(textoBusqueda);
+        const qNorm = normalizarTexto(textoBusqueda.trim());
 
-        const filtrados = todos.filter(function (p) {
-          if (categoriaActiva !== 'todas' && p.categoria !== categoriaActiva) return false;
-          if (!q) return true;
-          const textoCard = normalizarTextoBusqueda(p.nombre + ' ' + p.categoria + ' ' + p.presentacion + ' ' + p.nota + ' ' + (p.descripcion || ''));
-          return textoCard.indexOf(q) !== -1;
+        const filtrados = datosProductos.productos.filter(function (p) {
+          const coincideCat = (categoriaActiva === 'todas' || p.categoria === categoriaActiva);
+          if (!coincideCat) return false;
+          if (!qNorm) return true;
+          const haystack = normalizarTexto(p.nombre + ' ' + p.categoria + ' ' + p.presentacion + ' ' + p.nota + ' ' + (p.descripcion || ''));
+          return haystack.indexOf(qNorm) !== -1;
         });
 
         if (!filtrados.length) {
-          listaProdEl.innerHTML =
-            '<div class="estadoVisor">' +
-              '<span>No encontramos productos que coincidan con tu búsqueda.</span>' +
-            '</div>';
+          listaProdEl.innerHTML = '<div class="estadoVisor"><span>No encontramos productos que coincidan con tu búsqueda.</span></div>';
           return;
         }
 
         const gruposMap = new Map();
         filtrados.forEach(function (p) {
-          const cat = p.categoria || 'Productos';
-          if (!gruposMap.has(cat)) gruposMap.set(cat, []);
-          gruposMap.get(cat).push(p);
-        });
-
-        const notasCategoria = {};
-        (datosProductos.categorias || []).forEach(function (c) {
-          if (c.notaPie) notasCategoria[c.nombre] = c.notaPie;
+          if (!gruposMap.has(p.categoria)) gruposMap.set(p.categoria, []);
+          gruposMap.get(p.categoria).push(p);
         });
 
         gruposMap.forEach(function (items, nombreCat) {
           const bloqueGrupo = document.createElement('div');
           bloqueGrupo.className = 'grupoCategoriaProd';
 
-          const tituloGrupo = document.createElement('div');
-          tituloGrupo.className = 'tituloGrupoCat';
-          tituloGrupo.innerHTML = '<span>' + escHtml(nombreCat) + '</span><span>' + items.length + '</span>';
-          bloqueGrupo.appendChild(tituloGrupo);
+          const tituloCat = document.createElement('div');
+          tituloCat.className = 'tituloGrupoCat';
+          tituloCat.innerHTML = '<span>' + escHtml(nombreCat) + '</span><span>' + items.length + (items.length === 1 ? ' producto' : ' productos') + '</span>';
+          bloqueGrupo.appendChild(tituloCat);
 
           items.forEach(function (prod) {
-            const cardProd = document.createElement('div');
             const agotado = esProductoAgotado(prod);
-            cardProd.className = 'tarjetaProducto' + (agotado ? ' agotado' : '');
+            const tieneEnLista = listaPedidoMap.has(prod.id + '__paq') || listaPedidoMap.has(prod.id + '__kg');
+            const tarjeta = document.createElement('div');
+            tarjeta.className = 'tarjetaProducto' + (tieneEnLista ? ' seleccionado' : '') + (agotado ? ' agotado' : '');
 
-            const cab = document.createElement('div');
-            cab.className = 'prodCabecera';
-
-            const titulos = document.createElement('div');
-            titulos.className = 'prodTitulos';
-
-            const nombreEl = document.createElement('div');
-            nombreEl.className = 'prodNombre';
-            nombreEl.textContent = prod.nombre;
-            titulos.appendChild(nombreEl);
-
-            if (prod.descripcion) {
-              const descEl = document.createElement('div');
-              descEl.className = 'prodDescripcion';
-              descEl.textContent = prod.descripcion;
-              titulos.appendChild(descEl);
-            }
-
-            const badges = document.createElement('div');
-            badges.className = 'prodBadges';
-
-            const estadoTexto = String(prod.disponibilidad || prod.nota || (agotado ? 'Agotado' : 'Disponible')).trim();
-            if (estadoTexto) {
-              const estadoLower = estadoTexto.toLowerCase();
-              const claseEstado = agotado
-                ? 'badge-agotado'
-                : (estadoLower.indexOf('pedido') !== -1 || estadoLower.indexOf('encargo') !== -1)
-                  ? 'badge-pedido'
-                  : 'badge-disponible';
-              const bEstado = document.createElement('span');
-              bEstado.className = 'badge-estado ' + claseEstado;
-              bEstado.textContent = estadoTexto;
-              badges.appendChild(bEstado);
-            }
-
-            if (prod.presentacion) {
-              const bPres = document.createElement('span');
-              bPres.className = 'badgePresentacion';
-              bPres.textContent = prod.presentacion;
-              badges.appendChild(bPres);
-            }
-
-            const bDetalle = document.createElement('span');
-            bDetalle.className = 'badgeVerDetalle';
-            bDetalle.textContent = 'Ver ficha';
-            badges.appendChild(bDetalle);
-
-            titulos.appendChild(badges);
-            cab.appendChild(titulos);
-
-            const imgUrl = escUrl(prod.imagen);
-            if (imgUrl) {
-              const imgEl = document.createElement('img');
-              imgEl.className = 'prodImg';
-              imgEl.src = imgUrl;
-              imgEl.alt = prod.nombre;
-              imgEl.loading = 'lazy';
-              cab.appendChild(imgEl);
-            }
-
-            cardProd.appendChild(cab);
-
-            // Abrir detalle superpuesto al tocar la tarjeta (ignorando clicks en botones de acción)
-            cardProd.addEventListener('click', function (e) {
-              if (e.target.closest('.btnAgregarProd') || e.target.closest('.stepperCantidad') || e.target.closest('.btnStep')) {
-                return;
-              }
+            tarjeta.addEventListener('click', function () {
               abrirDetalleProducto(prod);
             });
 
-            const opcionesPrecio = obtenerOpcionPrincipalProducto(prod);
-
-            if (opcionesPrecio.length) {
-              const gridPrecios = document.createElement('div');
-              gridPrecios.className = 'prodPreciosGrid';
-              let tieneAlgunoEnLista = false;
-
-              opcionesPrecio.forEach(function (op, i) {
-                const key = prod.id + '__' + op.unidad;
-                const itemEnLista = listaPedidoMap.get(key);
-                const cantActual = itemEnLista ? itemEnLista.cantidad : 0;
-                if (cantActual > 0) tieneAlgunoEnLista = true;
-
-                const rangoP = calcularRangoPrecioProducto(prod, op.unidad, op.valor);
-
-                const caja = document.createElement('div');
-                caja.className = 'cajaPrecioAccion' + (i === 0 ? ' destacado' : '') + (cantActual > 0 ? ' enLista' : '');
-
-                const info = document.createElement('div');
-                info.className = 'infoPrecioProd';
-
-                if (rangoP.tieneRango) {
-                  info.innerHTML =
-                    '<span class="etiquetaPrecio">Rango aprox. · ' + escHtml(formatearPesos(op.valor)) + '/kg</span>' +
-                    construirHtmlSliderRango(
-                      'Mín. (' + formatearKg(rangoP.pesoMin) + ' kg)', '~' + formatearPesos(rangoP.min),
-                      'Máx. (' + formatearKg(rangoP.pesoMax) + ' kg)', '~' + formatearPesos(rangoP.max),
-                      ''
-                    );
-                } else {
-                  info.innerHTML =
-                    '<span class="etiquetaPrecio">' + escHtml(op.etiqueta) + '</span>' +
-                    '<span class="valorPrecio">' + escHtml(formatearPesos(op.valor)) + (op.unidad === 'kg' ? ' / kg' : '') + '</span>';
-                }
-                caja.appendChild(info);
-
-                if (cantActual > 0) {
-                  const stepper = document.createElement('div');
-                  stepper.className = 'stepperCantidad';
-                  stepper.innerHTML =
-                    '<button type="button" class="btnStep" data-act="menos" aria-label="Quitar">−</button>' +
-                    '<span class="numStep">' + cantActual + '</span>' +
-                    '<button type="button" class="btnStep" data-act="mas" aria-label="Agregar">+</button>';
-                  stepper.querySelector('[data-act="menos"]').addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    cambiarCantidadItem(key, -1);
-                  });
-                  stepper.querySelector('[data-act="mas"]').addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    cambiarCantidadItem(key, 1);
-                  });
-                  caja.appendChild(stepper);
-                } else {
-                  const btnAdd = document.createElement('button');
-                  btnAdd.type = 'button';
-                  btnAdd.className = 'btnAgregarProd';
-                  if (agotado) {
-                    btnAdd.disabled = true;
-                    btnAdd.textContent = 'Agotado';
-                  } else {
-                    btnAdd.textContent = '+ Agregar';
-                    btnAdd.addEventListener('click', function (e) {
-                      e.stopPropagation();
-                      agregarALista(prod, op.unidad, op.valor);
-                    });
-                  }
-                  caja.appendChild(btnAdd);
-                }
-
-                gridPrecios.appendChild(caja);
-              });
-
-              if (tieneAlgunoEnLista) cardProd.classList.add('seleccionado');
-              cardProd.appendChild(gridPrecios);
+            const textoEstado = String(prod.disponibilidad || prod.nota || 'Disponible').trim();
+            let claseEstado = 'badge-disponible';
+            if (agotado) {
+              claseEstado = 'badge-agotado';
+            } else if (/pedido|encargo|pocas|limitad/i.test(textoEstado)) {
+              claseEstado = 'badge-pedido';
             }
 
-            bloqueGrupo.appendChild(cardProd);
+            const badgeEstadoHtml = textoEstado
+              ? '<span class="badge-estado ' + claseEstado + '">' + escHtml(textoEstado) + '</span>'
+              : '';
+
+            const urlImg = escUrl(prod.imagen);
+            const imgHtml = urlImg
+              ? '<img class="prodImg" src="' + escHtml(urlImg) + '" alt="' + escHtml(prod.nombre) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
+              : '';
+
+            const descHtml = prod.descripcion
+              ? '<div class="prodDescripcion">' + escHtml(prod.descripcion) + '</div>'
+              : '';
+
+            const cabecera = document.createElement('div');
+            cabecera.className = 'prodCabecera';
+            cabecera.innerHTML =
+              '<div class="prodTitulos">' +
+                '<div class="prodNombre">' + escHtml(prod.nombre) + '</div>' +
+                descHtml +
+                '<div class="prodBadges">' +
+                  badgeEstadoHtml +
+                  (prod.presentacion ? '<span class="badgePresentacion">' + escHtml(prod.presentacion) + '</span>' : '') +
+                  (prod.rangoPeso ? '<span class="badgeNotaProd">Peso aprox. ' + escHtml(prod.rangoPeso) + '</span>' : '') +
+                '</div>' +
+              '</div>' +
+              imgHtml;
+            tarjeta.appendChild(cabecera);
+
+            const gridPrecios = document.createElement('div');
+            gridPrecios.className = 'prodPreciosGrid';
+
+            if (prod.precioPaq > 0) {
+              gridPrecios.appendChild(crearCajaPrecio(prod, 'paq', 'Paquete / Und.', prod.precioPaq, true));
+            }
+            if (prod.precioKg > 0) {
+              gridPrecios.appendChild(crearCajaPrecio(prod, 'kg', 'Por Kilogramo', prod.precioKg, prod.precioPaq <= 0));
+            }
+
+            if (gridPrecios.children.length > 0) {
+              tarjeta.appendChild(gridPrecios);
+            }
+            bloqueGrupo.appendChild(tarjeta);
           });
 
-          if (notasCategoria[nombreCat]) {
+          const catMeta = datosProductos.categorias.find(function (c) { return c.nombre === nombreCat; });
+          if (catMeta && catMeta.notaPie) {
             const notaEl = document.createElement('div');
             notaEl.className = 'notaPieCategoria';
-            notaEl.textContent = notasCategoria[nombreCat];
+            notaEl.textContent = catMeta.notaPie;
             bloqueGrupo.appendChild(notaEl);
           }
 
@@ -5188,9 +4965,76 @@
         });
       }
 
+      function cargarListaProductos(forzar) {
+        if ((productosCargados && !forzar) || cargandoProductos) return;
+        cargandoProductos = true;
+        listaProdEl.innerHTML =
+          '<div class="estadoVisor">' +
+            '<div class="iosActivity" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+            '<span>Cargando lista de precios...</span>' +
+          '</div>';
+
+        llamarAppsScript('productos')
+          .then(function (res) {
+            cargandoProductos = false;
+            if (!res || !res.ok || !res.productos || !res.productos.length) {
+              if (CONFIG_INICIAL.tieneCatalogo) {
+                cambiarVistaCatalogo('pdf');
+              } else {
+                listaProdEl.innerHTML = '<div class="estadoVisor"><span>No hay productos disponibles en este momento.</span></div>';
+              }
+              return;
+            }
+            productosCargados = true;
+            datosProductos = {
+              titulo: res.titulo || 'Nuestro Catálogo',
+              categorias: res.categorias || [],
+              productos: res.productos || []
+            };
+            renderizarChipsCategorias();
+            renderizarListaProductos();
+            asegurarBotonWaPie();
+          })
+          .catch(function (err) {
+            cargandoProductos = false;
+            listaProdEl.innerHTML = '<div class="estadoVisor"><span>No se pudo cargar la lista: ' + escHtml(err && err.message ? err.message : err) + '</span></div>';
+          });
+      }
+
+      function cambiarVistaCatalogo(modo) {
+        const esPdf = modo === 'pdf';
+        vistaActualCat = esPdf ? 'pdf' : 'lista';
+
+        const maxTx = switchCatEl.clientWidth - 8 - thumbCatEl.offsetWidth;
+        const tx = esPdf ? Math.max(0, maxTx) : 0;
+        thumbCatEl.style.setProperty('--tx', tx + 'px');
+        thumbCatEl.style.transform = 'translateX(' + tx + 'px)';
+
+        opcionesCat.forEach(function (btn, idx) {
+          const act = (esPdf && idx === 1) || (!esPdf && idx === 0);
+          btn.classList.toggle('activa', act);
+          btn.setAttribute('aria-selected', String(act));
+        });
+
+        bloqueLista.style.display = esPdf ? 'none' : 'flex';
+        bloquePdf.style.display = esPdf ? 'block' : 'none';
+
+        if (esPdf) {
+          cargarPdfSiHaceFalta();
+        } else {
+          cargarListaProductos(false);
+        }
+      }
+
+      opcionesCat.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          cambiarVistaCatalogo(btn.dataset.vistaCat);
+        });
+      });
+
       inputBuscar.addEventListener('input', function () {
         textoBusqueda = inputBuscar.value;
-        btnLimpiarBusq.classList.toggle('visible', textoBusqueda.trim().length > 0);
+        btnLimpiarBusq.classList.toggle('visible', textoBusqueda.length > 0);
         renderizarListaProductos();
       });
 
@@ -5202,121 +5046,52 @@
         inputBuscar.focus();
       });
 
-      function cargarProductos(forzar) {
-        if (cargandoProductos) return;
-        if (productosCargados && !forzar) return;
-        cargandoProductos = true;
+      $('btnAbrirModalPedido').addEventListener('click', function () {
+        if (window.PedidoModalApp) window.PedidoModalApp.abrir(1);
+      });
 
-        listaProdEl.innerHTML =
-          '<div class="estadoVisor">' +
-            '<div class="iosActivity" aria-hidden="true">' +
-              '<i></i><i></i><i></i><i></i><i></i><i></i>' +
-              '<i></i><i></i><i></i><i></i><i></i><i></i>' +
-            '</div>' +
-            '<span>Cargando lista de precios...</span>' +
-          '</div>';
+      window.addEventListener('resize', function () {
+        const maxTx = switchCatEl.clientWidth - 8 - thumbCatEl.offsetWidth;
+        const tx = vistaActualCat === 'pdf' ? Math.max(0, maxTx) : 0;
+        thumbCatEl.style.setProperty('--tx', tx + 'px');
+        thumbCatEl.style.transform = 'translateX(' + tx + 'px)';
+      });
 
-        llamarAppsScript('productos')
-          .then(function (res) {
-            cargandoProductos = false;
-            if (!res || !res.ok) {
-              listaProdEl.innerHTML = '<div class="estadoVisor"><span>' + escHtml((res && res.error) || 'No se pudo cargar la lista de precios.') + '</span></div>';
-              return;
-            }
-            productosCargados = true;
-            datosProductos = res;
-            renderizarChipsCategorias();
-            renderizarListaProductos();
-          })
-          .catch(function (err) {
-            cargandoProductos = false;
-            listaProdEl.innerHTML = '<div class="estadoVisor"><span>Error cargando productos: ' + escHtml(err && err.message ? err.message : err) + '</span></div>';
-          });
-      }
-
-      // ===================================================================
-      //  VISOR PDF ORIGINAL
-      // ===================================================================
-      function garantizarPdfJs() {
-        if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-          return Promise.resolve();
-        }
-        return new Promise(function (resolve, reject) {
-          const s = document.createElement('script');
-          s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'.replace('pdf.worker.min.js', 'pdf.min.js');
-          s.onload = function () {
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-            resolve();
-          };
-          s.onerror = function () { reject(new Error('No se pudo cargar el lector PDF.')); };
-          document.head.appendChild(s);
-        });
-      }
-
-      function asegurarBotonWaPie() {
-        const num = WhatsAppOrigenApp.getNumero();
-        if (!num) {
-          pie.innerHTML = '';
-          return;
-        }
-        let aWa = pie.querySelector('.btnWa');
-        if (!aWa) {
-          pie.innerHTML = '';
-          aWa = document.createElement('a');
-          aWa.target = '_blank';
-          aWa.rel = 'noopener noreferrer';
-          aWa.className = 'btnEnlace btnWa';
-          aWa.innerHTML =
-            '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 0 5.4 0 12c0 2.1.5 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4zM12 21.8c-1.8 0-3.5-.5-5.1-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 0 1 2.2 12c0-5.4 4.4-9.8 9.8-9.8 2.6 0 5.1 1 6.9 2.9a9.8 9.8 0 0 1 2.9 6.9c0 5.4-4.4 9.8-9.8 9.8zm5.4-7.3c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>' +
-            '<span>Pedir por WhatsApp</span>';
-          pie.appendChild(aWa);
-        }
-        aWa.href = WhatsAppOrigenApp.getUrlConTexto('Hola, estuve mirando su catálogo y quisiera hacer un pedido.', false);
-      }
-
-      function actualizarUiZoom() {
+      // --- VISOR PDF ---
+      function actualizarControlesZoom() {
         lblZoom.textContent = Math.round(zoom * 100) + '%';
         btnOut.disabled = zoom <= ZOOM_MIN + 0.01;
         btnIn.disabled = zoom >= ZOOM_MAX - 0.01;
+        btnReset.disabled = Math.abs(zoom - 1) < 0.01;
       }
 
       function aplicarZoom(nuevoZoom, focoX, focoY) {
-        const z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, nuevoZoom));
-        const cx = (typeof focoX === 'number') ? focoX : (marco.clientWidth / 2);
-        const cy = (typeof focoY === 'number') ? focoY : (marco.clientHeight / 2);
+        const clamped = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, nuevoZoom));
+        if (Math.abs(clamped - zoom) < 0.005) return;
 
-        const contenidoX = (marco.scrollLeft + cx) / zoom;
-        const contenidoY = (marco.scrollTop + cy) / zoom;
+        const rect = marco.getBoundingClientRect();
+        const fx = typeof focoX === 'number' ? focoX : rect.width / 2;
+        const fy = typeof focoY === 'number' ? focoY : rect.height / 2;
 
-        zoom = z;
-        const canvases = lista.querySelectorAll('canvas.hojaPdf');
-        canvases.forEach(function (c) {
-          const wBase = Number(c.dataset.wBase) || 0;
-          const hBase = Number(c.dataset.hBase) || 0;
-          if (wBase > 0 && hBase > 0) {
-            c.style.width = Math.round(wBase * zoom) + 'px';
-            c.style.height = Math.round(hBase * zoom) + 'px';
+        const ratio = clamped / zoom;
+        const nuevoScrollLeft = (marco.scrollLeft + fx) * ratio - fx;
+        const nuevoScrollTop = (marco.scrollTop + fy) * ratio - fy;
+
+        zoom = clamped;
+        const hojas = lista.querySelectorAll('.hojaPdf');
+        hojas.forEach(function (cv) {
+          const baseW = Number(cv.dataset.baseW);
+          const baseH = Number(cv.dataset.baseH);
+          if (baseW && baseH) {
+            cv.style.width = Math.round(baseW * zoom) + 'px';
+            cv.style.height = Math.round(baseH * zoom) + 'px';
           }
         });
 
-        marco.scrollLeft = Math.max(0, contenidoX * zoom - cx);
-        marco.scrollTop = Math.max(0, contenidoY * zoom - cy);
-        actualizarUiZoom();
+        marco.scrollLeft = Math.max(0, nuevoScrollLeft);
+        marco.scrollTop = Math.max(0, nuevoScrollTop);
+        actualizarControlesZoom();
       }
-
-      btnOut.addEventListener('click', function () { aplicarZoom(zoom - 0.35); });
-      btnIn.addEventListener('click', function () { aplicarZoom(zoom + 0.35); });
-      btnReset.addEventListener('click', function () { aplicarZoom(1); });
-
-      marco.addEventListener('wheel', function (e) {
-        if (e.ctrlKey || e.metaKey) {
-          e.preventDefault();
-          const rect = marco.getBoundingClientRect();
-          const factor = e.deltaY < 0 ? 1.12 : 0.89;
-          aplicarZoom(zoom * factor, e.clientX - rect.left, e.clientY - rect.top);
-        }
-      }, { passive: false });
 
       function distanciaToques(t1, t2) {
         return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
@@ -5331,9 +5106,8 @@
           const rect = marco.getBoundingClientRect();
           puntoFocalX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
           puntoFocalY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
-
-          anclaScrollX = (marco.scrollLeft + puntoFocalX) / zoom;
-          anclaScrollY = (marco.scrollTop + puntoFocalY) / zoom;
+          anclaScrollX = (marco.scrollLeft + puntoFocalX) / zoomInicialPellizco;
+          anclaScrollY = (marco.scrollTop + puntoFocalY) / zoomInicialPellizco;
         }
       }, { passive: true });
 
@@ -5344,35 +5118,42 @@
         const distActual = distanciaToques(e.touches[0], e.touches[1]);
         if (distInicial <= 0) return;
 
-        const escalaRelativa = distActual / distInicial;
-        const nuevoZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoomInicialPellizco * escalaRelativa));
+        const escala = distActual / distInicial;
+        const nuevoZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoomInicialPellizco * escala));
+        zoom = nuevoZoom;
 
-        const rect = marco.getBoundingClientRect();
-        const focoActualX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
-        const focoActualY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
+        const hojas = lista.querySelectorAll('.hojaPdf');
+        hojas.forEach(function (cv) {
+          const baseW = Number(cv.dataset.baseW);
+          const baseH = Number(cv.dataset.baseH);
+          if (baseW && baseH) {
+            cv.style.width = Math.round(baseW * zoom) + 'px';
+            cv.style.height = Math.round(baseH * zoom) + 'px';
+          }
+        });
 
-        lista.style.transform = 'scale(' + (nuevoZoom / zoom) + ')';
-        marco.scrollLeft = Math.max(0, anclaScrollX * nuevoZoom - focoActualX);
-        marco.scrollTop = Math.max(0, anclaScrollY * nuevoZoom - focoActualY);
-        lblZoom.textContent = Math.round(nuevoZoom * 100) + '%';
+        marco.scrollLeft = Math.max(0, anclaScrollX * zoom - puntoFocalX);
+        marco.scrollTop = Math.max(0, anclaScrollY * zoom - puntoFocalY);
+        actualizarControlesZoom();
       }, { passive: false });
 
-      function terminarPellizco() {
-        if (!pellizcando) return;
-        pellizcando = false;
+      marco.addEventListener('touchend', function (e) {
+        if (e.touches.length < 2) pellizcando = false;
+      }, { passive: true });
 
-        const match = /scale\(([^)]+)\)/.exec(lista.style.transform || '');
-        const factorFinal = match ? parseFloat(match[1]) : 1;
-        lista.style.transform = '';
+      marco.addEventListener('wheel', function (e) {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        const rect = marco.getBoundingClientRect();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        aplicarZoom(zoom * factor, e.clientX - rect.left, e.clientY - rect.top);
+      }, { passive: false });
 
-        const zoomFinal = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom * (isFinite(factorFinal) ? factorFinal : 1)));
-        aplicarZoom(zoomFinal, puntoFocalX, puntoFocalY);
-      }
+      btnIn.addEventListener('click', function () { aplicarZoom(zoom + 0.35); });
+      btnOut.addEventListener('click', function () { aplicarZoom(zoom - 0.35); });
+      btnReset.addEventListener('click', function () { aplicarZoom(1); });
 
-      marco.addEventListener('touchend', terminarPellizco, { passive: true });
-      marco.addEventListener('touchcancel', terminarPellizco, { passive: true });
-
-      function base64ABytes(b64) {
+      function base64AUint8Array(b64) {
         const bin = atob(b64);
         const len = bin.length;
         const bytes = new Uint8Array(len);
@@ -5380,141 +5161,168 @@
         return bytes;
       }
 
-      async function renderizarPaginas(pdf) {
+      async function renderizarTodasLasPaginas(pdf) {
         lista.innerHTML = '';
         const total = pdf.numPages;
-        lblPaginas.textContent = total + (total === 1 ? ' pág.' : ' págs.');
+        lblPaginas.textContent = total + (total === 1 ? ' página' : ' páginas');
 
-        const anchoDisponible = Math.max(260, marco.clientWidth - 24);
+        const anchoDisponible = Math.max(260, marco.clientWidth - 28);
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const factorNitidez = dpr * 1.65;
 
         for (let num = 1; num <= total; num++) {
           const page = await pdf.getPage(num);
-          const vp1 = page.getViewport({ scale: 1 });
-          const escalaBase = anchoDisponible / vp1.width;
-          const altoBase = Math.round(vp1.height * escalaBase);
+          const vpBase = page.getViewport({ scale: 1 });
+          const escalaAjuste = anchoDisponible / vpBase.width;
+          const baseW = Math.floor(vpBase.width * escalaAjuste);
+          const baseH = Math.floor(vpBase.height * escalaAjuste);
 
+          const vpRender = page.getViewport({ scale: escalaAjuste * factorNitidez });
           const canvas = document.createElement('canvas');
           canvas.className = 'hojaPdf';
-          canvas.dataset.wBase = String(anchoDisponible);
-          canvas.dataset.hBase = String(altoBase);
-          canvas.style.width = Math.round(anchoDisponible * zoom) + 'px';
-          canvas.style.height = Math.round(altoBase * zoom) + 'px';
-
-          const escalaRender = escalaBase * dpr * 1.6;
-          const vpRender = page.getViewport({ scale: escalaRender });
           canvas.width = Math.floor(vpRender.width);
           canvas.height = Math.floor(vpRender.height);
+          canvas.style.width = Math.round(baseW * zoom) + 'px';
+          canvas.style.height = Math.round(baseH * zoom) + 'px';
+          canvas.dataset.baseW = String(baseW);
+          canvas.dataset.baseH = String(baseH);
 
           lista.appendChild(canvas);
           const ctx = canvas.getContext('2d', { alpha: false });
           await page.render({ canvasContext: ctx, viewport: vpRender }).promise;
         }
-        actualizarUiZoom();
+        actualizarControlesZoom();
       }
 
-      function mostrarErrorPdf(texto) {
-        lista.innerHTML = '<div class="estadoVisor"><span>' + escHtml(texto) + '</span></div>';
+      function asegurarBotonWaPie() {
+        pie.innerHTML = '';
+        if (!WhatsAppOrigenApp.getNumero()) return;
+        const aWa = document.createElement('a');
+        aWa.target = '_blank';
+        aWa.rel = 'noopener noreferrer';
+        aWa.className = 'btnEnlace btnWa';
+        aWa.href = WhatsAppOrigenApp.getUrlConTexto('Hola, estuve mirando su catálogo y quisiera hacer un pedido.', false);
+        aWa.innerHTML =
+          '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 0 5.4 0 12c0 2.1.5 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4zM12 21.8c-1.8 0-3.5-.5-5.1-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 0 1 2.2 12c0-5.4 4.4-9.8 9.8-9.8 2.6 0 5.1 1 6.9 2.9a9.8 9.8 0 0 1 2.9 6.9c0 5.4-4.4 9.8-9.8 9.8zm5.4-7.3c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>' +
+          '<span>Pedir por WhatsApp</span>';
+        pie.appendChild(aWa);
       }
 
-      function cargarPdf(forzar) {
-        if (cargandoPdf) return;
-        if (pdfCargado && !forzar) return;
+      function asegurarPdfJs() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        return new Promise(function (resolve, reject) {
+          const s = document.createElement('script');
+          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+          s.crossOrigin = 'anonymous';
+          s.onload = function () {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+              'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            resolve(window.pdfjsLib);
+          };
+          s.onerror = function () { reject(new Error('No se pudo cargar el visor PDF.')); };
+          document.head.appendChild(s);
+        });
+      }
+
+      function cargarPdfSiHaceFalta(forzar) {
+        if ((pdfCargado && !forzar) || cargandoPdf) return;
         cargandoPdf = true;
+        asegurarBotonWaPie();
+        estado.innerHTML =
+          '<div class="iosActivity" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+          '<span>Cargando catálogo PDF...</span>';
 
-        lista.innerHTML =
-          '<div class="estadoVisor" id="estadoVisor">' +
-            '<div class="iosActivity" aria-hidden="true">' +
-              '<i></i><i></i><i></i><i></i><i></i><i></i>' +
-              '<i></i><i></i><i></i><i></i><i></i><i></i>' +
-            '</div>' +
-            '<span>Cargando catálogo...</span>' +
-          '</div>';
-
-        Promise.all([garantizarPdfJs(), llamarAppsScript('catalogo')])
-          .then(function (resultados) {
+        Promise.all([asegurarPdfJs(), llamarAppsScript('catalogo')])
+          .then(async function (resultados) {
+            const pdfjsLib = resultados[0];
             const res = resultados[1];
             cargandoPdf = false;
             if (!res || !res.ok || !res.base64) {
-              mostrarErrorPdf((res && res.error) || 'No se pudo cargar el catálogo.');
+              estado.innerHTML = '<span>' + escHtml((res && res.msj) || 'El catálogo PDF no está disponible en este momento.') + '</span>';
               return;
             }
-            const bytes = base64ABytes(res.base64);
-            window.pdfjsLib.getDocument({ data: bytes }).promise
-              .then(function (pdf) {
-                pdfCargado = true;
-                docPdf = pdf;
-                return renderizarPaginas(pdf);
-              })
-              .catch(function (err) {
-                mostrarErrorPdf('No pudimos mostrar el catálogo: ' + (err && err.message ? err.message : err));
-              });
+            const bytes = base64AUint8Array(res.base64);
+            docPdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+            pdfCargado = true;
+            await renderizarTodasLasPaginas(docPdf);
           })
           .catch(function (err) {
             cargandoPdf = false;
-            mostrarErrorPdf('Error de conexión al cargar el catálogo: ' + (err && err.message ? err.message : err));
+            estado.innerHTML = '<span>No se pudo cargar el catálogo: ' + escHtml(err && err.message ? err.message : err) + '</span>';
           });
       }
 
       function cargarSiHaceFalta() {
         asegurarBotonWaPie();
-        if (vistaActualCat === 'lista') {
-          if (!productosCargados && !cargandoProductos) cargarProductos();
+        if (vistaActualCat === 'pdf') {
+          cargarPdfSiHaceFalta(false);
         } else {
-          if (!pdfCargado && !cargandoPdf) cargarPdf();
+          cargarListaProductos(false);
         }
       }
 
-      function recargarTodo() {
-        productosCargados = false;
-        pdfCargado = false;
-        if (vistaActualCat === 'lista') {
-          cargarProductos(true);
-        } else {
-          cargarPdf(true);
+      function recargar() {
+        cargarListaProductos(true);
+        if (pdfCargado) cargarPdfSiHaceFalta(true);
+      }
+
+      let timerResize = null;
+      window.addEventListener('resize', function () {
+        if (!docPdf || !$('vistaCatalogo').classList.contains('activa') || vistaActualCat !== 'pdf') return;
+        clearTimeout(timerResize);
+        timerResize = setTimeout(function () {
+          zoom = 1;
+          renderizarTodasLasPaginas(docPdf);
+        }, 250);
+      });
+
+      const vistaCatalogoEl = $('vistaCatalogo');
+      const btnFullscreenCat = $('btnFullscreenCatalogo');
+      const btnMinimizarFs = $('btnMinimizarFs');
+
+      function alternarPantallaCompletaCatalogo(forzarEstado) {
+        if (!vistaCatalogoEl) return;
+        const activar = typeof forzarEstado === 'boolean'
+          ? forzarEstado
+          : !vistaCatalogoEl.classList.contains('catalogo-fullscreen');
+
+        vistaCatalogoEl.classList.toggle('catalogo-fullscreen', activar);
+        document.documentElement.style.overflow = activar ? 'hidden' : '';
+        document.body.style.overflow = activar ? 'hidden' : '';
+
+        if (docPdf) {
+          setTimeout(function () {
+            zoom = 1;
+            renderizarTodasLasPaginas(docPdf);
+          }, 120);
         }
       }
 
+      if (btnFullscreenCat) {
+        btnFullscreenCat.addEventListener('click', function () { alternarPantallaCompletaCatalogo(true); });
+      }
+      if (btnMinimizarFs) {
+        btnMinimizarFs.addEventListener('click', function () { alternarPantallaCompletaCatalogo(false); });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && vistaCatalogoEl && vistaCatalogoEl.classList.contains('catalogo-fullscreen')) {
+          alternarPantallaCompletaCatalogo(false);
+        }
+      });
+
+      actualizarControlesZoom();
       return {
         cargarSiHaceFalta: cargarSiHaceFalta,
-        recargarTodo: recargarTodo,
+        recargar: recargar,
         asegurarBotonWaPie: asegurarBotonWaPie,
-        obtenerItemsLista: obtenerItemsLista,
         cambiarCantidadItem: cambiarCantidadItem,
-        eliminarItemLista: eliminarItemLista
+        eliminarItemLista: eliminarItemLista,
+        obtenerItemsLista: obtenerItemsLista
       };
     })();
 
     // =====================================================================
-    //  PANTALLA COMPLETA VISOR CATÁLOGO
-    // =====================================================================
-    (function () {
-      const vistaCat = $('vistaCatalogo');
-      const btnFs = $('btnFullscreenCatalogo');
-      const btnMin = $('btnMinimizarFs');
-      if (!vistaCat || !btnFs || !btnMin) return;
-
-      function activarFs() {
-        vistaCat.classList.add('catalogo-fullscreen');
-        document.body.style.overflow = 'hidden';
-      }
-
-      function desactivarFs() {
-        vistaCat.classList.remove('catalogo-fullscreen');
-        document.body.style.overflow = '';
-      }
-
-      btnFs.addEventListener('click', activarFs);
-      btnMin.addEventListener('click', desactivarFs);
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && vistaCat.classList.contains('catalogo-fullscreen')) {
-          desactivarFs();
-        }
-      });
-    })();
-
-    // =====================================================================
-    //  PULL-TO-REFRESH NATIVO ESTILO iOS (ACTUALIZAR EN TIEMPO REAL)
+    //  DESLIZAR HACIA ABAJO PARA ACTUALIZAR (PULL-TO-REFRESH ESTILO iOS)
     // =====================================================================
     (function () {
       const indicador = $('ptrIndicador');
@@ -5523,182 +5331,161 @@
       const texto = $('ptrTexto');
       if (!indicador) return;
 
-      const UMBRAL = 78;
+      const UMBRAL = 84;
       const MAX_ARRASTRE = 128;
       let inicioY = 0;
+      let inicioX = 0;
       let arrastrando = false;
-      let actualizando = false;
-      let distancia = 0;
+      let recargando = false;
+      let desplazamiento = 0;
 
-      function puedeIniciarArrastre() {
-        if (actualizando) return false;
-        if (window.scrollY > 2) return false;
-        const vistaCat = $('vistaCatalogo');
-        if (vistaCat && vistaCat.classList.contains('catalogo-fullscreen')) return false;
-        const visorMarco = $('visorMarco');
-        if (visorMarco && visorMarco.scrollTop > 2) return false;
-        const listaProd = $('listaProductosMarco');
-        if (listaProd && listaProd.scrollTop > 2) return false;
-        const sheetOverlay = $('overlaySheetPedido');
-        if (sheetOverlay && sheetOverlay.classList.contains('abierto')) return false;
-        const detalleOverlay = $('overlayDetalleProd');
-        if (detalleOverlay && detalleOverlay.classList.contains('abierto')) return false;
-        return true;
+      function estaEnTopeSuperior() {
+        return (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
       }
 
-      function renderizarPosicion(px) {
-        const y = Math.min(54, -44 + px * 0.85);
-        const opacidad = Math.min(1, px / 42);
-        const listo = px >= UMBRAL;
-
-        indicador.classList.toggle('listo', listo);
-        texto.textContent = listo ? 'Suelta para actualizar' : 'Desliza para actualizar';
-        indicador.style.opacity = String(opacidad);
-        indicador.style.transform = 'translate(-50%, ' + y + 'px) scale(' + (listo ? 1 : 0.94) + ')';
-      }
-
-      function restablecer() {
-        indicador.classList.remove('arrastrando', 'listo');
-        indicador.style.opacity = '0';
-        indicador.style.transform = 'translate(-50%, -48px) scale(0.9)';
-        setTimeout(function () {
-          icono.style.display = '';
-          spinner.style.display = 'none';
-          texto.textContent = 'Desliza para actualizar';
-        }, 250);
-      }
-
-      function ejecutarActualizacionEnVivo() {
-        actualizando = true;
-        indicador.classList.remove('arrastrando', 'listo');
-        icono.style.display = 'none';
-        spinner.style.display = 'inline-block';
-        texto.textContent = 'Actualizando...';
-        indicador.style.opacity = '1';
-        indicador.style.transform = 'translate(-50%, 16px) scale(1)';
-
-        try { localStorage.removeItem(CLAVE_CACHE_CFG); } catch (e) {}
-
-        const tareas = [
-          llamarAppsScript('config').then(function (cfg) {
-            if (cfg && cfg.ok) {
-              Object.assign(CONFIG_INICIAL, cfg);
-              try { localStorage.setItem(CLAVE_CACHE_CFG, JSON.stringify(cfg)); } catch (e) {}
-              aplicarConfiguracionVisual();
-            }
-          })
-        ];
-
-        if ($('vistaMapa').classList.contains('activa') && window.MapaApp) {
-          tareas.push(
-            llamarAppsScript('zonas').then(function (z) {
-              if (z) MapaApp.cargarZonasSiHaceFalta(true);
-            })
-          );
+      function vieneDeContenedorConScroll(target) {
+        let el = target;
+        while (el && el !== document.body) {
+          if (el.scrollTop > 0) return true;
+          if (el.id === 'visorMarco' || el.id === 'listaProductosMarco' || el.id === 'sheetBodyScroll' || el.classList.contains('leaflet-container')) {
+            return true;
+          }
+          el = el.parentElement;
         }
-
-        if ($('vistaCatalogo').classList.contains('activa') && window.CatalogoApp) {
-          window.CatalogoApp.recargarTodo();
-        }
-
-        Promise.allSettled(tareas).finally(function () {
-          setTimeout(function () {
-            actualizando = false;
-            restablecer();
-          }, 450);
-        });
+        return false;
       }
 
       window.addEventListener('touchstart', function (e) {
-        if (e.touches.length !== 1 || !puedeIniciarArrastre()) return;
+        if (recargando || e.touches.length !== 1) return;
+        const vCat = $('vistaCatalogo');
+        if (vCat && vCat.classList.contains('catalogo-fullscreen')) return;
+        if ($('overlaySheetPedido').classList.contains('abierto')) return;
+        if ($('overlayDetalleProducto').classList.contains('abierto')) return;
+        if (!estaEnTopeSuperior() || vieneDeContenedorConScroll(e.target)) return;
+
         inicioY = e.touches[0].clientY;
+        inicioX = e.touches[0].clientX;
         arrastrando = true;
-        distancia = 0;
-        indicador.classList.add('arrastrando');
+        desplazamiento = 0;
       }, { passive: true });
 
       window.addEventListener('touchmove', function (e) {
-        if (!arrastrando || e.touches.length !== 1) return;
-        const delta = e.touches[0].clientY - inicioY;
-        if (delta <= 0 || window.scrollY > 2) {
-          distancia = 0;
-          indicador.style.opacity = '0';
+        if (!arrastrando || recargando || e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - inicioY;
+        const dx = Math.abs(e.touches[0].clientX - inicioX);
+
+        if (dy <= 0 || dx > dy) {
+          if (desplazamiento === 0) arrastrando = false;
           return;
         }
-        distancia = Math.min(MAX_ARRASTRE, delta * 0.52);
-        renderizarPosicion(distancia);
-      }, { passive: true });
 
-      window.addEventListener('touchend', function () {
-        if (!arrastrando) return;
-        arrastrando = false;
-        if (distancia >= UMBRAL) {
-          ejecutarActualizacionEnVivo();
-        } else {
-          restablecer();
+        if (!estaEnTopeSuperior()) {
+          arrastrando = false;
+          indicador.classList.remove('arrastrando', 'listo');
+          indicador.style.opacity = '';
+          indicador.style.transform = '';
+          return;
         }
+
+        desplazamiento = Math.min(MAX_ARRASTRE, Math.pow(dy, 0.84));
+        const progreso = Math.min(1, desplazamiento / UMBRAL);
+        const listo = desplazamiento >= UMBRAL;
+
+        indicador.classList.add('arrastrando');
+        indicador.classList.toggle('listo', listo);
+        indicador.style.opacity = String(Math.min(1, progreso * 1.25));
+        indicador.style.transform = 'translate(-50%, ' + Math.round(desplazamiento - 34) + 'px) scale(' + (0.9 + progreso * 0.1) + ')';
+        texto.textContent = listo ? 'Suelta para actualizar' : 'Desliza para actualizar';
       }, { passive: true });
 
-      window.addEventListener('touchcancel', function () {
+      function finalizarGesto() {
         if (!arrastrando) return;
         arrastrando = false;
-        restablecer();
-      }, { passive: true });
+        indicador.classList.remove('arrastrando');
+
+        if (desplazamiento >= UMBRAL && !recargando) {
+          recargando = true;
+          indicador.classList.add('listo');
+          indicador.style.opacity = '1';
+          indicador.style.transform = 'translate(-50%, 16px) scale(1)';
+          icono.style.display = 'none';
+          spinner.style.display = 'inline-block';
+          texto.textContent = 'Actualizando...';
+
+          setTimeout(function () {
+            try { sessionStorage.removeItem(CLAVE_CACHE_CFG); } catch (e) {}
+            window.location.reload();
+          }, 320);
+        } else {
+          indicador.classList.remove('listo');
+          indicador.style.opacity = '';
+          indicador.style.transform = '';
+        }
+        desplazamiento = 0;
+      }
+
+      window.addEventListener('touchend', finalizarGesto, { passive: true });
+      window.addEventListener('touchcancel', finalizarGesto, { passive: true });
     })();
 
     // =====================================================================
-    //  ARRANQUE INICIAL (CARGA RÁPIDA CON CACHÉ + ACTUALIZACIÓN APPS SCRIPT)
+    //  ARRANQUE ULTRARRÁPIDO (CACHÉ INSTANTÁNEA + SINCRONIZACIÓN EN VIVO)
     // =====================================================================
     (function () {
-      const paramsUrl = new URLSearchParams(window.location.search);
-      const vistaParam = String(paramsUrl.get('vista') || paramsUrl.get('v') || paramsUrl.get('page') || '').toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      const vistaParam = (params.get('vista') || params.get('v') || params.get('modo') || '').toLowerCase();
 
-      function resolverVistaInicial(cfgVista) {
-        if (vistaParam === 'catalogo' || vistaParam === 'catalog' || vistaParam === 'pdf') return 'catalogo';
-        if (vistaParam === 'mapa' || vistaParam === 'cobertura' || vistaParam === 'zonas') return 'mapa';
-        return cfgVista || 'inicio';
+      function resolverVistaDestino(vistaBackend) {
+        const v = vistaParam || String(vistaBackend || 'inicio').toLowerCase();
+        if (v === 'mapa' || v === 'cobertura' || v === 'envios' || v === 'domicilios') return 'mapa';
+        if (v === 'catalogo' || v === 'pdf' || v === 'productos') return 'catalogo';
+        return 'inicio';
       }
 
-      let habiaCache = false;
+      let hayCache = false;
       try {
-        const guardado = localStorage.getItem(CLAVE_CACHE_CFG);
-        if (guardado) {
-          const parsed = JSON.parse(guardado);
+        const rawCache = sessionStorage.getItem(CLAVE_CACHE_CFG);
+        if (rawCache) {
+          const parsed = JSON.parse(rawCache);
           if (parsed && parsed.ok) {
-            Object.assign(CONFIG_INICIAL, parsed);
-            aplicarConfiguracionVisual();
-            NavegacionApp.irA(resolverVistaInicial(CONFIG_INICIAL.vistaInicial));
-            ocultarLoaderInicial();
-            habiaCache = true;
+            CONFIG_INICIAL = Object.assign({}, CONFIG_INICIAL, parsed);
+            hayCache = true;
           }
         }
       } catch (e) {}
 
-      if (!habiaCache) {
+      if (hayCache) {
         aplicarConfiguracionVisual();
-        if (vistaParam === 'catalogo' || vistaParam === 'mapa') {
-          NavegacionApp.irA(resolverVistaInicial('inicio'));
-          ocultarLoaderInicial();
-        }
+        NavegacionApp.irA(resolverVistaDestino(CONFIG_INICIAL.vistaInicial));
+        ocultarLoaderInicial();
       }
+
+      const timerSeguridadLoader = setTimeout(ocultarLoaderInicial, 4500);
 
       llamarAppsScript('config')
         .then(function (cfg) {
+          clearTimeout(timerSeguridadLoader);
           if (cfg && cfg.ok) {
-            Object.assign(CONFIG_INICIAL, cfg);
-            try { localStorage.setItem(CLAVE_CACHE_CFG, JSON.stringify(cfg)); } catch (e) {}
+            CONFIG_INICIAL = Object.assign({}, CONFIG_INICIAL, cfg);
+            try { sessionStorage.setItem(CLAVE_CACHE_CFG, JSON.stringify(cfg)); } catch (e) {}
             aplicarConfiguracionVisual();
-            if (!habiaCache && !vistaParam) {
-              NavegacionApp.irA(resolverVistaInicial(CONFIG_INICIAL.vistaInicial));
+            if (!hayCache) {
+              NavegacionApp.irA(resolverVistaDestino(CONFIG_INICIAL.vistaInicial));
             }
+          } else if (!hayCache) {
+            aplicarConfiguracionVisual();
+            NavegacionApp.irA(resolverVistaDestino('inicio'));
           }
           ocultarLoaderInicial();
         })
         .catch(function () {
+          clearTimeout(timerSeguridadLoader);
+          if (!hayCache) {
+            aplicarConfiguracionVisual();
+            NavegacionApp.irA(resolverVistaDestino('inicio'));
+          }
           ocultarLoaderInicial();
         });
-
-      setTimeout(ocultarLoaderInicial, 4500);
     })();
   </script>
 </body>
