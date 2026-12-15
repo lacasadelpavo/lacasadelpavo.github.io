@@ -5462,7 +5462,7 @@
 
       const timerSeguridadLoader = setTimeout(ocultarLoaderInicial, 4500);
 
-      llamarAppsScript('config')
+      llamarAppsScript('init')
         .then(function (cfg) {
           clearTimeout(timerSeguridadLoader);
           if (cfg && cfg.ok) {
