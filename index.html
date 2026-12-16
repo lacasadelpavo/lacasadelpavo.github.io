@@ -1729,6 +1729,74 @@
 .modalDetalleHero .btnSecundarioSheet:hover {
   background: var(--fill-2);
 }
+
+/* Slider interactivo para elegir sub-rango de peso */
+.selectorRangoBox {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.selectorRangoHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.selectorRangoBadge {
+  background: var(--brand-soft);
+  color: var(--brand-texto);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+.inputSliderRango {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  outline: none;
+  cursor: pointer;
+}
+.inputSliderRango::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--wa-green);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.inputSliderRango::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--wa-green);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.selectorRangoPie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.selectorRangoPie strong {
+  font-size: 15px;
+  color: var(--brand-texto);
+}
+
   </style>
 </head>
 <body>
@@ -2738,7 +2806,7 @@
         ultimoTextoWa = texto || '';
         if (!btnWaEl) return;
         btnWaEl.dataset.textoWa = ultimoTextoWa;
-        btnWaEl.href = WhatsAppOrigenApp.getUrlConTexto(ultimoTextoWa, false);
+        btnWaEl.href = WhatsAppOrigenApp.getUrlConTexto(ultimoTextoWa);
       }
 
       function reconstruir() {
@@ -3947,33 +4015,6 @@
       let tempBusqForm = null, seqDirForm = 0;
       let mapaMini = null, marcadorMini = null;
 
-      function calcularMinimoDiaHabil() {
-        const hoy = new Date();
-        const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-        // Sumar al menos 1 día hábil (lunes a sábado; salta domingo)
-        let habilesSumados = 0;
-        while (habilesSumados < 1) {
-          d.setDate(d.getDate() + 1);
-          if (d.getDay() !== 0) {
-            habilesSumados++;
-          }
-        }
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const dd = String(d.getDate()).padStart(2, '0');
-        return yyyy + '-' + mm + '-' + dd;
-      }
-
-      function formatearFechaEspanol(yyyyMmDd) {
-        const partes = String(yyyyMmDd || '').split('-');
-        if (partes.length !== 3) return '';
-        const fecha = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]), 12, 0, 0);
-        if (isNaN(fecha.getTime())) return '';
-        const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-        const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-        return dias[fecha.getDay()] + ' ' + fecha.getDate() + ' de ' + meses[fecha.getMonth()];
-      }
-
       function formatearDocumentoMiles(raw) {
         const digitos = String(raw || '').replace(/[^\d]/g, '');
         if (!digitos) return '';
@@ -4290,15 +4331,12 @@
         $(id).addEventListener('input', actualizarDirFinalForm);
       });
 
-      // Formateo en vivo de documento y celular
       inpNumDoc.addEventListener('input', function () {
         inpNumDoc.value = formatearDocumentoMiles(inpNumDoc.value);
       });
       inpCelular.addEventListener('input', function () {
         inpCelular.value = formatearCelularColombia(inpCelular.value);
       });
-
-      function configurarMinimoFecha() {}
 
       function cambiarPaso(paso) {
         pasoActual = paso;
@@ -4314,7 +4352,6 @@
         } else {
           tituloSheet.textContent = 'Datos para tu entrega';
           subtituloSheet.textContent = 'Completa tus datos para enviar el pedido';
-          configurarMinimoFecha();
           sincronizarDireccion();
           mostrarErrorForm('');
         }
@@ -4408,7 +4445,6 @@
         overlay.classList.remove('abierto');
       }
 
-      // Solicitar más información sobre los artículos seleccionados
       $('btnPedirMasInfoLista').addEventListener('click', function () {
         const items = window.CatalogoApp ? window.CatalogoApp.obtenerItemsLista() : [];
         const lineasItems = items.map(function (it) {
@@ -4422,7 +4458,7 @@
           'Hola, estuve mirando su catálogo y quisiera solicitar más información sobre los siguientes productos:\n' +
           lineasItems;
 
-        const url = WhatsAppOrigenApp.getUrlConTexto(msg, true);
+        const url = WhatsAppOrigenApp.getUrlConTexto(msg);
         if (url && url !== '#') window.open(url, '_blank', 'noopener,noreferrer');
       });
 
@@ -4434,7 +4470,6 @@
         cambiarPaso(1);
       });
 
-      // Confirmar y generar mensaje exacto para WhatsApp + Hoja de ruta
       $('btnConfirmarEnviarWa').addEventListener('click', function () {
         mostrarErrorForm('');
         const items = window.CatalogoApp ? window.CatalogoApp.obtenerItemsLista() : [];
@@ -4480,7 +4515,6 @@
           return;
         }
 
-        // Construir bloque de ítems (plano, sin negritas ni emojis para copiar/pegar)
         let subtotal = 0;
         const lineasProductos = items.map(function (it) {
           const sub = it.precioUnitario * it.cantidad;
@@ -4501,7 +4535,6 @@
 
         const totalAprox = subtotal + costoDomicilio;
 
-        // Datos en MAYÚSCULAS planos para hoja de ruta
         const nombreCortoMayus = extraerNombreYApellido(nombreRaw);
         const docFormateado = tipoDoc + ' ' + formatearDocumentoMiles(docDigitos);
         const celFormateado = formatearCelularColombia(celDigitos);
@@ -4517,7 +4550,7 @@
           celFormateado + '\n' +
           direccionCompletaMayus;
 
-        const urlWa = WhatsAppOrigenApp.getUrlConTexto(mensajeFinal, true);
+        const urlWa = WhatsAppOrigenApp.getUrlConTexto(mensajeFinal);
         if (!urlWa || urlWa === '#') {
           mostrarErrorForm('No hay una línea de WhatsApp configurada en este momento.');
           return;
@@ -4570,14 +4603,12 @@
       const thumbCatEl = $('thumbCatalogo');
       const opcionesCat = Array.from(switchCatEl.querySelectorAll('.liquidOpcion'));
 
-      // Referencias del Modal de Detalle de Producto
       const overlayDetalle = $('overlayDetalleProducto');
-      const tituloDetalle = $('tituloDetalleProd');
-      const subtituloDetalle = $('subtituloDetalleProd');
       const bodyDetalle = $('bodyDetalleProd');
       const footerDetalle = $('footerDetalleProd');
       const btnCerrarDetalle = $('btnCerrarDetalleProd');
       let productoDetalleActivo = null;
+      let rangoSeleccionadoDetalle = null;
 
       let vistaActualCat = 'lista';
       let productosCargados = false;
@@ -4586,7 +4617,7 @@
       let categoriaActiva = 'todas';
       let textoBusqueda = '';
 
-      // Mapa de ítems agregados a la lista de pedido: key -> { key, id, nombre, presentacion, unidad, precioUnitario, cantidad }
+      // key -> { key, id, nombre, presentacion, unidad, precioKg, pesoEst, rangoPeso, precioUnitario, cantidad }
       const listaPedidoMap = new Map();
 
       let pdfCargado = false;
@@ -4634,11 +4665,32 @@
         const pMax = Number(prod.pesoMax) || 0;
         if (pKg <= 0 || pMin <= 0 || pMax <= 0) return null;
         return {
+          pesoMin: pMin,
+          pesoMax: pMax,
+          pesoEst: pMax,
           precioMin: Math.round(pKg * pMin),
           precioMax: Math.round(pKg * pMax),
           pesoMinTxt: formatearKg(pMin) + ' kg',
           pesoMaxTxt: formatearKg(pMax) + ' kg'
         };
+      }
+
+      function construirSubRangosPeso(pesoMin, pesoMax) {
+        const min = Number(pesoMin) || 0;
+        const max = Number(pesoMax) || 0;
+        if (min <= 0 || max <= min) return [];
+        const paso = (max - min) >= 1.5 ? 0.5 : 0.25;
+        const tramos = [];
+        let actual = min;
+        while (actual < max - 0.001) {
+          const sig = Math.min(max, Math.round((actual + paso) * 100) / 100);
+          tramos.push({
+            min: Math.round(actual * 100) / 100,
+            max: sig
+          });
+          actual = sig;
+        }
+        return tramos;
       }
 
       function crearSliderRangoHtml(rango) {
@@ -4666,28 +4718,54 @@
         );
       }
 
-      function agregarALista(prod, unidad, precioUnitario) {
-        if (esProductoAgotado(prod)) return;
-        const key = prod.id + '__' + unidad;
+      function productoTieneItemsEnLista(prodId) {
+        let encontrado = false;
+        listaPedidoMap.forEach(function (it) {
+          if (it.id === prodId) encontrado = true;
+        });
+        return encontrado;
+      }
+
+      function agregarALista(prod, unidad, precioUnit, rangoElegidoObj) {
+        const tieneSubRango = rangoElegidoObj && rangoElegidoObj.max > 0;
+        const sufijoKey = tieneSubRango ? ('__' + rangoElegidoObj.min + '_' + rangoElegidoObj.max) : '';
+        const key = prod.id + '__' + unidad + sufijoKey;
+
         const existente = listaPedidoMap.get(key);
         if (existente) {
           existente.cantidad += 1;
         } else {
+          let pesoCalc = 1;
+          let rangoTextoFinal = prod.rangoPeso || '';
+
+          if (unidad === 'kg') {
+            if (tieneSubRango) {
+              pesoCalc = Number(rangoElegidoObj.max);
+              rangoTextoFinal = formatearKg(rangoElegidoObj.min) + ' - ' + formatearKg(rangoElegidoObj.max) + ' kg';
+            } else {
+              const r = obtenerRangoPrecioProducto(prod, precioUnit);
+              pesoCalc = r ? r.pesoMax : (Number(prod.pesoMax) || Number(prod.pesoEst) || 1);
+            }
+          }
+
+          const precioUnitarioCalculado = unidad === 'kg'
+            ? Math.round(Number(precioUnit) * pesoCalc)
+            : Math.round(Number(precioUnit));
+
           listaPedidoMap.set(key, {
             key: key,
             id: prod.id,
             nombre: prod.nombre,
             presentacion: prod.presentacion || '',
-            unidad: unidad, // 'paq' | 'kg'
-            precioUnitario: (unidad === 'kg' && Number(prod.pesoEst) > 0)
-              ? Math.round((Number(precioUnitario) || 0) * Number(prod.pesoEst))
-              : (Number(precioUnitario) || 0),
-            precioKg: unidad === 'kg' ? (Number(precioUnitario) || 0) : 0,
-            pesoEst: (unidad === 'kg' && Number(prod.pesoEst) > 0) ? Number(prod.pesoEst) : 0,
-            rangoPeso: prod.rangoPeso || '',
+            unidad: unidad,
+            precioKg: unidad === 'kg' ? Number(precioUnit) : 0,
+            pesoEst: unidad === 'kg' ? pesoCalc : 0,
+            rangoPeso: rangoTextoFinal,
+            precioUnitario: precioUnitarioCalculado,
             cantidad: 1
           });
         }
+
         actualizarBarraFlotante();
         renderizarListaProductos();
         if (productoDetalleActivo && productoDetalleActivo.id === prod.id) {
@@ -4727,7 +4805,133 @@
       // ===================================================================
       function cerrarDetalleProducto() {
         productoDetalleActivo = null;
+        rangoSeleccionadoDetalle = null;
         overlayDetalle.classList.remove('abierto');
+      }
+
+      function renderizarFooterDetalle(prod) {
+        const agotado = esProductoAgotado(prod);
+        footerDetalle.innerHTML = '';
+
+        const opcionesUnidad = [];
+        if (prod.precioPaq > 0) {
+          opcionesUnidad.push({ unidad: 'paq', label: 'Paquete / Und.', precio: prod.precioPaq });
+        }
+        if (prod.precioKg > 0) {
+          opcionesUnidad.push({
+            unidad: 'kg',
+            label: 'Por Kilogramo (' + formatearPesos(prod.precioKg) + '/kg)',
+            precio: prod.precioKg
+          });
+        }
+
+        if (opcionesUnidad.length === 1) {
+          const op = opcionesUnidad[0];
+          const tieneSub = op.unidad === 'kg' && rangoSeleccionadoDetalle && rangoSeleccionadoDetalle.max > 0;
+          const sufijoKey = tieneSub ? ('__' + rangoSeleccionadoDetalle.min + '_' + rangoSeleccionadoDetalle.max) : '';
+          const key = prod.id + '__' + op.unidad + sufijoKey;
+          const enLista = listaPedidoMap.get(key);
+
+          const filaBtns = document.createElement('div');
+          filaBtns.className = 'filaBotonesSheet';
+
+          const btnCerrarSec = document.createElement('button');
+          btnCerrarSec.type = 'button';
+          btnCerrarSec.className = 'btnSecundarioSheet';
+          btnCerrarSec.textContent = 'Cerrar';
+          btnCerrarSec.addEventListener('click', cerrarDetalleProducto);
+          filaBtns.appendChild(btnCerrarSec);
+
+          if (enLista) {
+            const wrapStep = document.createElement('div');
+            wrapStep.className = 'stepperCantidad';
+            wrapStep.style.justifyContent = 'space-between';
+            wrapStep.style.height = '46px';
+            wrapStep.style.padding = '4px 8px';
+            wrapStep.innerHTML =
+              '<button type="button" class="btnStep" style="width:36px; height:36px; font-size:18px;" aria-label="Restar">−</button>' +
+              '<span class="numStep" style="font-size:15px;">' + escHtml(enLista.cantidad) + ' en lista</span>' +
+              '<button type="button" class="btnStep" style="width:36px; height:36px; font-size:18px;" aria-label="Sumar">+</button>';
+            const btns = wrapStep.querySelectorAll('.btnStep');
+            btns[0].addEventListener('click', function () { cambiarCantidadItem(key, -1); });
+            btns[1].addEventListener('click', function () { cambiarCantidadItem(key, 1); });
+            filaBtns.appendChild(wrapStep);
+          } else {
+            const btnAddPrim = document.createElement('button');
+            btnAddPrim.type = 'button';
+            btnAddPrim.className = 'btnPrimarioSheet';
+            btnAddPrim.style.height = '46px';
+            btnAddPrim.textContent = agotado ? 'Agotado' : '+ Agregar a la lista';
+            btnAddPrim.disabled = agotado;
+            btnAddPrim.addEventListener('click', function () {
+              agregarALista(prod, op.unidad, op.precio, tieneSub ? rangoSeleccionadoDetalle : null);
+            });
+            filaBtns.appendChild(btnAddPrim);
+          }
+
+          footerDetalle.appendChild(filaBtns);
+        } else {
+          const wrapControles = document.createElement('div');
+          wrapControles.className = 'detalleProdControlesWrap';
+
+          opcionesUnidad.forEach(function (op) {
+            const tieneSub = op.unidad === 'kg' && rangoSeleccionadoDetalle && rangoSeleccionadoDetalle.max > 0;
+            const sufijoKey = tieneSub ? ('__' + rangoSeleccionadoDetalle.min + '_' + rangoSeleccionadoDetalle.max) : '';
+            const key = prod.id + '__' + op.unidad + sufijoKey;
+            const enLista = listaPedidoMap.get(key);
+
+            const filaOp = document.createElement('div');
+            filaOp.className = 'detalleProdAccionFila';
+
+            const precioMostrar = (op.unidad === 'kg' && tieneSub)
+              ? Math.round(op.precio * rangoSeleccionadoDetalle.max)
+              : op.precio;
+
+            const infoOp = document.createElement('div');
+            infoOp.className = 'infoPrecioProd';
+            infoOp.innerHTML =
+              '<span class="etiquetaPrecio">' + escHtml(op.label) + '</span>' +
+              '<span class="valorPrecio">' + (op.unidad === 'kg' && tieneSub ? '~' : '') + escHtml(formatearPesos(precioMostrar)) + '</span>';
+            filaOp.appendChild(infoOp);
+
+            if (enLista) {
+              const step = document.createElement('div');
+              step.className = 'stepperCantidad';
+              step.innerHTML =
+                '<button type="button" class="btnStep" aria-label="Restar">−</button>' +
+                '<span class="numStep">' + escHtml(enLista.cantidad) + '</span>' +
+                '<button type="button" class="btnStep" aria-label="Sumar">+</button>';
+              const bSt = step.querySelectorAll('.btnStep');
+              bSt[0].addEventListener('click', function () { cambiarCantidadItem(key, -1); });
+              bSt[1].addEventListener('click', function () { cambiarCantidadItem(key, 1); });
+              filaOp.appendChild(step);
+            } else {
+              const bAdd = document.createElement('button');
+              bAdd.type = 'button';
+              bAdd.className = 'btnAgregarProd';
+              bAdd.textContent = agotado ? 'Agotado' : '+ Agregar';
+              bAdd.disabled = agotado;
+              bAdd.addEventListener('click', function () {
+                agregarALista(prod, op.unidad, op.precio, tieneSub ? rangoSeleccionadoDetalle : null);
+              });
+              filaOp.appendChild(bAdd);
+            }
+
+            wrapControles.appendChild(filaOp);
+          });
+
+          if (wrapControles.children.length > 0) {
+            footerDetalle.appendChild(wrapControles);
+          }
+
+          const btnCerrarFull = document.createElement('button');
+          btnCerrarFull.type = 'button';
+          btnCerrarFull.className = 'btnSecundarioSheet';
+          btnCerrarFull.style.width = '100%';
+          btnCerrarFull.textContent = 'Cerrar';
+          btnCerrarFull.addEventListener('click', cerrarDetalleProducto);
+          footerDetalle.appendChild(btnCerrarFull);
+        }
       }
 
       function renderizarDetalleProducto(prod) {
@@ -4741,7 +4945,6 @@
           claseEstado = 'badge-pedido';
         }
 
-        // Activar modo imagen a sangre en el contenedor del modal de detalle
         const modalContenedor = bodyDetalle.closest('.modalSheetPedido');
         if (modalContenedor) {
           modalContenedor.classList.add('modalDetalleHero');
@@ -4749,13 +4952,19 @@
 
         const urlImg = escUrl(prod.imagen);
         const rangoPrecio = prod.precioKg > 0 ? obtenerRangoPrecioProducto(prod, prod.precioKg) : null;
+        const subRangos = rangoPrecio ? construirSubRangosPeso(rangoPrecio.pesoMin, rangoPrecio.pesoMax) : [];
+
+        if (subRangos.length > 0) {
+          if (!rangoSeleccionadoDetalle) {
+            rangoSeleccionadoDetalle = subRangos[subRangos.length - 1];
+          }
+        } else {
+          rangoSeleccionadoDetalle = null;
+        }
 
         let htmlBody = '<div class="detalleProdHero">';
-
-        // Botón X flotante sobre la esquina superior derecha
         htmlBody += '<button type="button" class="btnCerrarFlotanteHero" id="btnCerrarHeroDetalle" aria-label="Cerrar">×</button>';
 
-        // Imagen a sangre arriba (sin bordes)
         if (urlImg) {
           htmlBody +=
             '<div class="detalleProdImgWrap">' +
@@ -4763,7 +4972,6 @@
             '</div>';
         }
 
-        // Todo el texto debajo de la imagen
         htmlBody += '<div class="detalleContenidoAbajo"' + (!urlImg ? ' style="padding-top:46px;"' : '') + '>';
         htmlBody += '<h3 class="detalleTituloAbajo">' + escHtml(prod.nombre) + '</h3>';
         htmlBody += '<div class="detalleSubCat">' + escHtml(prod.categoria || 'Producto') + '</div>';
@@ -4803,7 +5011,29 @@
               '<strong>' + escHtml(prod.rangoPeso) + '</strong>' +
             '</div>';
         }
-        if (rangoPrecio) {
+
+        if (subRangos.length > 1 && rangoSeleccionadoDetalle) {
+          const idxInicial = Math.max(0, subRangos.findIndex(function (sr) {
+            return sr.min === rangoSeleccionadoDetalle.min && sr.max === rangoSeleccionadoDetalle.max;
+          }));
+          const precioSubInicial = Math.round(prod.precioKg * rangoSeleccionadoDetalle.max);
+
+          htmlBody += '<div class="detalleProdSeparador"></div>';
+          htmlBody +=
+            '<div class="selectorRangoBox">' +
+              '<div class="selectorRangoHeader">' +
+                '<span class="etiquetaPrecio">Elige el tamaño aproximado</span>' +
+                '<span class="selectorRangoBadge" id="lblTramoPesoDetalle">' +
+                  escHtml(formatearKg(rangoSeleccionadoDetalle.min) + ' - ' + formatearKg(rangoSeleccionadoDetalle.max) + ' kg') +
+                '</span>' +
+              '</div>' +
+              '<input type="range" id="sliderSubRangoDetalle" class="inputSliderRango" min="0" max="' + (subRangos.length - 1) + '" step="1" value="' + idxInicial + '">' +
+              '<div class="selectorRangoPie">' +
+                '<span>Valor estimado por unidad</span>' +
+                '<strong id="lblPrecioTramoDetalle">~' + escHtml(formatearPesos(precioSubInicial)) + '</strong>' +
+              '</div>' +
+            '</div>';
+        } else if (rangoPrecio) {
           htmlBody += '<div class="detalleProdSeparador"></div>';
           htmlBody +=
             '<div>' +
@@ -4811,131 +5041,42 @@
               crearSliderRangoHtml(rangoPrecio) +
             '</div>';
         }
-        htmlBody += '</div>'; // cierra detalleProdCardInfo
-        htmlBody += '</div>'; // cierra detalleContenidoAbajo
-        htmlBody += '</div>'; // cierra detalleProdHero
+
+        htmlBody += '</div>';
+        htmlBody += '</div>';
+        htmlBody += '</div>';
 
         bodyDetalle.innerHTML = htmlBody;
 
-        const btnCerrarHero = document.getElementById('btnCerrarHeroDetalle');
+        const btnCerrarHero = $('btnCerrarHeroDetalle');
         if (btnCerrarHero) {
           btnCerrarHero.addEventListener('click', cerrarDetalleProducto);
         }
 
-        // Footer del modal con controles de agregar a la lista y cerrar (idéntico al tuyo)
-        footerDetalle.innerHTML = '';
-
-        const opcionesUnidad = [];
-        if (prod.precioPaq > 0) {
-          opcionesUnidad.push({ unidad: 'paq', label: 'Paquete / Und.', precio: prod.precioPaq });
-        }
-        if (prod.precioKg > 0) {
-          opcionesUnidad.push({ unidad: 'kg', label: 'Por Kilogramo (' + formatearPesos(prod.precioKg) + '/kg)', precio: prod.precioKg });
-        }
-
-        if (opcionesUnidad.length === 1) {
-          const op = opcionesUnidad[0];
-          const key = prod.id + '__' + op.unidad;
-          const enLista = listaPedidoMap.get(key);
-
-          const filaBtns = document.createElement('div');
-          filaBtns.className = 'filaBotonesSheet';
-
-          const btnCerrarSec = document.createElement('button');
-          btnCerrarSec.type = 'button';
-          btnCerrarSec.className = 'btnSecundarioSheet';
-          btnCerrarSec.textContent = 'Cerrar';
-          btnCerrarSec.addEventListener('click', cerrarDetalleProducto);
-          filaBtns.appendChild(btnCerrarSec);
-
-          if (enLista) {
-            const wrapStep = document.createElement('div');
-            wrapStep.className = 'stepperCantidad';
-            wrapStep.style.justifyContent = 'space-between';
-            wrapStep.style.height = '46px';
-            wrapStep.style.padding = '4px 8px';
-            wrapStep.innerHTML =
-              '<button type="button" class="btnStep" style="width:36px; height:36px; font-size:18px;" aria-label="Restar">−</button>' +
-              '<span class="numStep" style="font-size:15px;">' + escHtml(enLista.cantidad) + ' en lista</span>' +
-              '<button type="button" class="btnStep" style="width:36px; height:36px; font-size:18px;" aria-label="Sumar">+</button>';
-            const btns = wrapStep.querySelectorAll('.btnStep');
-            btns[0].addEventListener('click', function () { cambiarCantidadItem(key, -1); });
-            btns[1].addEventListener('click', function () { cambiarCantidadItem(key, 1); });
-            filaBtns.appendChild(wrapStep);
-          } else {
-            const btnAddPrim = document.createElement('button');
-            btnAddPrim.type = 'button';
-            btnAddPrim.className = 'btnPrimarioSheet';
-            btnAddPrim.style.height = '46px';
-            btnAddPrim.textContent = agotado ? 'Agotado' : '+ Agregar a la lista';
-            btnAddPrim.disabled = agotado;
-            btnAddPrim.addEventListener('click', function () {
-              agregarALista(prod, op.unidad, op.precio);
-            });
-            filaBtns.appendChild(btnAddPrim);
-          }
-
-          footerDetalle.appendChild(filaBtns);
-        } else {
-          const wrapControles = document.createElement('div');
-          wrapControles.className = 'detalleProdControlesWrap';
-
-          opcionesUnidad.forEach(function (op) {
-            const key = prod.id + '__' + op.unidad;
-            const enLista = listaPedidoMap.get(key);
-            const filaOp = document.createElement('div');
-            filaOp.className = 'detalleProdAccionFila';
-
-            const infoOp = document.createElement('div');
-            infoOp.className = 'infoPrecioProd';
-            infoOp.innerHTML =
-              '<span class="etiquetaPrecio">' + escHtml(op.label) + '</span>' +
-              '<span class="valorPrecio">' + escHtml(formatearPesos(op.precio)) + '</span>';
-            filaOp.appendChild(infoOp);
-
-            if (enLista) {
-              const step = document.createElement('div');
-              step.className = 'stepperCantidad';
-              step.innerHTML =
-                '<button type="button" class="btnStep" aria-label="Restar">−</button>' +
-                '<span class="numStep">' + escHtml(enLista.cantidad) + '</span>' +
-                '<button type="button" class="btnStep" aria-label="Sumar">+</button>';
-              const bSt = step.querySelectorAll('.btnStep');
-              bSt[0].addEventListener('click', function () { cambiarCantidadItem(key, -1); });
-              bSt[1].addEventListener('click', function () { cambiarCantidadItem(key, 1); });
-              filaOp.appendChild(step);
-            } else {
-              const bAdd = document.createElement('button');
-              bAdd.type = 'button';
-              bAdd.className = 'btnAgregarProd';
-              bAdd.textContent = agotado ? 'Agotado' : '+ Agregar';
-              bAdd.disabled = agotado;
-              bAdd.addEventListener('click', function () {
-                agregarALista(prod, op.unidad, op.precio);
-              });
-              filaOp.appendChild(bAdd);
+        const sliderEl = $('sliderSubRangoDetalle');
+        if (sliderEl && subRangos.length > 1) {
+          sliderEl.addEventListener('input', function () {
+            const idx = Math.max(0, Math.min(subRangos.length - 1, Number(sliderEl.value) || 0));
+            rangoSeleccionadoDetalle = subRangos[idx];
+            const lblTramo = $('lblTramoPesoDetalle');
+            const lblPrecio = $('lblPrecioTramoDetalle');
+            if (lblTramo) {
+              lblTramo.textContent = formatearKg(rangoSeleccionadoDetalle.min) + ' - ' + formatearKg(rangoSeleccionadoDetalle.max) + ' kg';
             }
-
-            wrapControles.appendChild(filaOp);
+            if (lblPrecio) {
+              lblPrecio.textContent = '~' + formatearPesos(Math.round(prod.precioKg * rangoSeleccionadoDetalle.max));
+            }
+            renderizarFooterDetalle(prod);
           });
-
-          if (wrapControles.children.length > 0) {
-            footerDetalle.appendChild(wrapControles);
-          }
-
-          const btnCerrarFull = document.createElement('button');
-          btnCerrarFull.type = 'button';
-          btnCerrarFull.className = 'btnSecundarioSheet';
-          btnCerrarFull.style.width = '100%';
-          btnCerrarFull.textContent = 'Cerrar';
-          btnCerrarFull.addEventListener('click', cerrarDetalleProducto);
-          footerDetalle.appendChild(btnCerrarFull);
         }
+
+        renderizarFooterDetalle(prod);
       }
 
       function abrirDetalleProducto(prod) {
         if (!prod) return;
         productoDetalleActivo = prod;
+        rangoSeleccionadoDetalle = null;
         renderizarDetalleProducto(prod);
         overlayDetalle.classList.add('abierto');
       }
@@ -4949,59 +5090,6 @@
           cerrarDetalleProducto();
         }
       });
-
-      function crearCajaPrecio(prod, unidad, etiqueta, precio, esDestacado) {
-     const key = prod.id + '__' + unidad;
-     const enLista = listaPedidoMap.get(key);
-     const agotado = esProductoAgotado(prod);
-
-     const caja = document.createElement('div');
-     caja.className = 'cajaPrecioAccion' + (esDestacado ? ' destacado' : '') + (enLista ? ' enLista' : '');
-
-     const info = document.createElement('div');
-     info.className = 'infoPrecioProd';
-     const sufijo = unidad === 'kg'
-       ? ' <span style="font-size:12.5px; font-weight:500; color:var(--ink-2);">/ kg aprox.</span>'
-       : '';
-
-     info.innerHTML =
-       (unidad !== 'kg' ? '<span class="etiquetaPrecio">' + escHtml(etiqueta) + '</span>' : '') +
-       '<span class="valorPrecio">' + escHtml(formatearPesos(precio)) + sufijo + '</span>';
-     caja.appendChild(info);
-
-     if (enLista) {
-       const stepper = document.createElement('div');
-       stepper.className = 'stepperCantidad';
-       stepper.innerHTML =
-         '<button type="button" class="btnStep" aria-label="Restar">−</button>' +
-         '<span class="numStep">' + escHtml(enLista.cantidad) + '</span>' +
-         '<button type="button" class="btnStep" aria-label="Sumar">+</button>';
-
-       const botones = stepper.querySelectorAll('.btnStep');
-       botones[0].addEventListener('click', function (e) {
-         e.stopPropagation();
-         cambiarCantidadItem(key, -1);
-       });
-       botones[1].addEventListener('click', function (e) {
-         e.stopPropagation();
-         cambiarCantidadItem(key, 1);
-       });
-       caja.appendChild(stepper);
-     } else {
-       const btnAdd = document.createElement('button');
-       btnAdd.type = 'button';
-       btnAdd.className = 'btnAgregarProd';
-       btnAdd.textContent = agotado ? 'Agotado' : '+ Agregar';
-       btnAdd.disabled = agotado;
-       btnAdd.addEventListener('click', function (e) {
-         e.stopPropagation();
-         agregarALista(prod, unidad, precio);
-       });
-       caja.appendChild(btnAdd);
-     }
-
-     return caja;
-   }
 
       function normalizarTexto(str) {
         return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -5073,7 +5161,7 @@
 
           items.forEach(function (prod) {
             const agotado = esProductoAgotado(prod);
-            const tieneEnLista = listaPedidoMap.has(prod.id + '__paq') || listaPedidoMap.has(prod.id + '__kg');
+            const tieneEnLista = productoTieneItemsEnLista(prod.id);
             const tarjeta = document.createElement('div');
             tarjeta.className = 'tarjetaProducto' + (tieneEnLista ? ' seleccionado' : '') + (agotado ? ' agotado' : '');
 
@@ -5093,16 +5181,13 @@
               ? '<span class="badge-estado ' + claseEstado + '">' + escHtml(textoEstado) + '</span>'
               : '';
 
-            // Definir precio principal (Paquete o Kilogramo) y precios secundarios si tiene ambos
             const tienePaq = prod.precioPaq > 0;
-            const tieneKg = prod.precioKg > 0;
             const unidadPrinc = tienePaq ? 'paq' : 'kg';
             const precioPrinc = tienePaq ? prod.precioPaq : prod.precioKg;
             const sufijoPrinc = unidadPrinc === 'kg'
               ? ' <span style="font-size:13px; font-weight:500; color:var(--ink-2);">/ kg aprox.</span>'
               : ' <span style="font-size:12.5px; font-weight:500; color:var(--ink-2);">/ und.</span>';
 
-            // Columna izquierda: Título + Cápsulas + Precio grande unido (sin recuadro)
             const colIzq = document.createElement('div');
             colIzq.className = 'prodColIzquierda';
             colIzq.innerHTML =
@@ -5115,7 +5200,6 @@
                 ? '<div class="infoPrecioProd"><span class="valorPrecio">' + escHtml(formatearPesos(precioPrinc)) + '</span>' + sufijoPrinc + '</div>'
                 : '');
 
-            // Columna derecha: Imagen cuadrada (112x112) + Botón verde del mismo ancho (112px)
             const colDer = document.createElement('div');
             colDer.className = 'prodColDerecha';
 
@@ -5125,25 +5209,25 @@
             }
 
             if (precioPrinc > 0) {
-              const key = prod.id + '__' + unidadPrinc;
-              const enLista = listaPedidoMap.get(key);
+              const keyDirecta = prod.id + '__' + unidadPrinc;
+              const enListaDirecta = listaPedidoMap.get(keyDirecta);
 
-              if (enLista) {
+              if (enListaDirecta) {
                 const stepper = document.createElement('div');
                 stepper.className = 'stepperCantidad';
                 stepper.innerHTML =
                   '<button type="button" class="btnStep" aria-label="Restar">−</button>' +
-                  '<span class="numStep">' + escHtml(enLista.cantidad) + '</span>' +
+                  '<span class="numStep">' + escHtml(enListaDirecta.cantidad) + '</span>' +
                   '<button type="button" class="btnStep" aria-label="Sumar">+</button>';
 
                 const botones = stepper.querySelectorAll('.btnStep');
                 botones[0].addEventListener('click', function (e) {
                   e.stopPropagation();
-                  cambiarCantidadItem(key, -1);
+                  cambiarCantidadItem(keyDirecta, -1);
                 });
                 botones[1].addEventListener('click', function (e) {
                   e.stopPropagation();
-                  cambiarCantidadItem(key, 1);
+                  cambiarCantidadItem(keyDirecta, 1);
                 });
                 colDer.appendChild(stepper);
               } else {
@@ -5154,7 +5238,7 @@
                 btnAdd.disabled = agotado;
                 btnAdd.addEventListener('click', function (e) {
                   e.stopPropagation();
-                  agregarALista(prod, unidadPrinc, precioPrinc);
+                  agregarALista(prod, unidadPrinc, precioPrinc, null);
                 });
                 colDer.appendChild(btnAdd);
               }
@@ -5413,7 +5497,7 @@
         aWa.target = '_blank';
         aWa.rel = 'noopener noreferrer';
         aWa.className = 'btnEnlace btnWa';
-        aWa.href = WhatsAppOrigenApp.getUrlConTexto('Hola, estuve mirando su catálogo y quisiera hacer un pedido.', false);
+        aWa.href = WhatsAppOrigenApp.getUrlConTexto('Hola, estuve mirando su catálogo y quisiera hacer un pedido.');
         aWa.innerHTML =
           '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 0 5.4 0 12c0 2.1.5 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4zM12 21.8c-1.8 0-3.5-.5-5.1-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 0 1 2.2 12c0-5.4 4.4-9.8 9.8-9.8 2.6 0 5.1 1 6.9 2.9a9.8 9.8 0 0 1 2.9 6.9c0 5.4-4.4 9.8-9.8 9.8zm5.4-7.3c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>' +
           '<span>Pedir por WhatsApp</span>';
