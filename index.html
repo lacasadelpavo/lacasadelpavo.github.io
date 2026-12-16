@@ -811,8 +811,8 @@
       display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
     }
     .prodTitulos { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-    .prodNombre { font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.25; letter-spacing: -0.01em; }
-    .prodImg { width: 76px; height: 76px; flex: none; object-fit: cover; border-radius: 14px; background: var(--fill-2); }
+    .prodNombre { font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.22; letter-spacing: -0.015em; }
+    .prodImg { width: 96px; height: 96px; flex: none; object-fit: cover; border-radius: 16px; background: var(--fill-2); }
     .prodBadges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .badgePresentacion {
       display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 8px;
@@ -938,22 +938,22 @@
       gap: 12px;
     }
     .detalleProdImgWrap {
-      width: 100%;
-      max-height: 220px;
-      border-radius: 20px;
-      overflow: hidden;
-      background: var(--fill);
-      border: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .detalleProdImgWrap img {
-      width: 100%;
-      height: 220px;
-      object-fit: cover;
-      display: block;
-    }
+  width: 100%;
+  max-height: 245px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--fill);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.detalleProdImgWrap img {
+  width: 100%;
+  height: 245px;
+  object-fit: cover;
+  display: block;
+}
     .detalleProdBadges {
       display: flex;
       flex-wrap: wrap;
@@ -1013,13 +1013,13 @@
     }
 
     .btnAgregarProd {
-      flex: none; height: 32px; padding: 0 12px; border: none; border-radius: 999px;
-      background: var(--brand); color: #fff; font: inherit; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
-      transition: transform .22s var(--spring), background-color .2s ease;
-    }
-    .btnAgregarProd:hover { background: var(--brand-hover); }
+  flex: none; height: 40px; padding: 0 18px; border: none; border-radius: 999px;
+  background: var(--wa-green); color: #fff; font: inherit; font-size: 14px; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  box-shadow: 0 3px 10px rgba(37, 211, 102, 0.28);
+  transition: transform .22s var(--spring), background-color .2s ease;
+}
+.btnAgregarProd:hover { background: var(--wa-green-hover); }
     .btnAgregarProd:active { transform: scale(.93); }
 
     .stepperCantidad {
@@ -1069,26 +1069,26 @@
     .conteoBarraLista { font-size: 12px; color: rgba(255, 255, 255, 0.76); font-weight: 500; }
     .totalBarraLista { font-size: 16px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
     .btnAbrirListaPedido {
-      flex: none; height: 40px; padding: 0 16px; border: none; border-radius: 999px;
-      background: var(--brand); color: #fff; font: inherit; font-size: 14px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.4);
-      transition: transform .22s var(--spring), background-color .2s ease;
-    }
-    .btnAbrirListaPedido:hover { background: var(--brand-hover); }
+  flex: none; height: 40px; padding: 0 16px; border: none; border-radius: 999px;
+  background: var(--wa-green); color: #fff; font: inherit; font-size: 14px; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+  transition: transform .22s var(--spring), background-color .2s ease;
+}
+.btnAbrirListaPedido:hover { background: var(--wa-green-hover); }
     .btnAbrirListaPedido:active { transform: scale(.95); }
 
     /* =====================================================================
        MODAL SCROLLEABLE DE LISTA DE PEDIDO Y FORMULARIO DE ENTREGA
        ===================================================================== */
     .overlaySheetPedido {
-      position: fixed; inset: 0; z-index: 9800;
-      background: rgba(0, 0, 0, 0.46);
-      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-      display: flex; align-items: flex-end; justify-content: center;
-      padding: 12px;
-      opacity: 0; pointer-events: none; transition: opacity .26s ease;
-    }
+  position: fixed; inset: 0; z-index: 9800;
+  background: rgba(0, 0, 0, 0.46);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  opacity: 0; pointer-events: none; transition: opacity .26s ease;
+}
     @media (min-width: 540px) {
       .overlaySheetPedido { align-items: center; padding: 20px; }
     }
@@ -1932,14 +1932,6 @@
             <input type="tel" id="pedCelular" class="inputFormApple" placeholder="Ej: 350 227 8899" inputmode="tel" autocomplete="tel">
           </div>
 
-          <div class="campoFormGroup">
-            <label for="pedFechaEntrega">Fecha de entrega (mínimo 1 día hábil) *</label>
-            <input type="date" id="pedFechaEntrega" class="inputFormApple">
-            <div class="notaEntregaDia" id="notaFechaEntrega">
-              Las entregas se realizan en el transcurso del día, sin franja horaria específica.
-            </div>
-          </div>
-
           <!-- SELECTOR DE DIRECCIÓN CON VALIDACIÓN EN MAPA -->
           <div class="campoFormGroup">
             <label>Dirección de entrega (validada en mapa) *</label>
@@ -2028,7 +2020,7 @@
         <!-- Footer Paso 1 -->
         <div id="footerPaso1" class="filaBotonesSheet">
           <button type="button" id="btnPedirMasInfoLista" class="btnSecundarioSheet">Solicitar info</button>
-          <button type="button" id="btnIniciarPedidoLista" class="btnPrimarioSheet azul">Iniciar pedido</button>
+          <button type="button" id="btnIniciarPedidoLista" class="btnPrimarioSheet">Iniciar pedido</button>
         </div>
 
         <!-- Footer Paso 2 -->
@@ -2059,7 +2051,7 @@
     //  CONFIGURACIÓN DEL BACKEND APPS SCRIPT (SIN COOKIES NI MULTICUENTA)
     // =====================================================================
     const URL_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbx8NVe-bAFKzaToR2vhb-EKCaC8g82Es1FBLBtjtgSpkbmU2LdlZRZbURAVmzGGbEdmGg/exec';
-    const CLAVE_CACHE_CFG = 'lcdp_cfg_publica_v3';
+    const CLAVE_CACHE_CFG = 'lcdp_cfg_publica_v4';
 
     let CONFIG_INICIAL = {
       vistaInicial: 'inicio',
@@ -2177,7 +2169,6 @@
     // =====================================================================
     const WhatsAppOrigenApp = (function () {
       const CLAVE_STORAGE = 'lcdp_wa_origen';
-      const CLAVE_TURNO_LINEA = 'lcdp_turno_linea_idx';
       let numeroActivo = '';
 
       function limpiar(v) {
@@ -2186,12 +2177,22 @@
 
       function refrescar() {
         const paramsUrl = new URLSearchParams(window.location.search);
+        const lineaParam = String(paramsUrl.get('linea') || paramsUrl.get('line') || paramsUrl.get('l') || CONFIG_INICIAL.lineaForzada || '').trim();
         const paramWa = limpiar(paramsUrl.get('wa') || paramsUrl.get('tel') || '');
+        const lineas = CONFIG_INICIAL.lineasWhatsapp || {};
 
         let enSesion = '';
         try { enSesion = limpiar(sessionStorage.getItem(CLAVE_STORAGE)); } catch (e) {}
 
-        numeroActivo = limpiar(CONFIG_INICIAL.whatsappNum) || (paramWa.length >= 10 ? paramWa : '') || enSesion;
+        if (lineaParam && lineas[lineaParam] && limpiar(lineas[lineaParam]).length >= 10) {
+          numeroActivo = limpiar(lineas[lineaParam]);
+        } else if (limpiar(CONFIG_INICIAL.whatsappNum).length >= 10) {
+          numeroActivo = limpiar(CONFIG_INICIAL.whatsappNum);
+        } else if (paramWa.length >= 10) {
+          numeroActivo = paramWa;
+        } else {
+          numeroActivo = enSesion;
+        }
 
         if (numeroActivo) {
           try { sessionStorage.setItem(CLAVE_STORAGE, numeroActivo); } catch (e) {}
@@ -2199,39 +2200,12 @@
         $('btnIrWhatsapp').href = getUrlBase();
       }
 
-      function obtenerNumeroLineaPedido() {
-        const paramsUrl = new URLSearchParams(window.location.search);
-        const lineaParam = String(paramsUrl.get('linea') || paramsUrl.get('line') || paramsUrl.get('l') || CONFIG_INICIAL.lineaForzada || '').trim();
-        const lineas = CONFIG_INICIAL.lineasWhatsapp || {};
-
-        if (lineaParam && lineas[lineaParam]) {
-          const numEsp = limpiar(lineas[lineaParam]);
-          if (numEsp.length >= 10) return numEsp;
-        }
-
-        const disponibles = [];
-        if (lineas['1'] && limpiar(lineas['1']).length >= 10) disponibles.push(limpiar(lineas['1']));
-        if (lineas['2'] && limpiar(lineas['2']).length >= 10) disponibles.push(limpiar(lineas['2']));
-
-        if (disponibles.length >= 2) {
-          let idx = 0;
-          try {
-            idx = Number(localStorage.getItem(CLAVE_TURNO_LINEA) || '0') % disponibles.length;
-            localStorage.setItem(CLAVE_TURNO_LINEA, String((idx + 1) % disponibles.length));
-          } catch (e) {}
-          return disponibles[idx];
-        }
-        if (disponibles.length === 1) return disponibles[0];
-        return numeroActivo;
-      }
-
       function getNumero() { return numeroActivo; }
       function getUrlBase() { return numeroActivo ? ('https://wa.me/' + numeroActivo) : '#'; }
-      function getUrlConTexto(texto, usarAsignacionLinea) {
-        const destinoNum = usarAsignacionLinea ? obtenerNumeroLineaPedido() : numeroActivo;
-        if (!destinoNum) return '#';
+      function getUrlConTexto(texto) {
+        if (!numeroActivo) return '#';
         const msg = texto || 'Hola, quisiera información para hacer un pedido.';
-        return 'https://wa.me/' + destinoNum + '?text=' + encodeURIComponent(msg);
+        return 'https://wa.me/' + numeroActivo + '?text=' + encodeURIComponent(msg);
       }
 
       refrescar();
@@ -3729,7 +3703,6 @@
       const selTipoDoc = $('pedTipoDoc');
       const inpNumDoc = $('pedNumeroDoc');
       const inpCelular = $('pedCelular');
-      const inpFecha = $('pedFechaEntrega');
       const inpComplemento = $('pedComplementoDir');
 
       // Controles del selector de dirección dentro del formulario
@@ -4105,13 +4078,7 @@
         inpCelular.value = formatearCelularColombia(inpCelular.value);
       });
 
-      function configurarMinimoFecha() {
-        const minFecha = calcularMinimoDiaHabil();
-        inpFecha.min = minFecha;
-        if (!inpFecha.value || inpFecha.value < minFecha) {
-          inpFecha.value = minFecha;
-        }
-      }
+      function configurarMinimoFecha() {}
 
       function cambiarPaso(paso) {
         pasoActual = paso;
@@ -4280,21 +4247,6 @@
           return;
         }
 
-        const minFecha = calcularMinimoDiaHabil();
-        const fechaVal = inpFecha.value;
-        if (!fechaVal || fechaVal < minFecha) {
-          mostrarErrorForm('La fecha de entrega debe tener mínimo un día hábil de antelación.');
-          inpFecha.focus();
-          return;
-        }
-        const partesFecha = fechaVal.split('-');
-        const objFechaCheck = new Date(Number(partesFecha[0]), Number(partesFecha[1]) - 1, Number(partesFecha[2]), 12, 0, 0);
-        if (objFechaCheck.getDay() === 0) {
-          mostrarErrorForm('No realizamos entregas los días domingo. Elige un día hábil.');
-          inpFecha.focus();
-          return;
-        }
-
         const dirObj = window.PedidoDireccionStore.obtener();
         if (!dirObj || !dirObj.direccion) {
           mostrarErrorForm('Debes seleccionar y validar tu dirección en el mapa antes de continuar.');
@@ -4328,7 +4280,6 @@
         lineasProductos.push('- ' + etiquetaDom + ' = ' + formatearPesos(costoDomicilio));
 
         const totalAprox = subtotal + costoDomicilio;
-        const fechaTexto = formatearFechaEspanol(fechaVal);
 
         // Datos en MAYÚSCULAS planos para hoja de ruta
         const nombreCortoMayus = extraerNombreYApellido(nombreRaw);
@@ -4337,9 +4288,9 @@
         const direccionCompletaMayus = (dirObj.direccion + ', ' + complementoRaw).toUpperCase();
 
         const mensajeFinal =
-          'Hola, estuve mirando su catálogo, y quisiera pedir para el día *' + fechaTexto + '* en el transcurso del día, lo siguiente:\n' +
+          'Hola, estuve mirando su catálogo, y quisiera pedir *lo antes posible*, lo siguiente:\n' +
           lineasProductos.join('\n') + '\n\n' +
-          '*Total aprox.. = ~' + formatearPesos(totalAprox) + ' aprox.*\n\n' +
+          '*Total aprox. = ~' + formatearPesos(totalAprox) + ' aprox.*\n\n' +
           'Mis datos son:\n' +
           nombreCortoMayus + '\n' +
           docFormateado + '\n' +
@@ -4675,7 +4626,7 @@
           } else {
             const btnAddPrim = document.createElement('button');
             btnAddPrim.type = 'button';
-            btnAddPrim.className = 'btnPrimarioSheet azul';
+            btnAddPrim.className = 'btnPrimarioSheet';
             btnAddPrim.style.height = '46px';
             btnAddPrim.textContent = agotado ? 'Agotado' : '+ Agregar a la lista';
             btnAddPrim.disabled = agotado;
@@ -4762,66 +4713,57 @@
       });
 
       function crearCajaPrecio(prod, unidad, etiqueta, precio, esDestacado) {
-        const key = prod.id + '__' + unidad;
-        const enLista = listaPedidoMap.get(key);
-        const agotado = esProductoAgotado(prod);
-        const rangoPrecio = (unidad === 'kg') ? obtenerRangoPrecioProducto(prod, precio) : null;
+     const key = prod.id + '__' + unidad;
+     const enLista = listaPedidoMap.get(key);
+     const agotado = esProductoAgotado(prod);
 
-        const caja = document.createElement('div');
-        caja.className = 'cajaPrecioAccion' + (esDestacado ? ' destacado' : '') + (enLista ? ' enLista' : '');
-        if (rangoPrecio) {
-          caja.style.alignItems = 'flex-start';
-        }
+     const caja = document.createElement('div');
+     caja.className = 'cajaPrecioAccion' + (esDestacado ? ' destacado' : '') + (enLista ? ' enLista' : '');
 
-        const info = document.createElement('div');
-        info.className = 'infoPrecioProd';
+     const info = document.createElement('div');
+     info.className = 'infoPrecioProd';
+     const sufijo = unidad === 'kg'
+       ? ' <span style="font-size:12.5px; font-weight:500; color:var(--ink-2);">/ kg aprox.</span>'
+       : '';
 
-        if (rangoPrecio) {
-          info.innerHTML =
-            '<span class="etiquetaPrecio">' + escHtml(etiqueta) + ' · ' + escHtml(formatearPesos(precio)) + '/kg</span>' +
-            crearSliderRangoHtml(rangoPrecio);
-        } else {
-          info.innerHTML =
-            '<span class="etiquetaPrecio">' + escHtml(etiqueta) + '</span>' +
-            '<span class="valorPrecio">' + escHtml(formatearPesos(precio)) + '</span>';
-        }
-        caja.appendChild(info);
+     info.innerHTML =
+       (unidad !== 'kg' ? '<span class="etiquetaPrecio">' + escHtml(etiqueta) + '</span>' : '') +
+       '<span class="valorPrecio">' + escHtml(formatearPesos(precio)) + sufijo + '</span>';
+     caja.appendChild(info);
 
-        if (enLista) {
-          const stepper = document.createElement('div');
-          stepper.className = 'stepperCantidad';
-          if (rangoPrecio) stepper.style.marginTop = '4px';
-          stepper.innerHTML =
-            '<button type="button" class="btnStep" aria-label="Restar">−</button>' +
-            '<span class="numStep">' + escHtml(enLista.cantidad) + '</span>' +
-            '<button type="button" class="btnStep" aria-label="Sumar">+</button>';
+     if (enLista) {
+       const stepper = document.createElement('div');
+       stepper.className = 'stepperCantidad';
+       stepper.innerHTML =
+         '<button type="button" class="btnStep" aria-label="Restar">−</button>' +
+         '<span class="numStep">' + escHtml(enLista.cantidad) + '</span>' +
+         '<button type="button" class="btnStep" aria-label="Sumar">+</button>';
 
-          const botones = stepper.querySelectorAll('.btnStep');
-          botones[0].addEventListener('click', function (e) {
-            e.stopPropagation();
-            cambiarCantidadItem(key, -1);
-          });
-          botones[1].addEventListener('click', function (e) {
-            e.stopPropagation();
-            cambiarCantidadItem(key, 1);
-          });
-          caja.appendChild(stepper);
-        } else {
-          const btnAdd = document.createElement('button');
-          btnAdd.type = 'button';
-          btnAdd.className = 'btnAgregarProd';
-          if (rangoPrecio) btnAdd.style.marginTop = '4px';
-          btnAdd.textContent = agotado ? 'Agotado' : '+ Agregar';
-          btnAdd.disabled = agotado;
-          btnAdd.addEventListener('click', function (e) {
-            e.stopPropagation();
-            agregarALista(prod, unidad, precio);
-          });
-          caja.appendChild(btnAdd);
-        }
+       const botones = stepper.querySelectorAll('.btnStep');
+       botones[0].addEventListener('click', function (e) {
+         e.stopPropagation();
+         cambiarCantidadItem(key, -1);
+       });
+       botones[1].addEventListener('click', function (e) {
+         e.stopPropagation();
+         cambiarCantidadItem(key, 1);
+       });
+       caja.appendChild(stepper);
+     } else {
+       const btnAdd = document.createElement('button');
+       btnAdd.type = 'button';
+       btnAdd.className = 'btnAgregarProd';
+       btnAdd.textContent = agotado ? 'Agotado' : '+ Agregar';
+       btnAdd.disabled = agotado;
+       btnAdd.addEventListener('click', function (e) {
+         e.stopPropagation();
+         agregarALista(prod, unidad, precio);
+       });
+       caja.appendChild(btnAdd);
+     }
 
-        return caja;
-      }
+     return caja;
+   }
 
       function normalizarTexto(str) {
         return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -4923,19 +4865,17 @@
               : '';
 
             const cabecera = document.createElement('div');
-            cabecera.className = 'prodCabecera';
-            cabecera.innerHTML =
-              '<div class="prodTitulos">' +
-                '<div class="prodNombre">' + escHtml(prod.nombre) + '</div>' +
-                descHtml +
-                '<div class="prodBadges">' +
-                  badgeEstadoHtml +
-                  (prod.presentacion ? '<span class="badgePresentacion">' + escHtml(prod.presentacion) + '</span>' : '') +
-                  (prod.rangoPeso ? '<span class="badgeNotaProd">Peso aprox. ' + escHtml(prod.rangoPeso) + '</span>' : '') +
-                '</div>' +
-              '</div>' +
-              imgHtml;
-            tarjeta.appendChild(cabecera);
+         cabecera.className = 'prodCabecera';
+         cabecera.innerHTML =
+           '<div class="prodTitulos">' +
+             '<div class="prodNombre">' + escHtml(prod.nombre) + '</div>' +
+             '<div class="prodBadges">' +
+               badgeEstadoHtml +
+               (prod.rangoPeso ? '<span class="badgeNotaProd">Peso aprox. ' + escHtml(prod.rangoPeso) + '</span>' : '') +
+             '</div>' +
+           '</div>' +
+           imgHtml;
+         tarjeta.appendChild(cabecera);
 
             const gridPrecios = document.createElement('div');
             gridPrecios.className = 'prodPreciosGrid';
