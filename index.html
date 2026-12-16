@@ -1621,6 +1621,114 @@
   justify-content: space-between;
   padding: 3px 6px;
 }
+
+/* 1. Grises neutros y profundos en modo oscuro (adiós tono deslavado) */
+:root[data-tema="oscuro"] {
+  --surface: #18181B;
+  --canvas: #09090B;
+  --fill: #242429;
+  --fill-2: #2F2F36;
+  --line: rgba(255, 255, 255, 0.09);
+  --ink: #FAFAFA;
+  --ink-2: #A1A1AA;
+  --ink-3: #71717A;
+}
+
+/* 2. Modal de detalle de producto con imagen a sangre y X flotante */
+.modalDetalleHero {
+  position: relative !important;
+  background: var(--surface) !important;
+}
+
+/* Ocultar la cabecera vieja solo en este modal */
+.modalDetalleHero .sheetHeader {
+  display: none !important;
+}
+
+/* Botón X flotante sobre la esquina superior derecha de la imagen */
+.btnCerrarFlotanteHero {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 20;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(24, 24, 27, 0.65);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 19px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  transition: transform .18s ease, background-color .18s ease;
+}
+.btnCerrarFlotanteHero:active { transform: scale(0.9); }
+
+/* Quitar padding superior/lateral del scroll para que la foto pegue a los bordes */
+.modalDetalleHero .sheetBodyScroll {
+  padding: 0 0 16px 0 !important;
+  gap: 0 !important;
+}
+
+.modalDetalleHero .detalleProdHero {
+  gap: 0 !important;
+}
+
+/* Imagen superior sin bordes */
+.modalDetalleHero .detalleProdImgWrap {
+  width: 100%;
+  height: 255px;
+  max-height: 255px;
+  border-radius: 0 !important;
+  border: none !important;
+  margin: 0 !important;
+}
+.modalDetalleHero .detalleProdImgWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0 !important;
+}
+
+/* Contenedor con márgenes internos para el título, badges, descripción y precios debajo de la foto */
+.detalleContenidoAbajo {
+  padding: 18px 20px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detalleTituloAbajo {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.detalleSubCat {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  margin-top: -6px;
+}
+
+/* Botón "Cerrar" inferior en gris neutro como en tu ejemplo */
+.modalDetalleHero .btnSecundarioSheet {
+  background: var(--fill);
+  color: var(--ink);
+  border: none;
+}
+.modalDetalleHero .btnSecundarioSheet:hover {
+  background: var(--fill-2);
+}
   </style>
 </head>
 <body>
@@ -4633,19 +4741,32 @@
           claseEstado = 'badge-pedido';
         }
 
-        tituloDetalle.textContent = prod.nombre;
-        subtituloDetalle.textContent = prod.categoria || 'Producto';
+        // Activar modo imagen a sangre en el contenedor del modal de detalle
+        const modalContenedor = bodyDetalle.closest('.modalSheetPedido');
+        if (modalContenedor) {
+          modalContenedor.classList.add('modalDetalleHero');
+        }
 
         const urlImg = escUrl(prod.imagen);
         const rangoPrecio = prod.precioKg > 0 ? obtenerRangoPrecioProducto(prod, prod.precioKg) : null;
 
         let htmlBody = '<div class="detalleProdHero">';
+
+        // Botón X flotante sobre la esquina superior derecha
+        htmlBody += '<button type="button" class="btnCerrarFlotanteHero" id="btnCerrarHeroDetalle" aria-label="Cerrar">×</button>';
+
+        // Imagen a sangre arriba (sin bordes)
         if (urlImg) {
           htmlBody +=
             '<div class="detalleProdImgWrap">' +
               '<img src="' + escHtml(urlImg) + '" alt="' + escHtml(prod.nombre) + '" referrerpolicy="no-referrer" onerror="this.parentElement.remove()">' +
             '</div>';
         }
+
+        // Todo el texto debajo de la imagen
+        htmlBody += '<div class="detalleContenidoAbajo"' + (!urlImg ? ' style="padding-top:46px;"' : '') + '>';
+        htmlBody += '<h3 class="detalleTituloAbajo">' + escHtml(prod.nombre) + '</h3>';
+        htmlBody += '<div class="detalleSubCat">' + escHtml(prod.categoria || 'Producto') + '</div>';
 
         htmlBody += '<div class="detalleProdBadges">';
         if (textoEstado) {
@@ -4690,12 +4811,18 @@
               crearSliderRangoHtml(rangoPrecio) +
             '</div>';
         }
-        htmlBody += '</div>';
-        htmlBody += '</div>';
+        htmlBody += '</div>'; // cierra detalleProdCardInfo
+        htmlBody += '</div>'; // cierra detalleContenidoAbajo
+        htmlBody += '</div>'; // cierra detalleProdHero
 
         bodyDetalle.innerHTML = htmlBody;
 
-        // Footer del modal con controles de agregar a la lista y cerrar
+        const btnCerrarHero = document.getElementById('btnCerrarHeroDetalle');
+        if (btnCerrarHero) {
+          btnCerrarHero.addEventListener('click', cerrarDetalleProducto);
+        }
+
+        // Footer del modal con controles de agregar a la lista y cerrar (idéntico al tuyo)
         footerDetalle.innerHTML = '';
 
         const opcionesUnidad = [];
@@ -4750,7 +4877,6 @@
 
           footerDetalle.appendChild(filaBtns);
         } else {
-          // Si tiene ambas presentaciones (Paquete y Kg) o solo consulta
           const wrapControles = document.createElement('div');
           wrapControles.className = 'detalleProdControlesWrap';
 
