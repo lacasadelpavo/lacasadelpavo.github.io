@@ -4675,11 +4675,27 @@
         };
       }
 
-      function construirSubRangosPeso(pesoMin, pesoMax) {
+      function obtenerPasoRangoExplicito(prod) {
+        const pasoApi = Number(prod.rango || prod.pasoRango || prod.saltoRango || prod.incremento || 0);
+        if (pasoApi > 0) return pasoApi;
+
+        const textoDisp = String(prod.disponibilidad || prod.nota || '');
+        const match = textoDisp.match(/rango\s*:\s*([0-9]+(?:[.,][0-9]+)?)/i);
+        if (match) {
+          const val = Number(match[1].replace(',', '.'));
+          if (val > 0) return val;
+        }
+
+        return 0;
+      }
+
+      function construirSubRangosPeso(pesoMin, pesoMax, pasoExplicito) {
         const min = Number(pesoMin) || 0;
         const max = Number(pesoMax) || 0;
-        if (min <= 0 || max <= min) return [];
-        const paso = (max - min) >= 1.5 ? 0.5 : 0.25;
+        const paso = Number(pasoExplicito) || 0;
+
+        if (min <= 0 || max <= min || paso <= 0) return [];
+
         const tramos = [];
         let actual = min;
         while (actual < max - 0.001) {
@@ -4951,8 +4967,10 @@
         }
 
         const urlImg = escUrl(prod.imagen);
-        const rangoPrecio = prod.precioKg > 0 ? obtenerRangoPrecioProducto(prod, prod.precioKg) : null;
-        const subRangos = rangoPrecio ? construirSubRangosPeso(rangoPrecio.pesoMin, rangoPrecio.pesoMax) : [];
+        const pasoRango = obtenerPasoRangoExplicito(prod);
+        const subRangos = (rangoPrecio && pasoRango > 0)
+          ? construirSubRangosPeso(rangoPrecio.pesoMin, rangoPrecio.pesoMax, pasoRango)
+          : [];
 
         if (subRangos.length > 0) {
           if (!rangoSeleccionadoDetalle) {
