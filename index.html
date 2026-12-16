@@ -4967,6 +4967,7 @@
         }
 
         const urlImg = escUrl(prod.imagen);
+        const rangoPrecio = prod.precioKg > 0 ? obtenerRangoPrecioProducto(prod, prod.precioKg) : null;
         const pasoRango = obtenerPasoRangoExplicito(prod);
         const subRangos = (rangoPrecio && pasoRango > 0)
           ? construirSubRangosPeso(rangoPrecio.pesoMin, rangoPrecio.pesoMax, pasoRango)
