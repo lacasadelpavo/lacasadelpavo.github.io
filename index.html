@@ -794,18 +794,22 @@
     }
 
     .tarjetaProducto {
-      background: var(--fill); border: 1.5px solid var(--line); border-radius: 18px;
-      padding: 13px 14px; display: flex; flex-direction: column; gap: 10px;
-      cursor: pointer;
-      transition: border-color .2s ease, background-color .2s ease, transform .2s var(--spring);
-    }
-    .tarjetaProducto:active {
-      transform: scale(0.988);
-    }
-    .tarjetaProducto.seleccionado {
-      border-color: var(--brand);
-      background: var(--brand-soft);
-    }
+  background: var(--fill);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  transition: transform .22s var(--spring), border-color .2s ease;
+}
+.tarjetaProducto:active { transform: scale(0.988); }
+.tarjetaProducto.seleccionado {
+  border-color: var(--wa-green);
+  background: rgba(37, 211, 102, 0.08);
+}
 
     .prodCabecera {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
@@ -1509,6 +1513,114 @@
     .btnAgregarProd:disabled:hover {
       background: var(--fill-2);
     }
+
+
+    .tarjetaProducto {
+  background: var(--fill);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  transition: transform .22s var(--spring), border-color .2s ease;
+}
+.tarjetaProducto:active { transform: scale(0.988); }
+.tarjetaProducto.seleccionado {
+  border-color: var(--wa-green);
+  background: rgba(37, 211, 102, 0.08);
+}
+
+/* Columna izquierda: título, cápsulas y precio integrados y centrados verticalmente */
+.prodColIzquierda {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.prodNombre {
+  font-size: 18.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+.prodBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Precio más grande e integrado directamente bajo las cápsulas */
+.infoPrecioProd {
+  margin-top: 4px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.valorPrecio {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--brand-texto);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Columna derecha: imagen cuadrada + botón del mismo ancho exacto (112px) */
+.prodColDerecha {
+  flex: none;
+  width: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.prodImg {
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 16px;
+  background: var(--fill-2);
+  display: block;
+}
+
+.btnAgregarProd {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--wa-green);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: 0 3px 10px rgba(37, 211, 102, 0.28);
+  transition: transform .22s var(--spring), background-color .2s ease;
+}
+.btnAgregarProd:hover { background: var(--wa-green-hover); }
+.btnAgregarProd:active { transform: scale(.94); }
+
+.prodColDerecha .stepperCantidad {
+  width: 100%;
+  justify-content: space-between;
+  padding: 3px 6px;
+}
   </style>
 </head>
 <body>
@@ -4855,41 +4967,75 @@
               ? '<span class="badge-estado ' + claseEstado + '">' + escHtml(textoEstado) + '</span>'
               : '';
 
+            // Definir precio principal (Paquete o Kilogramo) y precios secundarios si tiene ambos
+            const tienePaq = prod.precioPaq > 0;
+            const tieneKg = prod.precioKg > 0;
+            const unidadPrinc = tienePaq ? 'paq' : 'kg';
+            const precioPrinc = tienePaq ? prod.precioPaq : prod.precioKg;
+            const sufijoPrinc = unidadPrinc === 'kg'
+              ? ' <span style="font-size:13px; font-weight:500; color:var(--ink-2);">/ kg aprox.</span>'
+              : ' <span style="font-size:12.5px; font-weight:500; color:var(--ink-2);">/ und.</span>';
+
+            // Columna izquierda: Título + Cápsulas + Precio grande unido (sin recuadro)
+            const colIzq = document.createElement('div');
+            colIzq.className = 'prodColIzquierda';
+            colIzq.innerHTML =
+              '<div class="prodNombre">' + escHtml(prod.nombre) + '</div>' +
+              '<div class="prodBadges">' +
+                badgeEstadoHtml +
+                (prod.rangoPeso ? '<span class="badgeNotaProd">Peso aprox. ' + escHtml(prod.rangoPeso) + '</span>' : '') +
+              '</div>' +
+              (precioPrinc > 0
+                ? '<div class="infoPrecioProd"><span class="valorPrecio">' + escHtml(formatearPesos(precioPrinc)) + '</span>' + sufijoPrinc + '</div>'
+                : '');
+
+            // Columna derecha: Imagen cuadrada (112x112) + Botón verde del mismo ancho (112px)
+            const colDer = document.createElement('div');
+            colDer.className = 'prodColDerecha';
+
             const urlImg = escUrl(prod.imagen);
-            const imgHtml = urlImg
-              ? '<img class="prodImg" src="' + escHtml(urlImg) + '" alt="' + escHtml(prod.nombre) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
-              : '';
-
-            const descHtml = prod.descripcion
-              ? '<div class="prodDescripcion">' + escHtml(prod.descripcion) + '</div>'
-              : '';
-
-            const cabecera = document.createElement('div');
-         cabecera.className = 'prodCabecera';
-         cabecera.innerHTML =
-           '<div class="prodTitulos">' +
-             '<div class="prodNombre">' + escHtml(prod.nombre) + '</div>' +
-             '<div class="prodBadges">' +
-               badgeEstadoHtml +
-               (prod.rangoPeso ? '<span class="badgeNotaProd">Peso aprox. ' + escHtml(prod.rangoPeso) + '</span>' : '') +
-             '</div>' +
-           '</div>' +
-           imgHtml;
-         tarjeta.appendChild(cabecera);
-
-            const gridPrecios = document.createElement('div');
-            gridPrecios.className = 'prodPreciosGrid';
-
-            if (prod.precioPaq > 0) {
-              gridPrecios.appendChild(crearCajaPrecio(prod, 'paq', 'Paquete / Und.', prod.precioPaq, true));
-            }
-            if (prod.precioKg > 0) {
-              gridPrecios.appendChild(crearCajaPrecio(prod, 'kg', 'Por Kilogramo', prod.precioKg, prod.precioPaq <= 0));
+            if (urlImg) {
+              colDer.innerHTML = '<img class="prodImg" src="' + escHtml(urlImg) + '" alt="' + escHtml(prod.nombre) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">';
             }
 
-            if (gridPrecios.children.length > 0) {
-              tarjeta.appendChild(gridPrecios);
+            if (precioPrinc > 0) {
+              const key = prod.id + '__' + unidadPrinc;
+              const enLista = listaPedidoMap.get(key);
+
+              if (enLista) {
+                const stepper = document.createElement('div');
+                stepper.className = 'stepperCantidad';
+                stepper.innerHTML =
+                  '<button type="button" class="btnStep" aria-label="Restar">−</button>' +
+                  '<span class="numStep">' + escHtml(enLista.cantidad) + '</span>' +
+                  '<button type="button" class="btnStep" aria-label="Sumar">+</button>';
+
+                const botones = stepper.querySelectorAll('.btnStep');
+                botones[0].addEventListener('click', function (e) {
+                  e.stopPropagation();
+                  cambiarCantidadItem(key, -1);
+                });
+                botones[1].addEventListener('click', function (e) {
+                  e.stopPropagation();
+                  cambiarCantidadItem(key, 1);
+                });
+                colDer.appendChild(stepper);
+              } else {
+                const btnAdd = document.createElement('button');
+                btnAdd.type = 'button';
+                btnAdd.className = 'btnAgregarProd';
+                btnAdd.textContent = agotado ? 'Agotado' : '+ Agregar';
+                btnAdd.disabled = agotado;
+                btnAdd.addEventListener('click', function (e) {
+                  e.stopPropagation();
+                  agregarALista(prod, unidadPrinc, precioPrinc);
+                });
+                colDer.appendChild(btnAdd);
+              }
             }
+
+            tarjeta.appendChild(colIzq);
+            tarjeta.appendChild(colDer);
             bloqueGrupo.appendChild(tarjeta);
           });
 
