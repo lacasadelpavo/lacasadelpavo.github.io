@@ -532,6 +532,32 @@
     .btnValidarBase:active { transform: scale(.93); }
     .btnValidarBase:disabled { opacity: .6; cursor: wait; }
 
+    /* Agrega esto justo debajo de .btnValidarBase:disabled { ... } */
+    .btnLimpiarDirBase {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(120, 120, 128, 0.16);
+      color: var(--ink-2);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: transform .2s var(--spring), background-color .2s ease;
+    }
+    .btnLimpiarDirBase.visible {
+      display: inline-flex;
+    }
+    .btnLimpiarDirBase:active {
+      transform: scale(.88);
+    }
+
     .accionesDireccion { display: flex; gap: 8px; padding: 0 6px; }
     .accionesDireccion button.pilDir {
       flex: 1; height: 38px; border: none; border-radius: 999px; color: #fff;
@@ -779,9 +805,15 @@
     .chipCategoria.activa .conteoCat { background: rgba(255, 255, 255, 0.24); }
 
     .listaProductosMarco {
-      max-height: 55vh; min-height: 290px; overflow-y: auto; overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch; display: flex; flex-direction: column;
-      gap: 14px; padding: 2px 2px 14px;
+      max-height: calc(100dvh - 285px);
+      min-height: 240px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 2px 2px 14px;
     }
     .listaProductosMarco::-webkit-scrollbar { width: 5px; }
     .listaProductosMarco::-webkit-scrollbar-thumb { background: rgba(120, 120, 128, 0.32); border-radius: 999px; }
@@ -1830,6 +1862,7 @@
           <div class="campoDireccion" id="campoDireccion">
             <div class="filaInputDireccion">
               <input type="text" id="direccionFinal" class="inputDirBase" readonly placeholder='Elige "Mi Ubicación" o "Quiero armarla"'>
+              <button type="button" id="btnLimpiarDir" class="btnLimpiarDirBase" aria-label="Quitar dirección" title="Quitar dirección">×</button>
               <button type="button" id="btnValidarDir" class="btnValidarBase">Validar</button>
             </div>
             <div class="accionesDireccion">
@@ -2135,6 +2168,7 @@
               <div class="campoDireccion" id="campoDireccionForm">
                 <div class="filaInputDireccion">
                   <input type="text" id="direccionFinalForm" class="inputDirBase" readonly placeholder='Elige "Mi Ubicación" o "Quiero armarla"'>
+                  <button type="button" id="btnLimpiarDirForm" class="btnLimpiarDirBase" aria-label="Quitar dirección" title="Quitar dirección">×</button>
                   <button type="button" id="btnValidarDirForm" class="btnValidarBase">Validar</button>
                 </div>
                 <div class="accionesDireccion">
@@ -2463,17 +2497,25 @@
         if (esCatalogo) {
           setTimeout(function () {
             const switchCat = $('switchModoCatalogo');
+            const pieCat = $('accionesPie');
             if (switchCat) {
-              const rect = switchCat.getBoundingClientRect();
-              const destinoY = window.scrollY + rect.top - 14;
+              const rectSwitch = switchCat.getBoundingClientRect();
+              let destinoY = window.scrollY + rectSwitch.top - 12;
+              if (pieCat) {
+                const rectPie = pieCat.getBoundingClientRect();
+                const altoBloque = rectPie.bottom - rectSwitch.top;
+                if (altoBloque <= window.innerHeight - 16) {
+                  destinoY = window.scrollY + rectSwitch.top - Math.max(10, (window.innerHeight - altoBloque) / 2);
+                }
+              }
               window.scrollTo({ top: Math.max(0, destinoY), behavior: 'smooth' });
             }
-          }, 90);
+          }, 120);
         } else {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        if (esMapa && window.MapaApp && typeof window.MapaApp.cargarZonasSiHaceFalta === 'function') {
+          if (esMapa && window.MapaApp && typeof window.MapaApp.cargarZonasSiHaceFalta === 'function') {
           setTimeout(function () { window.MapaApp.cargarZonasSiHaceFalta(); }, 80);
         }
         if (esCatalogo && window.CatalogoApp && typeof window.CatalogoApp.cargarSiHaceFalta === 'function') {
@@ -3436,6 +3478,7 @@
       const direccionFinal = $('direccionFinal');
       const campo = $('campoDireccion');
       const btnValidar = $('btnValidarDir');
+      const btnLimpiarDir = $('btnLimpiarDir');
       const msjEl = $('msjUbicacion');
       const msjCob = $('msjCobertura');
       const lista = $('resultadosDireccion');
@@ -3443,8 +3486,26 @@
       const btnManual = $('btnDireccionManual');
       const cuerpo = $('cuerpoArmador');
 
+      let direccionValidadaOk = false;
       let modo = null, armando = false;
       let temporizador = null, secuencia = 0;
+
+      function limpiarEnsamblador() {
+  $('tipoVia').value = 'Carrera';
+  $('numeroVia').value = '';
+  $('letraVia').value = '';
+  $('chkBis').checked = false;
+  $('chkSur').checked = false;
+  $('numeroPlaca1').value = '';
+  $('letraPlaca1').value = '';
+  $('numeroPlaca2').value = '';
+  $('chkEste').checked = false;
+}
+
+function actualizarBotonLimpiarDir() {
+  const tieneTexto = direccionFinal.value.trim().length > 0;
+  btnLimpiarDir.classList.toggle('visible', direccionValidadaOk && tieneTexto);
+}
 
       function mensaje(txt, tipo, cargando) {
         msjEl.className = 'msjDirStatus ' + (tipo || '');
@@ -3468,6 +3529,8 @@
         MapaApp.ponerDestino(null);
         BotonesApp.actualizarDireccion('', '');
         AlertaApp.cerrar();
+        direccionValidadaOk = false;
+        actualizarBotonLimpiarDir();
       }
 
       function actualizarVisibilidadBotonValidar() {
@@ -3520,6 +3583,8 @@
             if (res.ok) {
               BotonesApp.actualizarDireccion(direccion, res.zona);
               AlertaApp.mostrar(true, '¡Sí tenemos cobertura!', res.msj);
+              direccionValidadaOk = true;
+              actualizarBotonLimpiarDir();
               if (window.PedidoDireccionStore) {
                 window.PedidoDireccionStore.guardarDesdeMapa(direccion, res);
               }
@@ -3573,6 +3638,18 @@
       }
 
       btnValidar.addEventListener('click', ejecutarValidacionManual);
+      btnLimpiarDir.addEventListener('click', function (e) {
+        e.stopPropagation();
+        clearTimeout(temporizador);
+        direccionFinal.value = '';
+        limpiarEnsamblador();
+        modo = null;
+        armando = false;
+        invalidarResultado();
+        if (window.PedidoDireccionStore) window.PedidoDireccionStore.limpiar();
+        mensaje('');
+        pintar();
+      });
 
       btnUbic.addEventListener('click', function () {
         clearTimeout(temporizador);
@@ -3599,6 +3676,8 @@
                   .then(function (res) {
                     if (res && res.ok) {
                       BotonesApp.actualizarDireccion(r.texto, res.zona);
+                      direccionValidadaOk = true;
+                      actualizarBotonLimpiarDir();
                       AlertaApp.mostrar(true, '¡Sí tenemos cobertura!', res.msj);
                       if (window.PedidoDireccionStore) {
                         window.PedidoDireccionStore.guardarDesdeMapa(r.texto, res);
@@ -3911,6 +3990,7 @@
       const campoFormDir = $('campoDireccionForm');
       const dirFinalForm = $('direccionFinalForm');
       const btnValidarForm = $('btnValidarDirForm');
+      const btnLimpiarForm = $('btnLimpiarDirForm');
       const btnUbicForm = $('btnUsarUbicacionForm');
       const btnManualForm = $('btnDireccionManualForm');
       const msjFormDir = $('msjUbicacionForm');
@@ -3918,10 +3998,28 @@
       const cuerpoArmadorForm = $('cuerpoArmadorForm');
       const miniMapaEl = $('miniMapaForm');
 
+      let dirFormValidadaOk = false;
       let pasoActual = 1;
       let modoDirForm = null, armandoDirForm = false;
       let tempBusqForm = null, seqDirForm = 0;
       let mapaMini = null, marcadorMini = null;
+
+      function limpiarEnsambladorForm() {
+  $('tipoViaForm').value = 'Carrera';
+  $('numeroViaForm').value = '';
+  $('letraViaForm').value = '';
+  $('chkBisForm').checked = false;
+  $('chkSurForm').checked = false;
+  $('numeroPlaca1Form').value = '';
+  $('letraPlaca1Form').value = '';
+  $('numeroPlaca2Form').value = '';
+  $('chkEsteForm').checked = false;
+}
+
+function actualizarBotonLimpiarForm() {
+  const tieneTexto = dirFinalForm.value.trim().length > 0;
+  btnLimpiarForm.classList.toggle('visible', dirFormValidadaOk && tieneTexto);
+}
 
       function formatearDocumentoMiles(raw) {
         const digitos = String(raw || '').replace(/[^\d]/g, '');
@@ -4062,6 +4160,9 @@
         if (!editable) listaFormDir.innerHTML = '';
         const dir = dirFinalForm.value.trim();
         btnValidarForm.classList.toggle('visible', manual && dir.length >= 5);
+
+        if (!dirFinalForm.value.trim()) dirFormValidadaOk = false;
+        actualizarBotonLimpiarForm();
       }
 
       function actualizarDirFinalForm() {
@@ -4115,11 +4216,13 @@
             if (mio !== seqDirForm) return;
 
             if (res && res.ok) {
-              mensajeDirForm('', '', false);
-              if (res.destino) pintarMiniMapaForm(res.destino);
-              window.PedidoDireccionStore.guardarDesdeMapa(direccion, res);
-              mostrarErrorForm('');
-            } else {
+  mensajeDirForm('', '', false);
+  dirFormValidadaOk = true;
+  actualizarBotonLimpiarForm();
+  if (res.destino) pintarMiniMapaForm(res.destino);
+  window.PedidoDireccionStore.guardarDesdeMapa(direccion, res);
+  mostrarErrorForm('');
+} else {
               if (res && res.destino) pintarMiniMapaForm(res.destino);
               mensajeDirForm((res && res.msj) || 'Dirección fuera de cobertura.', 'error', false);
             }
@@ -4133,6 +4236,20 @@
       }
 
       btnValidarForm.addEventListener('click', ejecutarValidacionDirForm);
+
+      btnLimpiarForm.addEventListener('click', function (e) {
+  e.stopPropagation();
+  clearTimeout(tempBusqForm);
+  dirFinalForm.value = '';
+  limpiarEnsambladorForm();
+  dirFormValidadaOk = false;
+  modoDirForm = null;
+  armandoDirForm = false;
+  miniMapaEl.classList.remove('visible');
+  window.PedidoDireccionStore.limpiar();
+  mensajeDirForm('', '', false);
+  pintarSelectorDirForm();
+});
 
       btnUbicForm.addEventListener('click', function () {
         clearTimeout(tempBusqForm);
@@ -4156,10 +4273,12 @@
                 llamarAppsScript('verificar', { direccion: r.texto })
                   .then(function (res) {
                     if (res && res.ok) {
-                      mensajeDirForm('', '', false);
-                      window.PedidoDireccionStore.guardarDesdeMapa(r.texto, res);
-                      mostrarErrorForm('');
-                    } else {
+  mensajeDirForm('', '', false);
+  dirFormValidadaOk = true;
+  actualizarBotonLimpiarForm();
+  window.PedidoDireccionStore.guardarDesdeMapa(r.texto, res);
+  mostrarErrorForm('');
+} else {
                       mensajeDirForm((res && res.msj) || 'Tu ubicación está fuera de cobertura.', 'error', false);
                     }
                   })
@@ -5710,6 +5829,92 @@
           ocultarLoaderInicial();
         });
     })();
+
+    // =====================================================================
+    //  GESTO NATIVO DE VOLVER / ATRÁS EN CELULAR (HISTORY API)
+    // =====================================================================
+    (function () {
+      let ignorarPop = false;
+
+      function empujarEstado(etiqueta) {
+        try {
+          window.history.pushState({ lcdpNav: etiqueta }, '');
+        } catch (e) {}
+      }
+
+      // Hook en navegación entre vistas principales
+      const irAOriginal = NavegacionApp.irA;
+      NavegacionApp.irA = function (nombreVista, desdePop) {
+        const vistaActual = $('vistaCatalogo').classList.contains('activa')
+          ? 'catalogo'
+          : ($('vistaMapa').classList.contains('activa') ? 'mapa' : 'inicio');
+
+        if (!desdePop && nombreVista !== 'inicio' && vistaActual === 'inicio') {
+          empujarEstado('vista_' + nombreVista);
+        }
+        irAOriginal(nombreVista);
+      };
+
+      // Hook en apertura de modales para que el gesto atrás los cierre
+      const abrirAlertaOrig = AlertaApp.mostrar;
+      AlertaApp.mostrar = function (esOk, titulo, mensaje) {
+        if (!$('overlayAlerta').classList.contains('abierto')) {
+          empujarEstado('modal_alerta');
+        }
+        abrirAlertaOrig(esOk, titulo, mensaje);
+      };
+
+      const abrirPedidoOrig = window.PedidoModalApp.abrir;
+      window.PedidoModalApp.abrir = function (paso) {
+        if (!$('overlaySheetPedido').classList.contains('abierto')) {
+          empujarEstado('modal_pedido');
+        }
+        abrirPedidoOrig(paso);
+      };
+
+      // Observar apertura del modal de detalle de producto
+      const obsDetalle = new MutationObserver(function () {
+        if ($('overlayDetalleProducto').classList.contains('abierto')) {
+          empujarEstado('modal_detalle');
+        }
+      });
+      obsDetalle.observe($('overlayDetalleProducto'), { attributes: true, attributeFilter: ['class'] });
+
+      window.addEventListener('popstate', function () {
+        if (ignorarPop) {
+          ignorarPop = false;
+          return;
+        }
+
+        // 1. Cerrar alerta si está abierta
+        if ($('overlayAlerta').classList.contains('abierto')) {
+          AlertaApp.cerrar();
+          return;
+        }
+        // 2. Cerrar modal de detalle de producto si está abierto
+        if ($('overlayDetalleProducto').classList.contains('abierto')) {
+          $('btnCerrarDetalleProd').click();
+          return;
+        }
+        // 3. Cerrar modal de lista de pedido si está abierto
+        if ($('overlaySheetPedido').classList.contains('abierto')) {
+          window.PedidoModalApp.cerrar();
+          return;
+        }
+        // 4. Salir de pantalla completa del PDF si está activa
+        const vCat = $('vistaCatalogo');
+        if (vCat && vCat.classList.contains('catalogo-fullscreen')) {
+          $('btnMinimizarFs').click();
+          return;
+        }
+        // 5. Volver a Inicio si estamos en Catálogo o Mapa
+        if ($('vistaCatalogo').classList.contains('activa') || $('vistaMapa').classList.contains('activa')) {
+          NavegacionApp.irA('inicio', true);
+          return;
+        }
+      });
+    })();
+
   </script>
 </body>
 </html>
