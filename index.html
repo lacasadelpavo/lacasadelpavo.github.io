@@ -1725,6 +1725,20 @@
     }
     #vistaCatalogo.catalogo-fullscreen .accionesPie { margin-top: 10px !important; flex: none !important; }
 
+    /* Pantalla completa del PDF: el contenedor intermedio también debe estirarse para que el visor haga scroll por dentro */
+    #vistaCatalogo.catalogo-fullscreen #bloqueCatalogoPdf {
+      flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; min-height: 0 !important;
+    }
+    /* Respeta la muesca / barras del celular */
+    #vistaCatalogo.catalogo-fullscreen {
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) !important;
+    }
+    /* Botones con zona táctil de 44 px (sin cambiar el estilo) */
+    #vistaCatalogo.catalogo-fullscreen .grupoZoom { gap: 6px; }
+    #vistaCatalogo.catalogo-fullscreen .btnControl { height: 44px; min-width: 44px; font-size: 14px; }
+    #vistaCatalogo.catalogo-fullscreen .nivelZoom { font-size: 14px; }
+    #vistaCatalogo.catalogo-fullscreen .btn-minimizar-fs { height: 44px; padding: 0 16px; font-size: 14px; }
+
     .overlayAlerta {
       position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, .38);
       -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
@@ -5824,7 +5838,12 @@ function actualizarBotonLimpiarForm() {
       }
 
       let timerResize = null;
+      let anchoVentana = window.innerWidth;
       window.addEventListener('resize', function () {
+        // Si solo cambió la altura (barra del navegador), no tocar el zoom ni redibujar
+        const cambioAncho = window.innerWidth !== anchoVentana;
+        anchoVentana = window.innerWidth;
+        if (!cambioAncho) return;
         if (!docPdf || !$('vistaCatalogo').classList.contains('activa') || vistaActualCat !== 'pdf') return;
         clearTimeout(timerResize);
         timerResize = setTimeout(function () {
@@ -5843,6 +5862,10 @@ function actualizarBotonLimpiarForm() {
           ? forzarEstado
           : !vistaCatalogoEl.classList.contains('catalogo-fullscreen');
 
+        // Recordar en qué parte del catálogo iba la persona (0 = arriba, 1 = abajo)
+        const recorridoAntes = marco.scrollHeight - marco.clientHeight;
+        const posicion = recorridoAntes > 0 ? marco.scrollTop / recorridoAntes : 0;
+
         vistaCatalogoEl.classList.toggle('catalogo-fullscreen', activar);
         document.documentElement.style.overflow = activar ? 'hidden' : '';
         document.body.style.overflow = activar ? 'hidden' : '';
@@ -5850,7 +5873,10 @@ function actualizarBotonLimpiarForm() {
         if (docPdf) {
           setTimeout(function () {
             zoom = 1;
-            renderizarTodasLasPaginas(docPdf);
+            renderizarTodasLasPaginas(docPdf).then(function () {
+              const recorridoDespues = marco.scrollHeight - marco.clientHeight;
+              marco.scrollTop = Math.max(0, posicion * recorridoDespues);
+            });
           }, 120);
         }
       }
