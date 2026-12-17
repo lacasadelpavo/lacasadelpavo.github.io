@@ -2627,9 +2627,9 @@
         }
       }
 
-      $('btnIrCatalogo').addEventListener('click', function () { irA('catalogo'); });
-      $('btnIrMapa').addEventListener('click', function () { irA('mapa'); });
-      btnVolverInicio.addEventListener('click', function () { irA('inicio'); });
+      $('btnIrCatalogo').addEventListener('click', function () { NavegacionApp.irA('catalogo'); });
+      $('btnIrMapa').addEventListener('click', function () { NavegacionApp.irA('mapa'); });
+      btnVolverInicio.addEventListener('click', function () { NavegacionApp.irA('inicio'); });
 
       return { irA: irA };
     })();
@@ -2839,10 +2839,10 @@
 
       function cerrar() { overlay.classList.remove('abierto'); }
 
-      btnCerrar.addEventListener('click', cerrar);
-      overlay.addEventListener('click', function (e) { if (e.target === overlay) cerrar(); });
+      btnCerrar.addEventListener('click', function () { AlertaApp.cerrar(); });
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) AlertaApp.cerrar(); });
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && overlay.classList.contains('abierto')) cerrar();
+        if (e.key === 'Escape' && overlay.classList.contains('abierto')) AlertaApp.cerrar();
       });
 
       return { mostrar: mostrar, cerrar: cerrar };
@@ -4547,7 +4547,7 @@ function actualizarBotonLimpiarForm() {
         contItems.innerHTML = '';
 
         if (!items.length) {
-          cerrar();
+          window.PedidoModalApp.cerrar();
           return;
         }
 
@@ -4722,10 +4722,10 @@ function actualizarBotonLimpiarForm() {
         window.open(urlWa, '_blank', 'noopener,noreferrer');
       });
 
-      btnCerrar.addEventListener('click', cerrar);
-      overlay.addEventListener('click', function (e) { if (e.target === overlay) cerrar(); });
+      btnCerrar.addEventListener('click', function () { window.PedidoModalApp.cerrar(); });
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) window.PedidoModalApp.cerrar(); });
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && overlay.classList.contains('abierto')) cerrar();
+        if (e.key === 'Escape' && overlay.classList.contains('abierto')) window.PedidoModalApp.cerrar();
       });
 
             function reiniciarDatosUsuario() {
