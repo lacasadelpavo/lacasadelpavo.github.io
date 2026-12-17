@@ -6076,11 +6076,25 @@ function actualizarBotonLimpiarForm() {
     // =====================================================================
     (function () {
       let ignorarPop = false;
+      let profundidad = 0;
 
       function empujarEstado(etiqueta) {
         try {
           window.history.pushState({ lcdpNav: etiqueta }, '');
+          profundidad++;
         } catch (e) {}
+      }
+
+      function retrocederUnEstado() {
+        if (profundidad > 0) {
+          ignorarPop = true;
+          profundidad--;
+          try {
+            window.history.back();
+          } catch (e) {
+            ignorarPop = false;
+          }
+        }
       }
 
       // Hook en navegación entre vistas principales
@@ -6090,13 +6104,17 @@ function actualizarBotonLimpiarForm() {
           ? 'catalogo'
           : ($('vistaMapa').classList.contains('activa') ? 'mapa' : 'inicio');
 
-        if (!desdePop && nombreVista !== 'inicio' && vistaActual === 'inicio') {
-          empujarEstado('vista_' + nombreVista);
+        if (!desdePop) {
+          if (nombreVista !== 'inicio' && vistaActual === 'inicio') {
+            empujarEstado('vista_' + nombreVista);
+          } else if (nombreVista === 'inicio' && vistaActual !== 'inicio') {
+            retrocederUnEstado();
+          }
         }
         irAOriginal(nombreVista);
       };
 
-      // Hook en apertura de modales para que el gesto atrás los cierre
+      // Hook en AlertaApp (abrir y cerrar)
       const abrirAlertaOrig = AlertaApp.mostrar;
       AlertaApp.mostrar = function (esOk, titulo, mensaje) {
         if (!$('overlayAlerta').classList.contains('abierto')) {
@@ -6104,7 +6122,14 @@ function actualizarBotonLimpiarForm() {
         }
         abrirAlertaOrig(esOk, titulo, mensaje);
       };
+      const cerrarAlertaOrig = AlertaApp.cerrar;
+      AlertaApp.cerrar = function (desdePop) {
+        const estabaAbierta = $('overlayAlerta').classList.contains('abierto');
+        cerrarAlertaOrig();
+        if (estabaAbierta && !desdePop) retrocederUnEstado();
+      };
 
+      // Hook en PedidoModalApp (abrir y cerrar)
       const abrirPedidoOrig = window.PedidoModalApp.abrir;
       window.PedidoModalApp.abrir = function (paso) {
         if (!$('overlaySheetPedido').classList.contains('abierto')) {
@@ -6112,85 +6137,76 @@ function actualizarBotonLimpiarForm() {
         }
         abrirPedidoOrig(paso);
       };
+      const cerrarPedidoOrig = window.PedidoModalApp.cerrar;
+      window.PedidoModalApp.cerrar = function (desdePop) {
+        const estabaAbierto = $('overlaySheetPedido').classList.contains('abierto');
+        cerrarPedidoOrig();
+        if (estabaAbierto && !desdePop) retrocederUnEstado();
+      };
 
-      // Observar apertura del modal de detalle de producto
+      // Observar apertura y cierre del modal de detalle de producto
+      const overlayDetalle = $('overlayDetalleProducto');
+      let detalleAbiertoAntes = overlayDetalle.classList.contains('abierto');
       const obsDetalle = new MutationObserver(function () {
-        if ($('overlayDetalleProducto').classList.contains('abierto')) {
+        const abiertoAhora = overlayDetalle.classList.contains('abierto');
+        if (abiertoAhora && !detalleAbiertoAntes) {
           empujarEstado('modal_detalle');
+        } else if (!abiertoAhora && detalleAbiertoAntes && !ignorarPop) {
+          retrocederUnEstado();
         }
+        detalleAbiertoAntes = abiertoAhora;
       });
-      obsDetalle.observe($('overlayDetalleProducto'), { attributes: true, attributeFilter: ['class'] });
+      obsDetalle.observe(overlayDetalle, { attributes: true, attributeFilter: ['class'] });
+
+      // Pantalla completa del PDF
+      const vistaCat = $('vistaCatalogo');
+      let fsAbiertoAntes = vistaCat.classList.contains('catalogo-fullscreen');
+      const obsFs = new MutationObserver(function () {
+        const fsAhora = vistaCat.classList.contains('catalogo-fullscreen');
+        if (fsAhora && !fsAbiertoAntes) {
+          empujarEstado('pdf_fullscreen');
+        } else if (!fsAhora && fsAbiertoAntes && !ignorarPop) {
+          retrocederUnEstado();
+        }
+        fsAbiertoAntes = fsAhora;
+      });
+      obsFs.observe(vistaCat, { attributes: true, attributeFilter: ['class'] });
 
       window.addEventListener('popstate', function () {
         if (ignorarPop) {
           ignorarPop = false;
           return;
         }
+        if (profundidad > 0) profundidad--;
 
         // 1. Cerrar alerta si está abierta
         if ($('overlayAlerta').classList.contains('abierto')) {
-          AlertaApp.cerrar();
+          AlertaApp.cerrar(true);
           return;
         }
         // 2. Cerrar modal de detalle de producto si está abierto
-        if ($('overlayDetalleProducto').classList.contains('abierto')) {
+        if (overlayDetalle.classList.contains('abierto')) {
+          ignorarPop = true;
           $('btnCerrarDetalleProd').click();
+          ignorarPop = false;
           return;
         }
         // 3. Cerrar modal de lista de pedido si está abierto
         if ($('overlaySheetPedido').classList.contains('abierto')) {
-          window.PedidoModalApp.cerrar();
+          window.PedidoModalApp.cerrar(true);
           return;
         }
         // 4. Salir de pantalla completa del PDF si está activa
-        const vCat = $('vistaCatalogo');
-        if (vCat && vCat.classList.contains('catalogo-fullscreen')) {
+        if (vistaCat && vistaCat.classList.contains('catalogo-fullscreen')) {
+          ignorarPop = true;
           $('btnMinimizarFs').click();
+          ignorarPop = false;
           return;
         }
         // 5. Volver a Inicio si estamos en Catálogo o Mapa
-        if ($('vistaCatalogo').classList.contains('activa') || $('vistaMapa').classList.contains('activa')) {
+        if (vistaCat.classList.contains('activa') || $('vistaMapa').classList.contains('activa')) {
           NavegacionApp.irA('inicio', true);
-          return;
         }
-      });
-    })();
-
-        // =====================================================================
-    //  REINICIO: cada vez que se abre o recarga la página, todo queda en 0
-    // =====================================================================
-    (function () {
-      function limpiarCamposDelNavegador() {
-        document.querySelectorAll('input, select, textarea').forEach(function (el) {
-          const tipo = (el.type || '').toLowerCase();
-          if (tipo === 'checkbox' || tipo === 'radio') {
-            el.checked = el.defaultChecked;
-          } else if (el.tagName === 'SELECT') {
-            Array.prototype.forEach.call(el.options, function (o) { o.selected = o.defaultSelected; });
-            if (el.selectedIndex < 0) el.selectedIndex = 0;
-          } else if (tipo !== 'hidden' && tipo !== 'button' && tipo !== 'submit') {
-            el.value = el.defaultValue;
-          }
-        });
-      }
-
-      function reiniciarTodo() {
-        limpiarCamposDelNavegador();
-        if (window.PedidoDireccionStore) window.PedidoDireccionStore.limpiar();
-        if (window.PedidoModalApp && typeof window.PedidoModalApp.reiniciarDatosUsuario === 'function') {
-          window.PedidoModalApp.reiniciarDatosUsuario();
-        }
-      }
-
-      reiniciarTodo();
-      // El navegador restaura los campos DESPUÉS de cargar: se limpia de nuevo
-      window.addEventListener('load', function () {
-        setTimeout(reiniciarTodo, 0);
-        setTimeout(reiniciarTodo, 400);
-      });
-      // Volver con el botón atrás / pestaña restaurada: recarga limpia
-      window.addEventListener('pageshow', function (e) {
-        if (e.persisted) window.location.reload();
       });
     })();
 
