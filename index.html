@@ -1004,6 +1004,11 @@
       transition: transform .18s var(--spring);
     }
     .btnStep:active { transform: scale(.88); }
+        /* Zona táctil ampliada (≈48 px) sin cambiar el tamaño visible */
+    .btnStep { position: relative; touch-action: manipulation; }
+    .btnStep::before { content: ""; position: absolute; inset: -11px; }
+    .btnAgregarProd { position: relative; touch-action: manipulation; }
+    .btnAgregarProd::before { content: ""; position: absolute; inset: -6px; }
     .numStep {
       min-width: 20px; text-align: center; font-size: 13.5px; font-weight: 700;
       color: var(--ink); font-variant-numeric: tabular-nums;
@@ -1161,6 +1166,31 @@
       font-size: 15px;
       color: var(--brand-texto);
     }
+        /* Marcas bajo el slider: gris = disponible, rojo = agotado */
+    .marcasRango { position: relative; height: 8px; margin-top: -2px; }
+    .marcaRango {
+      position: absolute; top: 0; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%;
+      left: calc(11px + (100% - 22px) * var(--p));
+      background: var(--line-strong);
+    }
+    .marcaRango.agotada { background: #c82333; }
+    .selectorRangoBadge.agotado { background: #fdebec; color: #c82333; }
+    .selectorRangoPie strong.agotadoTxt { color: #c82333; }
+    .inputSliderRango.agotado::-webkit-slider-thumb { background: #c82333; }
+    .inputSliderRango.agotado::-moz-range-thumb { background: #c82333; }
+    .notaRangoAgotado {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12.5px; font-weight: 600; color: #c82333;
+    }
+    .notaRangoAgotado i { width: 8px; height: 8px; border-radius: 50%; background: #c82333; display: inline-block; }
+    :root[data-tema="oscuro"] .marcaRango.agotada,
+    :root[data-tema="oscuro"] .notaRangoAgotado i { background: #ff453a; }
+    :root[data-tema="oscuro"] .selectorRangoBadge.agotado { background: rgba(255, 69, 58, 0.18); color: #ff453a; }
+    :root[data-tema="oscuro"] .selectorRangoPie strong.agotadoTxt,
+    :root[data-tema="oscuro"] .notaRangoAgotado { color: #ff453a; }
+    :root[data-tema="oscuro"] .inputSliderRango.agotado::-webkit-slider-thumb { background: #ff453a; }
+    :root[data-tema="oscuro"] .inputSliderRango.agotado::-moz-range-thumb { background: #ff453a; }
+
 
     /* =====================================================================
        MODAL DETALLE DE PRODUCTO CON IMAGEN A SANGRE Y X FLOTANTE
@@ -1528,7 +1558,18 @@
       box-shadow: 0 4px 14px rgba(0, 122, 255, 0.28);
     }
     .btnPrimarioSheet.azul:hover { background: var(--brand-hover); }
-
+    .btnPrimarioSheet.esAgotado:disabled,
+    .btnAgregarProd.esAgotado:disabled {
+      background: #fdebec; color: #c82333; box-shadow: none; cursor: not-allowed; transform: none;
+    }
+    .btnPrimarioSheet.esAgotado:disabled:hover,
+    .btnAgregarProd.esAgotado:disabled:hover { background: #fdebec; }
+    :root[data-tema="oscuro"] .btnPrimarioSheet.esAgotado:disabled,
+    :root[data-tema="oscuro"] .btnAgregarProd.esAgotado:disabled,
+    :root[data-tema="oscuro"] .btnPrimarioSheet.esAgotado:disabled:hover,
+    :root[data-tema="oscuro"] .btnAgregarProd.esAgotado:disabled:hover {
+      background: rgba(255, 69, 58, 0.18); color: #ff453a;
+    }
     /* =====================================================================
        VISOR PDF EN CATÁLOGO
        ===================================================================== */
@@ -2120,6 +2161,8 @@
 
           <div class="resumenTotalesBox" id="resumenPaso1"></div>
 
+          <div class="errorFormInline" id="avisoMinimoPedido" role="alert"></div>
+
           <div class="avisoInformativoBox">
             Los valores de los productos por peso son aproximados y se confirman al momento de pesar tu pedido.
           </div>
@@ -2340,11 +2383,53 @@
       return '$' + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
 
-    function autoScrollAlDesplegar(elemento, retardoMs) {
+        // Espera a que el elemento deje de moverse/crecer (animación o datos que llegan)
+    // y solo entonces ejecuta la acción. Si llega otra petición, la anterior se cancela.
+    let _tokenAutoScroll = 0;
+    function esperarLayoutEstable(elemento, accion) {
       if (!elemento) return;
-      setTimeout(function () {
+      const token = ++_tokenAutoScroll;
+      const inicio = Date.now();
+      let ultima = '', estables = 0;
+      function medir() {
+        if (token !== _tokenAutoScroll) return;
+        const r = elemento.getBoundingClientRect();
+        const firma = Math.round(r.top + window.scrollY) + '|' + Math.round(r.height);
+        estables = (firma === ultima) ? estables + 1 : 0;
+        ultima = firma;
+        if (estables >= 5 || Date.now() - inicio > 2500) { accion(); return; }
+        requestAnimationFrame(medir);
+      }
+      requestAnimationFrame(medir);
+    }
+    // Si la persona mueve la pantalla con el dedo, se cancela cualquier autoscroll pendiente
+    ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, function () { _tokenAutoScroll++; }, { passive: true });
+    });
+
+    function autoScrollAlDesplegar(elemento) {
+      esperarLayoutEstable(elemento, function () {
         elemento.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-      }, retardoMs || 280);
+      });
+    }
+
+    // Cuadra la vista del catálogo (switch + pie) en pantalla
+    function cuadrarVistaCatalogo() {
+      const switchCat = $('switchModoCatalogo');
+      const pieCat = $('accionesPie');
+      if (!switchCat) return;
+      esperarLayoutEstable(pieCat || switchCat, function () {
+        const rectSwitch = switchCat.getBoundingClientRect();
+        let destinoY = window.scrollY + rectSwitch.top - 12;
+        if (pieCat) {
+          const rectPie = pieCat.getBoundingClientRect();
+          const altoBloque = rectPie.bottom - rectSwitch.top;
+          if (altoBloque <= window.innerHeight - 16) {
+            destinoY = window.scrollY + rectSwitch.top - Math.max(10, (window.innerHeight - altoBloque) / 2);
+          }
+        }
+        window.scrollTo({ top: Math.max(0, destinoY), behavior: 'smooth' });
+      });
     }
 
     function ocultarLoaderInicial() {
@@ -2495,22 +2580,7 @@
         btnVolverInicio.style.display = esInicio ? 'none' : 'inline-flex';
 
         if (esCatalogo) {
-          setTimeout(function () {
-            const switchCat = $('switchModoCatalogo');
-            const pieCat = $('accionesPie');
-            if (switchCat) {
-              const rectSwitch = switchCat.getBoundingClientRect();
-              let destinoY = window.scrollY + rectSwitch.top - 12;
-              if (pieCat) {
-                const rectPie = pieCat.getBoundingClientRect();
-                const altoBloque = rectPie.bottom - rectSwitch.top;
-                if (altoBloque <= window.innerHeight - 16) {
-                  destinoY = window.scrollY + rectSwitch.top - Math.max(10, (window.innerHeight - altoBloque) / 2);
-                }
-              }
-              window.scrollTo({ top: Math.max(0, destinoY), behavior: 'smooth' });
-            }
-          }, 120);
+          cuadrarVistaCatalogo();
         } else {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -3971,6 +4041,8 @@ function actualizarBotonLimpiarDir() {
 
       const contItems = $('contenedorItemsModal');
       const resumenPaso1 = $('resumenPaso1');
+      const avisoMinimo = $('avisoMinimoPedido');
+      const btnIniciarPedido = $('btnIniciarPedidoLista');
       const resumenPaso2 = $('resumenPaso2');
       const errorForm = $('errorFormPedido');
 
@@ -4384,8 +4456,37 @@ function actualizarBotonLimpiarForm() {
         }
         bodyScroll.scrollTop = 0;
       }
+      function calcularSubtotalLista() {
+        const items = window.CatalogoApp ? window.CatalogoApp.obtenerItemsLista() : [];
+        let s = 0;
+        items.forEach(function (it) { s += it.precioUnitario * it.cantidad; });
+        return s;
+      }
+
+      // Devuelve true si el pedido cumple el mínimo de Bogotá (o si no hay mínimo configurado)
+      function actualizarMinimoPedido() {
+        const minimo = Number(CONFIG_INICIAL.minimoBogota) || 0;
+        const falta = minimo - calcularSubtotalLista();
+        const noCumple = minimo > 0 && falta > 0;
+
+        btnIniciarPedido.disabled = noCumple;
+        btnIniciarPedido.classList.toggle('esAgotado', noCumple);
+
+        if (noCumple) {
+          avisoMinimo.textContent =
+            'El pedido mínimo para Bogotá es ' + formatearPesos(minimo) +
+            '. Te faltan ' + formatearPesos(Math.ceil(falta)) +
+            ' en productos para poder iniciar tu pedido.';
+          avisoMinimo.classList.add('visible');
+        } else {
+          avisoMinimo.textContent = '';
+          avisoMinimo.classList.remove('visible');
+        }
+        return !noCumple;
+      }
 
       function renderizarResumenes() {
+        
         const items = window.CatalogoApp ? window.CatalogoApp.obtenerItemsLista() : [];
         let subtotal = 0;
         items.forEach(function (it) { subtotal += it.precioUnitario * it.cantidad; });
@@ -4394,6 +4495,7 @@ function actualizarBotonLimpiarForm() {
         const costoDomicilio = dirObj ? dirObj.domicilio : (Number(CONFIG_INICIAL.tarifaDefecto) || 12000);
         const etiquetaDom = dirObj ? ('Domicilio (' + escHtml(dirObj.zona) + ')') : 'Domicilio Bogotá (ref.)';
         const totalConDom = subtotal + costoDomicilio;
+        actualizarMinimoPedido();
 
         resumenPaso1.innerHTML =
           '<div class="filaResumen"><span>Subtotal productos (aprox.)</span><strong>' + escHtml(formatearPesos(subtotal)) + '</strong></div>' +
@@ -4490,9 +4592,9 @@ function actualizarBotonLimpiarForm() {
       });
 
       $('btnIniciarPedidoLista').addEventListener('click', function () {
+        if (!actualizarMinimoPedido()) return;
         cambiarPaso(2);
       });
-
       $('btnVolverRevisionLista').addEventListener('click', function () {
         cambiarPaso(1);
       });
@@ -4568,7 +4670,7 @@ function actualizarBotonLimpiarForm() {
         const direccionCompletaMayus = (dirObj.direccion + ', ' + complementoRaw).toUpperCase();
 
         const mensajeFinal =
-          'Hola, estuve mirando su catálogo, y quisiera pedir *lo antes posible*, lo siguiente:\n' +
+          'Hola, estuve mirando su catálogo, y quisiera pedir para *lo más pronto*, lo siguiente:\n' +
           lineasProductos.join('\n') + '\n\n' +
           '*Total aprox. = ~' + formatearPesos(totalAprox) + ' aprox.*\n\n' +
           'Mis datos son:\n' +
@@ -4592,12 +4694,29 @@ function actualizarBotonLimpiarForm() {
         if (e.key === 'Escape' && overlay.classList.contains('abierto')) cerrar();
       });
 
+            function reiniciarDatosUsuario() {
+        inpNombre.value = '';
+        selTipoDoc.selectedIndex = 0;
+        inpNumDoc.value = '';
+        inpCelular.value = '';
+        inpComplemento.value = '';
+        dirFinalForm.value = '';
+        limpiarEnsambladorForm();
+        dirFormValidadaOk = false;
+        modoDirForm = null;
+        armandoDirForm = false;
+        window.PedidoDireccionStore.limpiar();
+        sincronizarDireccion();
+        mostrarErrorForm('');
+      }
+
       pintarSelectorDirForm();
 
-      return {
+            return {
         abrir: abrir,
         cerrar: cerrar,
-        sincronizarDireccion: sincronizarDireccion
+        sincronizarDireccion: sincronizarDireccion,
+        reiniciarDatosUsuario: reiniciarDatosUsuario
       };
     })();
 
@@ -4679,11 +4798,69 @@ function actualizarBotonLimpiarForm() {
         }
       }
 
+            function obtenerSubRangosProducto(prod) {
+        const rango = prod.precioKg > 0 ? obtenerRangoPrecioProducto(prod, prod.precioKg) : null;
+        const paso = obtenerPasoRangoExplicito(prod);
+        return (rango && paso > 0) ? construirSubRangosPeso(rango.pesoMin, rango.pesoMax, paso) : [];
+      }
+
+      function esSubRangoAgotado(prod, sr) {
+        const lista = Array.isArray(prod.rangosAgotados) ? prod.rangosAgotados : [];
+        return !!sr && lista.some(function (a) {
+          return sr.min >= a.min - 0.001 && sr.max <= a.max + 0.001;
+        });
+      }
+
+      function claveSubRango(prod, unidad, sr) {
+        return prod.id + '__' + unidad + ((sr && sr.max > 0) ? ('__' + sr.min + '_' + sr.max) : '');
+      }
+
+      // Tramo que usan la lista y el detalle por defecto (siempre el mismo -> misma cantidad)
+      function subRangoPorDefecto(prod) {
+        const subs = obtenerSubRangosProducto(prod);
+        if (!subs.length) return null;
+        for (let i = 0; i < subs.length; i++) {
+          if (listaPedidoMap.has(claveSubRango(prod, 'kg', subs[i]))) return subs[i];
+        }
+        for (let j = subs.length - 1; j >= 0; j--) {
+          if (!esSubRangoAgotado(prod, subs[j])) return subs[j];
+        }
+        return subs[subs.length - 1];
+      }
+
+      // Respaldo: si el servidor entrega "Disponible | Agotado: 7-8" sin procesar, se interpreta aquí
+      function normalizarRangosAgotados(prod) {
+        if (!prod) return;
+        if (Array.isArray(prod.rangosAgotados) && prod.rangosAgotados.length) return;
+        const txt = String(prod.disponibilidad || '');
+        const m = txt.match(/\|\s*agotados?\s*:\s*([^|]*)/i);
+        if (!m) return;
+        const re = /(\d+(?:[.,]\d+)?)\s*(?:-|–|a)\s*(\d+(?:[.,]\d+)?)/gi;
+        const tramos = [];
+        let t;
+        while ((t = re.exec(m[1])) !== null) {
+          const a = parseFloat(t[1].replace(',', '.'));
+          const b = parseFloat(t[2].replace(',', '.'));
+          if (isFinite(a) && isFinite(b)) tramos.push({ min: Math.min(a, b), max: Math.max(a, b) });
+        }
+        if (!tramos.length) return;
+        prod.rangosAgotados = tramos;
+        prod.disponibilidad = txt.replace(m[0], '').trim() || 'Disponible';
+        prod.nota = prod.disponibilidad;
+        prod.agotado = /agotado|sin\s*stock|no\s*disponible/i.test(prod.disponibilidad);
+      }
+
       function esProductoAgotado(prod) {
         if (!prod) return true;
         if (prod.agotado === true) return true;
         const est = String(prod.disponibilidad || prod.nota || '');
-        return /agotado|sin\s*stock|no\s*disponible/i.test(est);
+        if (/agotado|sin\s*stock|no\s*disponible/i.test(est)) return true;
+        // Si TODOS los tramos están agotados, el producto completo lo está
+        if (!(prod.precioPaq > 0)) {
+          const subs = obtenerSubRangosProducto(prod);
+          if (subs.length > 0 && subs.every(function (sr) { return esSubRangoAgotado(prod, sr); })) return true;
+        }
+        return false;
       }
 
       function obtenerRangoPrecioProducto(prod, precioKg) {
@@ -4775,6 +4952,9 @@ function actualizarBotonLimpiarForm() {
         const key = prod.id + '__' + unidad + sufijoKey;
 
         const existente = listaPedidoMap.get(key);
+
+        if (esProductoAgotado(prod)) return;
+        if (rangoElegidoObj && esSubRangoAgotado(prod, rangoElegidoObj)) return;
         if (existente) {
           existente.cantidad += 1;
         } else {
@@ -4900,12 +5080,13 @@ function actualizarBotonLimpiarForm() {
             btns[1].addEventListener('click', function () { cambiarCantidadItem(key, 1); });
             filaBtns.appendChild(wrapStep);
           } else {
+            const bloqueado = agotado || (tieneSub && esSubRangoAgotado(prod, rangoSeleccionadoDetalle));
             const btnAddPrim = document.createElement('button');
             btnAddPrim.type = 'button';
-            btnAddPrim.className = 'btnPrimarioSheet';
+            btnAddPrim.className = 'btnPrimarioSheet' + (bloqueado ? ' esAgotado' : '');
             btnAddPrim.style.height = '46px';
-            btnAddPrim.textContent = agotado ? 'Agotado' : '+ Agregar a la lista';
-            btnAddPrim.disabled = agotado;
+            btnAddPrim.textContent = bloqueado ? 'Agotado' : '+ Agregar a la lista';
+            btnAddPrim.disabled = bloqueado;
             btnAddPrim.addEventListener('click', function () {
               agregarALista(prod, op.unidad, op.precio, tieneSub ? rangoSeleccionadoDetalle : null);
             });
@@ -4949,11 +5130,12 @@ function actualizarBotonLimpiarForm() {
               bSt[1].addEventListener('click', function () { cambiarCantidadItem(key, 1); });
               filaOp.appendChild(step);
             } else {
+              const bloqueadoOp = agotado || (tieneSub && esSubRangoAgotado(prod, rangoSeleccionadoDetalle));
               const bAdd = document.createElement('button');
               bAdd.type = 'button';
-              bAdd.className = 'btnAgregarProd';
-              bAdd.textContent = agotado ? 'Agotado' : '+ Agregar';
-              bAdd.disabled = agotado;
+              bAdd.className = 'btnAgregarProd' + (bloqueadoOp ? ' esAgotado' : '');
+              bAdd.textContent = bloqueadoOp ? 'Agotado' : '+ Agregar';
+              bAdd.disabled = bloqueadoOp;
               bAdd.addEventListener('click', function () {
                 agregarALista(prod, op.unidad, op.precio, tieneSub ? rangoSeleccionadoDetalle : null);
               });
@@ -4995,14 +5177,11 @@ function actualizarBotonLimpiarForm() {
 
         const urlImg = escUrl(prod.imagen);
         const rangoPrecio = prod.precioKg > 0 ? obtenerRangoPrecioProducto(prod, prod.precioKg) : null;
-        const pasoRango = obtenerPasoRangoExplicito(prod);
-        const subRangos = (rangoPrecio && pasoRango > 0)
-          ? construirSubRangosPeso(rangoPrecio.pesoMin, rangoPrecio.pesoMax, pasoRango)
-          : [];
+                const subRangos = obtenerSubRangosProducto(prod);
 
         if (subRangos.length > 0) {
           if (!rangoSeleccionadoDetalle) {
-            rangoSeleccionadoDetalle = subRangos[subRangos.length - 1];
+            rangoSeleccionadoDetalle = subRangoPorDefecto(prod);
           }
         } else {
           rangoSeleccionadoDetalle = null;
@@ -5058,25 +5237,34 @@ function actualizarBotonLimpiarForm() {
             '</div>';
         }
 
-        if (subRangos.length > 1 && rangoSeleccionadoDetalle) {
+                if (subRangos.length > 1 && rangoSeleccionadoDetalle) {
           const idxInicial = Math.max(0, subRangos.findIndex(function (sr) {
             return sr.min === rangoSeleccionadoDetalle.min && sr.max === rangoSeleccionadoDetalle.max;
           }));
           const precioSubInicial = Math.round(prod.precioKg * rangoSeleccionadoDetalle.max);
+          const tramoAgot = esSubRangoAgotado(prod, rangoSeleccionadoDetalle);
+          const hayAgotados = subRangos.some(function (sr) { return esSubRangoAgotado(prod, sr); });
+          const marcasHtml = subRangos.map(function (sr, i) {
+            return '<span class="marcaRango' + (esSubRangoAgotado(prod, sr) ? ' agotada' : '') +
+              '" style="--p:' + (i / (subRangos.length - 1)) + '"></span>';
+          }).join('');
 
           htmlBody += '<div class="detalleProdSeparador"></div>';
           htmlBody +=
             '<div class="selectorRangoBox">' +
               '<div class="selectorRangoHeader">' +
                 '<span class="etiquetaPrecio">Elige el tamaño aproximado</span>' +
-                '<span class="selectorRangoBadge" id="lblTramoPesoDetalle">' +
+                '<span class="selectorRangoBadge' + (tramoAgot ? ' agotado' : '') + '" id="lblTramoPesoDetalle">' +
                   escHtml(formatearKg(rangoSeleccionadoDetalle.min) + ' - ' + formatearKg(rangoSeleccionadoDetalle.max) + ' kg') +
                 '</span>' +
               '</div>' +
-              '<input type="range" id="sliderSubRangoDetalle" class="inputSliderRango" min="0" max="' + (subRangos.length - 1) + '" step="1" value="' + idxInicial + '">' +
+              '<input type="range" id="sliderSubRangoDetalle" class="inputSliderRango' + (tramoAgot ? ' agotado' : '') + '" min="0" max="' + (subRangos.length - 1) + '" step="1" value="' + idxInicial + '">' +
+              '<div class="marcasRango" aria-hidden="true">' + marcasHtml + '</div>' +
+              (hayAgotados ? '<div class="notaRangoAgotado"><i></i>Rojo = agotado</div>' : '') +
               '<div class="selectorRangoPie">' +
                 '<span>Valor estimado por unidad</span>' +
-                '<strong id="lblPrecioTramoDetalle">~' + escHtml(formatearPesos(precioSubInicial)) + '</strong>' +
+                '<strong id="lblPrecioTramoDetalle" class="' + (tramoAgot ? 'agotadoTxt' : '') + '">' +
+                  (tramoAgot ? 'Agotado' : '~' + escHtml(formatearPesos(precioSubInicial))) + '</strong>' +
               '</div>' +
             '</div>';
         } else if (rangoPrecio) {
@@ -5104,14 +5292,18 @@ function actualizarBotonLimpiarForm() {
           sliderEl.addEventListener('input', function () {
             const idx = Math.max(0, Math.min(subRangos.length - 1, Number(sliderEl.value) || 0));
             rangoSeleccionadoDetalle = subRangos[idx];
+            const sold = esSubRangoAgotado(prod, rangoSeleccionadoDetalle);
             const lblTramo = $('lblTramoPesoDetalle');
             const lblPrecio = $('lblPrecioTramoDetalle');
             if (lblTramo) {
               lblTramo.textContent = formatearKg(rangoSeleccionadoDetalle.min) + ' - ' + formatearKg(rangoSeleccionadoDetalle.max) + ' kg';
+              lblTramo.classList.toggle('agotado', sold);
             }
             if (lblPrecio) {
-              lblPrecio.textContent = '~' + formatearPesos(Math.round(prod.precioKg * rangoSeleccionadoDetalle.max));
+              lblPrecio.textContent = sold ? 'Agotado' : '~' + formatearPesos(Math.round(prod.precioKg * rangoSeleccionadoDetalle.max));
+              lblPrecio.classList.toggle('agotadoTxt', sold);
             }
+            sliderEl.classList.toggle('agotado', sold);
             renderizarFooterDetalle(prod);
           });
         }
@@ -5255,7 +5447,9 @@ function actualizarBotonLimpiarForm() {
             }
 
             if (precioPrinc > 0) {
-              const keyDirecta = prod.id + '__' + unidadPrinc;
+              // Mismo tramo por defecto que usa el detalle -> misma clave -> misma cantidad
+              const subDefecto = (unidadPrinc === 'kg') ? subRangoPorDefecto(prod) : null;
+              const keyDirecta = claveSubRango(prod, unidadPrinc, subDefecto);
               const enListaDirecta = listaPedidoMap.get(keyDirecta);
 
               if (enListaDirecta) {
@@ -5266,15 +5460,12 @@ function actualizarBotonLimpiarForm() {
                   '<span class="numStep">' + escHtml(enListaDirecta.cantidad) + '</span>' +
                   '<button type="button" class="btnStep" aria-label="Sumar">+</button>';
 
+                // Tocar cerca de los botones (aunque no caiga justo en ellos) nunca abre el producto
+                stepper.addEventListener('click', function (e) { e.stopPropagation(); });
+
                 const botones = stepper.querySelectorAll('.btnStep');
-                botones[0].addEventListener('click', function (e) {
-                  e.stopPropagation();
-                  cambiarCantidadItem(keyDirecta, -1);
-                });
-                botones[1].addEventListener('click', function (e) {
-                  e.stopPropagation();
-                  cambiarCantidadItem(keyDirecta, 1);
-                });
+                botones[0].addEventListener('click', function () { cambiarCantidadItem(keyDirecta, -1); });
+                botones[1].addEventListener('click', function () { cambiarCantidadItem(keyDirecta, 1); });
                 colDer.appendChild(stepper);
               } else {
                 const btnAdd = document.createElement('button');
@@ -5284,7 +5475,7 @@ function actualizarBotonLimpiarForm() {
                 btnAdd.disabled = agotado;
                 btnAdd.addEventListener('click', function (e) {
                   e.stopPropagation();
-                  agregarALista(prod, unidadPrinc, precioPrinc, null);
+                  agregarALista(prod, unidadPrinc, precioPrinc, subDefecto);
                 });
                 colDer.appendChild(btnAdd);
               }
@@ -5328,18 +5519,21 @@ function actualizarBotonLimpiarForm() {
               return;
             }
             productosCargados = true;
+            (res.productos || []).forEach(normalizarRangosAgotados);
             datosProductos = {
               titulo: res.titulo || 'Nuestro Catálogo',
               categorias: res.categorias || [],
               productos: res.productos || []
             };
-            renderizarChipsCategorias();
+                        renderizarChipsCategorias();
             renderizarListaProductos();
             asegurarBotonWaPie();
+            if (!forzar && $('vistaCatalogo').classList.contains('activa')) cuadrarVistaCatalogo();
           })
           .catch(function (err) {
             cargandoProductos = false;
             listaProdEl.innerHTML = '<div class="estadoVisor"><span>No se pudo cargar la lista: ' + escHtml(err && err.message ? err.message : err) + '</span></div>';
+            if (!forzar && $('vistaCatalogo').classList.contains('activa')) cuadrarVistaCatalogo();
           });
       }
 
@@ -5587,6 +5781,7 @@ function actualizarBotonLimpiarForm() {
             docPdf = await pdfjsLib.getDocument({ data: bytes }).promise;
             pdfCargado = true;
             await renderizarTodasLasPaginas(docPdf);
+            if (!forzar && $('vistaCatalogo').classList.contains('activa')) cuadrarVistaCatalogo();
           })
           .catch(function (err) {
             cargandoPdf = false;
@@ -5912,6 +6107,44 @@ function actualizarBotonLimpiarForm() {
           NavegacionApp.irA('inicio', true);
           return;
         }
+      });
+    })();
+
+        // =====================================================================
+    //  REINICIO: cada vez que se abre o recarga la página, todo queda en 0
+    // =====================================================================
+    (function () {
+      function limpiarCamposDelNavegador() {
+        document.querySelectorAll('input, select, textarea').forEach(function (el) {
+          const tipo = (el.type || '').toLowerCase();
+          if (tipo === 'checkbox' || tipo === 'radio') {
+            el.checked = el.defaultChecked;
+          } else if (el.tagName === 'SELECT') {
+            Array.prototype.forEach.call(el.options, function (o) { o.selected = o.defaultSelected; });
+            if (el.selectedIndex < 0) el.selectedIndex = 0;
+          } else if (tipo !== 'hidden' && tipo !== 'button' && tipo !== 'submit') {
+            el.value = el.defaultValue;
+          }
+        });
+      }
+
+      function reiniciarTodo() {
+        limpiarCamposDelNavegador();
+        if (window.PedidoDireccionStore) window.PedidoDireccionStore.limpiar();
+        if (window.PedidoModalApp && typeof window.PedidoModalApp.reiniciarDatosUsuario === 'function') {
+          window.PedidoModalApp.reiniciarDatosUsuario();
+        }
+      }
+
+      reiniciarTodo();
+      // El navegador restaura los campos DESPUÉS de cargar: se limpia de nuevo
+      window.addEventListener('load', function () {
+        setTimeout(reiniciarTodo, 0);
+        setTimeout(reiniciarTodo, 400);
+      });
+      // Volver con el botón atrás / pestaña restaurada: recarga limpia
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) window.location.reload();
       });
     })();
 
