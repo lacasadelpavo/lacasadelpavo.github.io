@@ -6072,15 +6072,24 @@ function actualizarBotonLimpiarForm() {
     })();
 
     // =====================================================================
-    //  GESTO NATIVO DE VOLVER / ATRÁS EN CELULAR (HISTORY API)
+    //  GESTO NATIVO DE VOLVER / ATRÁS EN CELULAR (A PRUEBA DE FALLOS)
     // =====================================================================
     (function () {
       let ignorarPop = false;
+      let timerIgnorar = null;
       let profundidad = 0;
+
+      // Garantiza que siempre haya una marca inicial #inicio
+      if (!window.location.hash) {
+        try {
+          window.history.replaceState({ lcdpNav: 'inicio' }, '', window.location.pathname + window.location.search + '#inicio');
+        } catch (e) {}
+      }
 
       function empujarEstado(etiqueta) {
         try {
-          window.history.pushState({ lcdpNav: etiqueta }, '');
+          const urlBase = window.location.pathname + window.location.search;
+          window.history.pushState({ lcdpNav: etiqueta }, '', urlBase + '#' + etiqueta);
           profundidad++;
         } catch (e) {}
       }
@@ -6088,6 +6097,8 @@ function actualizarBotonLimpiarForm() {
       function retrocederUnEstado() {
         if (profundidad > 0) {
           ignorarPop = true;
+          clearTimeout(timerIgnorar);
+          timerIgnorar = setTimeout(function () { ignorarPop = false; }, 350);
           profundidad--;
           try {
             window.history.back();
@@ -6106,7 +6117,7 @@ function actualizarBotonLimpiarForm() {
 
         if (!desdePop) {
           if (nombreVista !== 'inicio' && vistaActual === 'inicio') {
-            empujarEstado('vista_' + nombreVista);
+            empujarEstado(nombreVista);
           } else if (nombreVista === 'inicio' && vistaActual !== 'inicio') {
             retrocederUnEstado();
           }
@@ -6118,7 +6129,7 @@ function actualizarBotonLimpiarForm() {
       const abrirAlertaOrig = AlertaApp.mostrar;
       AlertaApp.mostrar = function (esOk, titulo, mensaje) {
         if (!$('overlayAlerta').classList.contains('abierto')) {
-          empujarEstado('modal_alerta');
+          empujarEstado('alerta');
         }
         abrirAlertaOrig(esOk, titulo, mensaje);
       };
@@ -6133,7 +6144,7 @@ function actualizarBotonLimpiarForm() {
       const abrirPedidoOrig = window.PedidoModalApp.abrir;
       window.PedidoModalApp.abrir = function (paso) {
         if (!$('overlaySheetPedido').classList.contains('abierto')) {
-          empujarEstado('modal_pedido');
+          empujarEstado('pedido');
         }
         abrirPedidoOrig(paso);
       };
@@ -6150,7 +6161,7 @@ function actualizarBotonLimpiarForm() {
       const obsDetalle = new MutationObserver(function () {
         const abiertoAhora = overlayDetalle.classList.contains('abierto');
         if (abiertoAhora && !detalleAbiertoAntes) {
-          empujarEstado('modal_detalle');
+          empujarEstado('detalle');
         } else if (!abiertoAhora && detalleAbiertoAntes && !ignorarPop) {
           retrocederUnEstado();
         }
@@ -6158,13 +6169,13 @@ function actualizarBotonLimpiarForm() {
       });
       obsDetalle.observe(overlayDetalle, { attributes: true, attributeFilter: ['class'] });
 
-      // Pantalla completa del PDF
+      // Observar pantalla completa del PDF
       const vistaCat = $('vistaCatalogo');
       let fsAbiertoAntes = vistaCat.classList.contains('catalogo-fullscreen');
       const obsFs = new MutationObserver(function () {
         const fsAhora = vistaCat.classList.contains('catalogo-fullscreen');
         if (fsAhora && !fsAbiertoAntes) {
-          empujarEstado('pdf_fullscreen');
+          empujarEstado('pdf');
         } else if (!fsAhora && fsAbiertoAntes && !ignorarPop) {
           retrocederUnEstado();
         }
@@ -6175,6 +6186,7 @@ function actualizarBotonLimpiarForm() {
       window.addEventListener('popstate', function () {
         if (ignorarPop) {
           ignorarPop = false;
+          clearTimeout(timerIgnorar);
           return;
         }
         if (profundidad > 0) profundidad--;
@@ -6187,8 +6199,9 @@ function actualizarBotonLimpiarForm() {
         // 2. Cerrar modal de detalle de producto si está abierto
         if (overlayDetalle.classList.contains('abierto')) {
           ignorarPop = true;
+          clearTimeout(timerIgnorar);
+          timerIgnorar = setTimeout(function () { ignorarPop = false; }, 350);
           $('btnCerrarDetalleProd').click();
-          ignorarPop = false;
           return;
         }
         // 3. Cerrar modal de lista de pedido si está abierto
@@ -6199,8 +6212,9 @@ function actualizarBotonLimpiarForm() {
         // 4. Salir de pantalla completa del PDF si está activa
         if (vistaCat && vistaCat.classList.contains('catalogo-fullscreen')) {
           ignorarPop = true;
+          clearTimeout(timerIgnorar);
+          timerIgnorar = setTimeout(function () { ignorarPop = false; }, 350);
           $('btnMinimizarFs').click();
-          ignorarPop = false;
           return;
         }
         // 5. Volver a Inicio si estamos en Catálogo o Mapa
