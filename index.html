@@ -315,6 +315,7 @@
       animation: vistaIn .32s var(--spring-soft) backwards;
     }
     @keyframes vistaIn { from { opacity: 0; transform: translateY(8px); } }
+    .entraSuave { animation: vistaIn .3s var(--spring-soft) backwards; }
 
     .logo {
       display: block; width: 32%; max-width: 120px; height: auto;
@@ -554,29 +555,18 @@
 
     /* Agrega esto justo debajo de .btnValidarBase:disabled { ... } */
     .btnLimpiarDirBase {
-      flex: none;
-      width: 28px;
-      height: 28px;
-      border: none;
-      border-radius: 50%;
-      background: rgba(120, 120, 128, 0.16);
-      color: var(--ink-2);
-      font: inherit;
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      transition: transform .2s var(--spring), background-color .2s ease;
-    }
-    .btnLimpiarDirBase.visible {
-      display: inline-flex;
-    }
-    .btnLimpiarDirBase:active {
-      transform: scale(.88);
-    }
+  flex: none; width: 0; height: 28px; padding: 0; overflow: hidden;
+  border: none; border-radius: 50%;
+  background: rgba(120, 120, 128, 0.16); color: var(--ink-2);
+  font: inherit; font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-left: -6px; /* compensa el gap de 6px de .filaInputDireccion mientras está oculto */
+  opacity: 0; transform: scale(.5); pointer-events: none;
+  transition: width .28s var(--spring-soft), margin-left .28s var(--spring-soft),
+              opacity .2s ease, transform .28s var(--spring-soft), background-color .2s ease;
+}
+.btnLimpiarDirBase.visible { width: 28px; margin-left: 0; opacity: 1; transform: scale(1); pointer-events: auto; }
+.btnLimpiarDirBase.visible:active { transform: scale(.88); transition-duration: .1s; }
 
     .accionesDireccion { display: flex; gap: 8px; padding: 0 6px; }
     .accionesDireccion button.pilDir {
@@ -795,11 +785,14 @@
     }
     #inputBuscarProducto::placeholder { color: var(--ink-3); }
     .btnLimpiarBusqueda {
-      width: 24px; height: 24px; border: none; border-radius: 50%;
-      background: var(--fill-2); color: var(--ink-2); font-size: 14px; line-height: 1;
-      cursor: pointer; display: none; align-items: center; justify-content: center; flex: none;
-    }
-    .btnLimpiarBusqueda.visible { display: inline-flex; }
+  width: 0; height: 24px; padding: 0; overflow: hidden; border: none; border-radius: 50%;
+  background: var(--fill-2); color: var(--ink-2); font-size: 14px; line-height: 1;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  opacity: 0; transform: scale(.5); pointer-events: none;
+  transition: width .28s var(--spring-soft), opacity .2s ease, transform .28s var(--spring-soft);
+}
+.btnLimpiarBusqueda.visible { width: 24px; opacity: 1; transform: scale(1); pointer-events: auto; }
+.btnLimpiarBusqueda.visible:active { transform: scale(.88); transition-duration: .1s; }
 
     .filtrosCategorias {
       display: flex; align-items: center; gap: 7px; overflow-x: auto;
@@ -1379,23 +1372,26 @@
 
     /* BARRA FLOTANTE DE LISTA DE PEDIDO */
     .barraFlotanteLista {
-      position: sticky; bottom: 8px; z-index: 40;
-      margin-top: 6px; padding: 10px 14px; border-radius: 20px;
-      background: rgba(29, 29, 31, 0.92); color: #fff;
-      -webkit-backdrop-filter: blur(18px) saturate(180%);
-      backdrop-filter: blur(18px) saturate(180%);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-      display: none; align-items: center; justify-content: space-between; gap: 12px;
-      animation: subirBarra .32s var(--spring) backwards;
-    }
+  position: sticky; bottom: 8px; z-index: 40;
+  margin-top: 0; padding: 0 14px; border-radius: 20px;
+  background: rgba(29, 29, 31, 0.92); color: #fff;
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  overflow: hidden; max-height: 0;
+  opacity: 0; transform: translateY(14px) scale(.97); pointer-events: none;
+  transition: max-height .34s var(--spring-soft), padding .34s var(--spring-soft),
+              margin-top .34s var(--spring-soft), opacity .24s ease, transform .34s var(--spring-soft);
+}
     :root[data-tema="oscuro"] .barraFlotanteLista {
       background: rgba(36, 36, 41, 0.94);
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .barraFlotanteLista.visible { display: flex; }
-    @keyframes subirBarra {
-      from { opacity: 0; transform: translateY(14px) scale(.97); }
-    }
+    .barraFlotanteLista.visible {
+  max-height: 90px; margin-top: 6px; padding: 10px 14px;
+  opacity: 1; transform: none; pointer-events: auto;
+}
     .infoBarraLista { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .conteoBarraLista { font-size: 12px; color: rgba(255, 255, 255, 0.76); font-weight: 500; }
     .totalBarraLista { font-size: 16px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
@@ -1538,7 +1534,7 @@
       background: var(--fill); margin-top: 8px; box-shadow: inset 0 0 0 1px var(--line);
       display: none;
     }
-    .miniMapaValidacionForm.visible { display: block; }
+    .miniMapaValidacionForm.visible { display: block; animation: vistaIn .32s var(--spring-soft) backwards; }
     :root[data-tema="oscuro"] .miniMapaValidacionForm .teselasAdaptables {
       filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92) saturate(0.7);
     }
@@ -1549,7 +1545,7 @@
       background: rgba(192, 57, 43, 0.10); padding: 9px 12px; border-radius: 12px;
       display: none;
     }
-    .errorFormInline.visible { display: block; }
+    .errorFormInline.visible { display: block; animation: vistaIn .28s var(--spring-soft) backwards; }
 
     .sheetFooter {
       flex: none; padding: 12px 20px 16px; border-top: 1px solid var(--line);
@@ -1661,6 +1657,7 @@
     .estadoVisor {
       margin: auto; padding: 28px 20px; text-align: center; color: var(--ink-2);
       font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+      animation: vistaIn .25s ease-out backwards;
     }
     .accionesPie { margin-top: 12px; }
     .accionesPie:empty { display: none; }
@@ -1801,6 +1798,15 @@
     .ptr-indicador.listo .ptr-icono { transform: rotate(180deg); }
     .ptr-indicador .iosActivity.pequena { width: 16px; height: 16px; }
     .ptr-indicador.listo .iosActivity i { background: #ffffff; }
+    @keyframes fundidoSuave { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .vistaPagina.activa, .entraSuave, .estadoVisor,
+  .errorFormInline.visible, .miniMapaValidacionForm.visible {
+    animation: fundidoSuave .2s ease backwards;
+  }
+  .barraFlotanteLista { transform: none; }
+  .modalSheetPedido, .modalAlerta { transform: none !important; }
+}
   </style>
 </head>
 <body>
@@ -2080,10 +2086,10 @@
       </div>
 
       <!-- SUB-VISTA 1: LISTA INTERACTIVA DE PRODUCTOS Y LISTA DE PEDIDO -->
-      <div id="bloqueCatalogoLista" class="panelCatalogoInteractivo">
+      <div id="bloqueCatalogoLista" class="panelCatalogoInteractivo entraSuave">
         <div class="buscadorCatalogoWrap">
           <svg class="icBuscar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input type="search" id="inputBuscarProducto" placeholder="Buscar producto (ej: pechuga, pavo, pernil...)" autocomplete="off">
+          <input type="search" id="inputBuscarProducto" enterkeyhint="search" placeholder="Buscar producto (ej: pechuga, pavo, pernil...)" autocomplete="off">
           <button type="button" id="btnLimpiarBusqueda" class="btnLimpiarBusqueda" aria-label="Limpiar búsqueda">×</button>
         </div>
 
@@ -2113,7 +2119,7 @@
       </div>
 
       <!-- SUB-VISTA 2: CATÁLOGO PDF ORIGINAL -->
-      <div id="bloqueCatalogoPdf" style="display:none;">
+      <div id="bloqueCatalogoPdf" class="entraSuave" style="display:none;">
         <p class="subtitleCatalogo">Pellizca para hacer zoom y desliza libremente</p>
 
         <div class="barraControles">
@@ -2190,7 +2196,7 @@
 
       <div class="sheetBodyScroll" id="sheetBodyScroll">
         <!-- PASO 1: REVISIÓN DE ARTÍCULOS -->
-        <div id="pasoRevisionLista" style="display:flex; flex-direction:column; gap:12px;">
+        <div id="pasoRevisionLista" class="entraSuave" style="display:flex; flex-direction:column; gap:12px;">
           <div id="contenedorItemsModal" style="display:flex; flex-direction:column; gap:8px;"></div>
 
           <div class="resumenTotalesBox" id="resumenPaso1"></div>
@@ -2203,7 +2209,7 @@
         </div>
 
         <!-- PASO 2: FORMULARIO DE ENTREGA Y VALIDACIÓN EN MAPA -->
-        <div id="pasoFormularioPedido" style="display:none; flex-direction:column; gap:13px;">
+        <div id="pasoFormularioPedido" class="entraSuave" style="display:none; flex-direction:column; gap:13px;">
           <div class="campoFormGroup">
             <label for="pedNombreCompleto">Nombre completo *</label>
             <input type="text" id="pedNombreCompleto" class="inputFormApple" placeholder="Ej: Juan Carlos Pérez Gómez" autocomplete="name">
@@ -2314,13 +2320,13 @@
 
       <div class="sheetFooter" id="sheetFooter">
         <!-- Footer Paso 1 -->
-        <div id="footerPaso1" class="filaBotonesSheet">
+        <div id="footerPaso1" class="filaBotonesSheet entraSuave">
           <button type="button" id="btnPedirMasInfoLista" class="btnSecundarioSheet">Solicitar info</button>
           <button type="button" id="btnIniciarPedidoLista" class="btnPrimarioSheet">Iniciar pedido</button>
         </div>
 
         <!-- Footer Paso 2 -->
-        <div id="footerPaso2" style="display:none; flex-direction:column; gap:8px;">
+        <div id="footerPaso2" class="entraSuave" style="display:none; flex-direction:column; gap:8px;">
           <button type="button" id="btnConfirmarEnviarWa" class="btnPrimarioSheet">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 0 5.4 0 12c0 2.1.5 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4zM12 21.8c-1.8 0-3.5-.5-5.1-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 0 1 2.2 12c0-5.4 4.4-9.8 9.8-9.8 2.6 0 5.1 1 6.9 2.9a9.8 9.8 0 0 1 2.9 6.9c0 5.4-4.4 9.8-9.8 9.8zm5.4-7.3c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>
             <span>Confirmar y enviar a WhatsApp</span>
@@ -3830,7 +3836,7 @@ function actualizarBotonLimpiarDir() {
         invalidarResultado();
         actualizarVisibilidadBotonValidar();
         clearTimeout(temporizador);
-        temporizador = setTimeout(buscar, 900);
+        temporizador = setTimeout(buscar, 450);
       });
 
       direccionFinal.addEventListener('keydown', function (e) {
@@ -5366,7 +5372,68 @@ function actualizarBotonLimpiarForm() {
       function normalizarTexto(str) {
         return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       }
+      /* ===== BÚSQUEDA TIPO GOOGLE ===== */
+const indiceBusqueda = new WeakMap();
 
+function tokensBusqueda(q) {
+  return normalizarTexto(q).split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+function claveConsulta() {
+  return tokensBusqueda(textoBusqueda).join(' ');
+}
+
+// "pechugas" -> también prueba "pechuga"; "limones" -> también "limon"
+function formasToken(t) {
+  const formas = [t];
+  if (t.length > 3) {
+    if (/es$/.test(t)) formas.push(t.slice(0, -2));
+    if (/s$/.test(t)) formas.push(t.slice(0, -1));
+  }
+  return formas;
+}
+
+// 3 = palabra exacta, 2 = empieza con lo escrito, 1 = aparece dentro, 0 = no coincide
+function puntajeToken(t, palabras, texto) {
+  const formas = formasToken(t);
+  let mejor = 0;
+  for (let i = 0; i < formas.length; i++) {
+    const f = formas[i];
+    for (let j = 0; j < palabras.length; j++) {
+      const w = palabras[j];
+      if (w === f) return 3;
+      if (w.indexOf(f) === 0 && mejor < 2) mejor = 2;
+    }
+    if (mejor < 1 && texto.indexOf(f) !== -1) mejor = 1;
+  }
+  return mejor;
+}
+
+// Todas las palabras escritas deben coincidir (en cualquier orden).
+// Las coincidencias en el nombre valen el triple.
+function puntajeBusqueda(p, tokens) {
+  let idx = indiceBusqueda.get(p);
+  if (!idx) {
+    const nombre = normalizarTexto(p.nombre);
+    const resto = normalizarTexto([p.categoria, p.presentacion, p.nota, p.descripcion].filter(Boolean).join(' '));
+    idx = {
+      nombre: nombre,
+      palabrasN: nombre.split(/[^a-z0-9]+/).filter(Boolean),
+      resto: resto,
+      palabrasR: resto.split(/[^a-z0-9]+/).filter(Boolean)
+    };
+    indiceBusqueda.set(p, idx);
+  }
+  let total = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    const s = Math.max(puntajeToken(t, idx.palabrasN, idx.nombre) * 3, puntajeToken(t, idx.palabrasR, idx.resto));
+    if (!s) return 0;
+    total += s;
+  }
+  return total;
+}
+/* ===== FIN BÚSQUEDA TIPO GOOGLE ===== */
       function renderizarChipsCategorias() {
         filtrosCatEl.innerHTML = '';
         const total = datosProductos.productos.length;
@@ -5403,16 +5470,24 @@ function actualizarBotonLimpiarForm() {
         listaProdEl.innerHTML = '';
         const qNorm = normalizarTexto(textoBusqueda.trim());
 
-        const filtrados = datosProductos.productos.filter(function (p) {
-          const coincideCat = (categoriaActiva === 'todas' || p.categoria === categoriaActiva);
-          if (!coincideCat) return false;
-          if (!qNorm) return true;
-          const haystack = normalizarTexto(p.nombre + ' ' + p.categoria + ' ' + p.presentacion + ' ' + p.nota + ' ' + (p.descripcion || ''));
-          return haystack.indexOf(qNorm) !== -1;
-        });
+        const tokensQ = tokensBusqueda(textoBusqueda);
+let filtrados = datosProductos.productos.filter(function (p) {
+  return categoriaActiva === 'todas' || p.categoria === categoriaActiva;
+});
+if (tokensQ.length) {
+  filtrados = filtrados
+    .map(function (p) { return { p: p, s: puntajeBusqueda(p, tokensQ) }; })
+    .filter(function (x) { return x.s > 0; })
+    .sort(function (a, b) { return b.s - a.s; })
+    .map(function (x) { return x.p; });
+}
 
         if (!filtrados.length) {
-          listaProdEl.innerHTML = '<div class="estadoVisor"><span>No encontramos productos que coincidan con tu búsqueda.</span></div>';
+          listaProdEl.innerHTML = '<div class="estadoVisor"><span>' +
+  (textoBusqueda.trim()
+    ? 'No encontramos resultados para “' + escHtml(textoBusqueda.trim()) + '”.'
+    : 'No hay productos en esta categoría.') +
+  '</span></div>';
           return;
         }
 
@@ -5606,11 +5681,52 @@ function actualizarBotonLimpiarForm() {
         });
       });
 
-      inputBuscar.addEventListener('input', function () {
-        textoBusqueda = inputBuscar.value;
-        btnLimpiarBusq.classList.toggle('visible', textoBusqueda.length > 0);
-        renderizarListaProductos();
-      });
+      /* Envoltorio: al cambiar la búsqueda o la categoría la lista vuelve arriba;
+   en cualquier otro redibujado (agregar al pedido, etc.) conserva su posición. */
+(function () {
+  const renderBase = renderizarListaProductos;
+  renderizarListaProductos = function () {
+    const consulta = claveConsulta();
+    const top = listaProdEl.scrollTop;
+    renderBase();
+    const cambio = consulta !== ultimaConsultaRender || categoriaActiva !== ultimaCategoriaRender;
+    listaProdEl.scrollTop = cambio ? 0 : top;
+    ultimaConsultaRender = consulta;
+    ultimaCategoriaRender = categoriaActiva;
+  };
+})();
+let ultimaConsultaRender = null;
+let ultimaCategoriaRender = null;
+let rafBusqueda = 0;
+/* Chips: conservar el desplazamiento horizontal y centrar el chip activo */
+(function () {
+  const chipsBase = renderizarChipsCategorias;
+  renderizarChipsCategorias = function () {
+    const prev = filtrosCatEl.scrollLeft;
+    chipsBase();
+    filtrosCatEl.scrollLeft = prev;
+    const act = filtrosCatEl.querySelector('.chipCategoria.activa');
+    if (!act) return;
+    const dest = act.getBoundingClientRect().left - filtrosCatEl.getBoundingClientRect().left
+      + filtrosCatEl.scrollLeft - (filtrosCatEl.clientWidth - act.offsetWidth) / 2;
+    filtrosCatEl.scrollTo({ left: Math.max(0, dest), behavior: 'smooth' });
+  };
+})();
+inputBuscar.addEventListener('input', function () {
+  textoBusqueda = inputBuscar.value;
+  btnLimpiarBusq.classList.toggle('visible', textoBusqueda.length > 0);
+  // Sin retraso artificial: se agrupa al siguiente fotograma y solo si la consulta cambió
+  cancelAnimationFrame(rafBusqueda);
+  rafBusqueda = requestAnimationFrame(function () {
+    if (claveConsulta() === ultimaConsultaRender) return;
+    renderizarListaProductos();
+  });
+});
+
+// En el celular, "Buscar" del teclado cierra el teclado para ver los resultados completos
+inputBuscar.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); inputBuscar.blur(); }
+});
 
       btnLimpiarBusq.addEventListener('click', function () {
         textoBusqueda = '';
