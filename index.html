@@ -5589,12 +5589,16 @@ function actualizarBotonLimpiarForm() {
         bloqueLista.style.display = esPdf ? 'none' : 'flex';
         bloquePdf.style.display = esPdf ? 'block' : 'none';
 
-        if (esPdf) {
-          cargarPdfSiHaceFalta();
-        } else {
-          cargarListaProductos(false);
-        }
-      }
+          if (esPdf) {
+    cargarPdfSiHaceFalta();
+  } else {
+    cargarListaProductos(false);
+  }
+
+  // Autoscroll: deja visible el switch y el botón "Pedir por WhatsApp"
+  // (si los datos aún cargan, se vuelve a cuadrar solo cuando terminen)
+  if ($('vistaCatalogo').classList.contains('activa')) cuadrarVistaCatalogo();
+}
 
       opcionesCat.forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -5867,8 +5871,11 @@ function actualizarBotonLimpiarForm() {
         const posicion = recorridoAntes > 0 ? marco.scrollTop / recorridoAntes : 0;
 
         vistaCatalogoEl.classList.toggle('catalogo-fullscreen', activar);
-        document.documentElement.style.overflow = activar ? 'hidden' : '';
-        document.body.style.overflow = activar ? 'hidden' : '';
+document.documentElement.style.overflow = activar ? 'hidden' : '';
+document.body.style.overflow = activar ? 'hidden' : '';
+
+// Al salir de pantalla completa, reacomodar la vista en pantalla
+if (!activar) cuadrarVistaCatalogo();
 
         if (docPdf) {
           setTimeout(function () {
