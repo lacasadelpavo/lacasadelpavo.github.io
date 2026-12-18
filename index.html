@@ -2,6 +2,9 @@
 <html lang="es" translate="no">
 <head>
   <meta charset="UTF-8">
+  <link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+<link rel="dns-prefetch" href="https://tile.openstreetmap.org">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
   <meta name="theme-color" content="#F5F5F7">
     <title>La Casa Del Pavo</title>
@@ -38,6 +41,13 @@
       document.documentElement.setAttribute('data-tema', oscuro ? 'oscuro' : 'claro');
     })();
   </script>
+  <script>
+/* Pide a Drive la imagen ya reducida: https://lh3.googleusercontent.com/d/ID  ->  ...ID=w300 */
+window.imgTam = function (url, w) {
+  if (!url) return url;
+  return /^https:\/\/lh3\.googleusercontent\.com\/d\/[^=?&#]+$/.test(url) ? url + '=w' + w : url;
+};
+</script>
   <style>
     :root {
       color-scheme: light;
@@ -255,7 +265,37 @@
     .card.modoMapa .barraSuperior {
       margin-bottom: 4px;
     }
+    /* ===== Barra superior anclada (Inicio + tema) ===== */
+.barraSuperior {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  z-index: 1200;
+  pointer-events: none;           /* la franja vacía no bloquea toques */
+}
+.barraSuperior > * { pointer-events: auto; }
 
+.barraSuperior .btnVolverInicio,
+.barraSuperior .btnBackWa,
+.barraSuperior #btnTema {
+  transition: transform .25s var(--spring), background-color .25s ease,
+              box-shadow .25s ease, -webkit-backdrop-filter .25s ease, backdrop-filter .25s ease;
+}
+
+/* Estado anclado: material translúcido */
+.barraSuperior.anclada .btnVolverInicio,
+.barraSuperior.anclada .btnBackWa,
+.barraSuperior.anclada #btnTema {
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .12), 0 0 0 1px var(--line);
+}
+.barraSuperior.anclada .btnVolverInicio { background: rgba(235, 244, 255, .82); }
+.barraSuperior.anclada .btnBackWa       { background: rgba(228, 248, 236, .84); }
+.barraSuperior.anclada #btnTema         { background: rgba(242, 242, 247, .82); }
+
+:root[data-tema="oscuro"] .barraSuperior.anclada .btnVolverInicio { background: rgba(22, 40, 61, .82); }
+:root[data-tema="oscuro"] .barraSuperior.anclada .btnBackWa       { background: rgba(20, 52, 34, .84); }
+:root[data-tema="oscuro"] .barraSuperior.anclada #btnTema         { background: rgba(36, 36, 41, .84); }
     .btnBackWa {
       display: inline-flex;
       align-items: center;
@@ -320,7 +360,7 @@
     .logo {
       display: block; width: 32%; max-width: 120px; height: auto;
       margin: 4px auto 10px; object-fit: contain;
-      transition: max-width .3s ease, margin .3s ease;
+      transition: width .35s var(--spring-soft), max-width .35s var(--spring-soft), margin .35s var(--spring-soft), opacity .35s ease;
     }
     .logo[src=""] { display: none; }
     .card.modoCatalogo .logo,
@@ -793,6 +833,13 @@
 }
 .btnLimpiarBusqueda.visible { width: 24px; opacity: 1; transform: scale(1); pointer-events: auto; }
 .btnLimpiarBusqueda.visible:active { transform: scale(.88); transition-duration: .1s; }
+/* Oculta la "×" nativa del navegador; se queda solo la nuestra */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none; appearance: none; display: none;
+}
 
     .filtrosCategorias {
       display: flex; align-items: center; gap: 7px; overflow-x: auto;
@@ -1798,6 +1845,20 @@
     .ptr-indicador.listo .ptr-icono { transform: rotate(180deg); }
     .ptr-indicador .iosActivity.pequena { width: 16px; height: 16px; }
     .ptr-indicador.listo .iosActivity i { background: #ffffff; }
+    /* Fade-in de imágenes: solo se activa si el script del final del archivo corrió */
+    /* Entrada escalonada de tarjetas al cambiar de categoría */
+@keyframes tarjetaIn { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+.animarEntrada .tarjetaProducto,
+.animarEntrada .tituloGrupoCat {
+  animation: tarjetaIn .34s var(--spring-soft) backwards;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+.js-img .logo { opacity: 0; }
+.js-img .visor-logo-mini,
+.js-img .prodImg,
+.js-img .detalleProdImgWrap img,
+.js-img .pinLogoMapa img { opacity: 0; transition: opacity .35s ease; }
+.js-img img.img-lista { opacity: 1; }
     @keyframes fundidoSuave { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .vistaPagina.activa, .entraSuave, .estadoVisor,
@@ -2564,7 +2625,7 @@
     function aplicarConfiguracionVisual() {
       const logoSeguro = escUrl(CONFIG_INICIAL.logoUrl);
       if (logoSeguro) {
-        if ($('logoCabecera')) $('logoCabecera').src = logoSeguro;
+        if ($('logoCabecera')) $('logoCabecera').src = imgTam(logoSeguro, 360);
         if ($('logoVisorCatalogo')) $('logoVisorCatalogo').src = logoSeguro;
       }
 
@@ -2656,7 +2717,7 @@
       function inicializarORefrescarMapaSede(idx) {
         const item = itemsSedes[idx];
         if (!item || !item.divMapa || !item.coords || typeof L === 'undefined') return;
-        const srcLogo = escUrl(CONFIG_INICIAL.logoUrl) || ($('logoCabecera') ? escUrl($('logoCabecera').src) : '');
+        const srcLogo = imgTam(escUrl(CONFIG_INICIAL.logoUrl), 128) || ($('logoCabecera') ? escUrl($('logoCabecera').src) : '');
 
         if (!item.instancia) {
           const m = L.map(item.divMapa, {
@@ -2670,6 +2731,7 @@
           L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             className: 'teselasAdaptables',
+            updateWhenZooming: false,
             attribution: '&copy; OpenStreetMap'
           }).addTo(m);
 
@@ -2993,7 +3055,7 @@
       }
 
       function iconoOrigen(logoUrl) {
-        const src = escUrl(logoUrl) || ($('logoCabecera') ? escUrl($('logoCabecera').src) : '');
+        const src = imgTam(escUrl(logoUrl), 128) || ($('logoCabecera') ? escUrl($('logoCabecera').src) : '');
         return L.divIcon({
           className: 'marcadorSinFondo',
           iconSize: [42, 42],
@@ -3015,10 +3077,11 @@
 
       function iniciar() {
         if (mapa || typeof L === 'undefined') return;
-        mapa = L.map(contenedor, { scrollWheelZoom: true, dragging: true, minZoom: 5, maxZoom: 19 });
+        mapa = L.map(contenedor, { scrollWheelZoom: true, dragging: true, minZoom: 5, maxZoom: 19, preferCanvas: true });
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
           className: 'teselasAdaptables',
+          updateWhenZooming: false,
           attribution: '&copy; OpenStreetMap'
         }).addTo(mapa);
         mapa.setView([4.7110, -74.0721], 12);
@@ -3238,8 +3301,8 @@
         }
         const logoSeguro = escUrl(data.logoUrl);
         if (logoSeguro) {
-          if ($('logoCabecera')) $('logoCabecera').src = logoSeguro;
-          if ($('logoVisorCatalogo')) $('logoVisorCatalogo').src = logoSeguro;
+          if ($('logoCabecera')) $('logoCabecera').src = imgTam(logoSeguro, 360);
+          if ($('logoVisorCatalogo')) $('logoVisorCatalogo').src = imgTam(logoSeguro, 160);
         }
 
         datosCargados = {
@@ -4194,6 +4257,7 @@ function actualizarBotonLimpiarForm() {
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
               maxZoom: 19,
               className: 'teselasAdaptables',
+              updateWhenZooming: false,
               attribution: '&copy; OpenStreetMap'
             }).addTo(mapaMini);
           }
@@ -5215,7 +5279,7 @@ function actualizarBotonLimpiarForm() {
           modalContenedor.classList.add('modalDetalleHero');
         }
 
-        const urlImg = escUrl(prod.imagen);
+        const urlImg = imgTam(escUrl(prod.imagen), 900);
         const rangoPrecio = prod.precioKg > 0 ? obtenerRangoPrecioProducto(prod, prod.precioKg) : null;
                 const subRangos = obtenerSubRangosProducto(prod);
 
@@ -5416,9 +5480,11 @@ function puntajeBusqueda(p, tokens) {
   if (!idx) {
     const nombre = normalizarTexto(p.nombre);
     const resto = normalizarTexto([p.categoria, p.presentacion, p.nota, p.descripcion].filter(Boolean).join(' '));
+    const palabrasN = nombre.split(/[^a-z0-9]+/).filter(Boolean);
     idx = {
       nombre: nombre,
-      palabrasN: nombre.split(/[^a-z0-9]+/).filter(Boolean),
+      frase: palabrasN.join(' '),
+      palabrasN: palabrasN,
       resto: resto,
       palabrasR: resto.split(/[^a-z0-9]+/).filter(Boolean)
     };
@@ -5431,7 +5497,13 @@ function puntajeBusqueda(p, tokens) {
     if (!s) return 0;
     total += s;
   }
-  return total;
+  // Bonos por parecerse al nombre completo (como hace Google con el título)
+  const q = tokens.join(' ');
+  if (idx.frase === q) total += 100;                       // el nombre es exactamente lo escrito
+  else if (idx.frase.indexOf(q) === 0) total += 40;        // el nombre empieza con lo escrito
+  else if (idx.frase.indexOf(q) !== -1) total += 20;       // el nombre contiene la frase seguida
+  // Desempate: a igual puntaje, el nombre más corto va primero
+  return total + 1 / (1 + idx.palabrasN.length);
 }
 /* ===== FIN BÚSQUEDA TIPO GOOGLE ===== */
       function renderizarChipsCategorias() {
@@ -5550,7 +5622,7 @@ if (tokensQ.length) {
             const colDer = document.createElement('div');
             colDer.className = 'prodColDerecha';
 
-            const urlImg = escUrl(prod.imagen);
+            const urlImg = imgTam(escUrl(prod.imagen), 320);
             if (urlImg) {
               colDer.innerHTML = '<img class="prodImg" src="' + escHtml(urlImg) + '" alt="' + escHtml(prod.nombre) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">';
             }
@@ -5606,7 +5678,15 @@ if (tokensQ.length) {
           listaProdEl.appendChild(bloqueGrupo);
         });
       }
-
+      // Usa la lista precargada si existe; si no, la pide normalmente
+function pedirProductos(forzar) {
+  const pf = window.__pfProductos;
+  window.__pfProductos = null;
+  if (pf && !forzar) {
+    return pf.then(function (r) { return (r && r.ok) ? r : llamarAppsScript('productos'); });
+  }
+  return llamarAppsScript('productos');
+}
       function cargarListaProductos(forzar) {
         if ((productosCargados && !forzar) || cargandoProductos) return;
         cargandoProductos = true;
@@ -5616,8 +5696,8 @@ if (tokensQ.length) {
             '<span>Cargando lista de precios...</span>' +
           '</div>';
 
-        llamarAppsScript('productos')
-          .then(function (res) {
+          pedirProductos(forzar)
+            .then(function (res) {
             cargandoProductos = false;
             if (!res || !res.ok || !res.productos || !res.productos.length) {
               if (CONFIG_INICIAL.tieneCatalogo) {
@@ -5628,6 +5708,8 @@ if (tokensQ.length) {
               return;
             }
             productosCargados = true;
+            // Calienta el visor PDF por si el cliente cambia a "PDF"
+setTimeout(function () { asegurarPdfJs().catch(function () {}); }, 1500);
             (res.productos || []).forEach(normalizarRangosAgotados);
             datosProductos = {
               titulo: res.titulo || 'Nuestro Catálogo',
@@ -5680,17 +5762,23 @@ if (tokensQ.length) {
           cambiarVistaCatalogo(btn.dataset.vistaCat);
         });
       });
-
-      /* Envoltorio: al cambiar la búsqueda o la categoría la lista vuelve arriba;
-   en cualquier otro redibujado (agregar al pedido, etc.) conserva su posición. */
+/* Envoltorio: al cambiar la búsqueda o la categoría la lista vuelve arriba;
+   al cambiar de categoría las tarjetas entran con animación escalonada.
+   En cualquier otro redibujado (agregar al pedido, etc.) conserva su posición. */
 (function () {
   const renderBase = renderizarListaProductos;
   renderizarListaProductos = function () {
     const consulta = claveConsulta();
     const top = listaProdEl.scrollTop;
+    const cambioCat = ultimaCategoriaRender !== null && categoriaActiva !== ultimaCategoriaRender;
+    listaProdEl.classList.toggle('animarEntrada', cambioCat);
     renderBase();
     const cambio = consulta !== ultimaConsultaRender || categoriaActiva !== ultimaCategoriaRender;
     listaProdEl.scrollTop = cambio ? 0 : top;
+    if (cambioCat) {
+      const tarjetas = listaProdEl.querySelectorAll('.tarjetaProducto');
+      for (let i = 0; i < tarjetas.length && i < 12; i++) tarjetas[i].style.setProperty('--i', i);
+    }
     ultimaConsultaRender = consulta;
     ultimaCategoriaRender = categoriaActiva;
   };
@@ -5857,8 +5945,24 @@ inputBuscar.addEventListener('keydown', function (e) {
         lblPaginas.textContent = total + (total === 1 ? ' página' : ' páginas');
 
         const anchoDisponible = Math.max(260, marco.clientWidth - 28);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        const factorNitidez = dpr * 1.65;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const factorNitidez = dpr * 1.15;
+        // Dibujo perezoso: una cola para no saturar el celular
+let colaDibujo = Promise.resolve();
+function dibujarHoja(canvas) {
+  const r = canvas._render;
+  if (!r || r.hecha) return colaDibujo;
+  r.hecha = true;
+  colaDibujo = colaDibujo
+    .then(function () { return r.page.render({ canvasContext: r.ctx, viewport: r.vp }).promise; })
+    .catch(function () {});
+  return colaDibujo;
+}
+const observadorPaginas = new IntersectionObserver(function (entradas) {
+  entradas.forEach(function (en) {
+    if (en.isIntersecting) { observadorPaginas.unobserve(en.target); dibujarHoja(en.target); }
+  });
+}, { root: marco, rootMargin: '800px 0px' });
 
         for (let num = 1; num <= total; num++) {
           const page = await pdf.getPage(num);
@@ -5879,8 +5983,16 @@ inputBuscar.addEventListener('keydown', function (e) {
 
           lista.appendChild(canvas);
           const ctx = canvas.getContext('2d', { alpha: false });
-          await page.render({ canvasContext: ctx, viewport: vpRender }).promise;
+          ctx.fillStyle = '#fff';
+ctx.fillRect(0, 0, canvas.width, canvas.height);   // hoja blanca mientras se dibuja
+canvas._render = { page: page, ctx: ctx, vp: vpRender, hecha: false };
+observadorPaginas.observe(canvas);
+if (num <= 2) await dibujarHoja(canvas);            // las 2 primeras salen de inmediato
         }
+        // Red de seguridad: lo que no se haya dibujado aún se completa en segundo plano
+setTimeout(function () {
+  lista.querySelectorAll('canvas.hojaPdf').forEach(dibujarHoja);
+}, 1500);
         actualizarControlesZoom();
       }
 
@@ -6119,7 +6231,7 @@ if (!activar) cuadrarVistaCatalogo();
           texto.textContent = 'Actualizando...';
 
           setTimeout(function () {
-            try { sessionStorage.removeItem(CLAVE_CACHE_CFG); } catch (e) {}
+            try { localStorage.removeItem(CLAVE_CACHE_CFG); } catch (e) {}
             window.location.reload();
           }, 320);
         } else {
@@ -6150,7 +6262,7 @@ if (!activar) cuadrarVistaCatalogo();
 
       let hayCache = false;
       try {
-        const rawCache = sessionStorage.getItem(CLAVE_CACHE_CFG);
+        const rawCache = localStorage.getItem(CLAVE_CACHE_CFG);
         if (rawCache) {
           const parsed = JSON.parse(rawCache);
           if (parsed && parsed.ok) {
@@ -6167,13 +6279,18 @@ if (!activar) cuadrarVistaCatalogo();
       }
 
       const timerSeguridadLoader = setTimeout(ocultarLoaderInicial, 4500);
+      // Precarga la lista de productos mientras el cliente mira el inicio
+setTimeout(function () {
+  if (CONFIG_INICIAL.tieneCatalogoInteractivo === false) return;
+  window.__pfProductos = llamarAppsScript('productos').catch(function () { return null; });
+}, 1500);
 
       llamarAppsScript('init')
         .then(function (cfg) {
           clearTimeout(timerSeguridadLoader);
           if (cfg && cfg.ok) {
             CONFIG_INICIAL = Object.assign({}, CONFIG_INICIAL, cfg);
-            try { sessionStorage.setItem(CLAVE_CACHE_CFG, JSON.stringify(cfg)); } catch (e) {}
+            try { localStorage.setItem(CLAVE_CACHE_CFG, JSON.stringify(cfg)); } catch (e) {}
             aplicarConfiguracionVisual();
             if (!hayCache) {
               NavegacionApp.irA(resolverVistaDestino(CONFIG_INICIAL.vistaInicial));
@@ -6348,5 +6465,69 @@ if (!activar) cuadrarVistaCatalogo();
     })();
 
   </script>
+  <script>
+(function () {
+  /* ===== 1) Fade-in de imágenes ===== */
+  var SEL = '.logo, .visor-logo-mini, .prodImg, .detalleProdImgWrap img, .pinLogoMapa img';
+  document.documentElement.classList.add('js-img');
+
+  function lista(img) {
+    if (img.classList.contains('img-lista')) return;
+    var listo = function () { img.classList.add('img-lista'); };
+    if (img.decode) { img.decode().then(listo, listo); } else { listo(); }
+  }
+
+  // Las imágenes que se crean después (lista, detalle, pines) también pasan por aquí
+  document.addEventListener('load', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.matches(SEL)) lista(t);
+  }, true);
+
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG' || !t.matches(SEL)) return;
+    // Si la versión reducida (=w300) falla, reintenta una vez con la original (Parte 3, paso 1)
+    if (/=w\d+$/.test(t.src) && !t.dataset.reint) {
+      t.dataset.reint = '1';
+      e.stopImmediatePropagation();
+      t.src = t.src.replace(/=w\d+$/, '');
+      return;
+    }
+    t.classList.add('img-lista');
+  }, true);
+
+  function marcarConSrc() {
+    var imgs = document.querySelectorAll(SEL);
+    for (var i = 0; i < imgs.length; i++) {
+      if (imgs[i].getAttribute('src') && imgs[i].complete) lista(imgs[i]);
+    }
+  }
+  marcarConSrc();
+  // Red de seguridad: ninguna imagen con src se queda invisible
+  setTimeout(function () {
+    var imgs = document.querySelectorAll(SEL);
+    for (var i = 0; i < imgs.length; i++) {
+      if (imgs[i].getAttribute('src')) imgs[i].classList.add('img-lista');
+    }
+  }, 8000);
+
+  /* ===== 2) Barra superior anclada (Parte 2) ===== */
+  var barra = document.querySelector('.barraSuperior');
+  if (barra) {
+    var anclada = false, pendiente = false;
+    var actualizar = function () {
+      pendiente = false;
+      var tope = parseFloat(getComputedStyle(barra).top) || 0;
+      var ahora = window.scrollY > 4 && barra.getBoundingClientRect().top <= tope + 0.5;
+      if (ahora !== anclada) { anclada = ahora; barra.classList.toggle('anclada', ahora); }
+    };
+    window.addEventListener('scroll', function () {
+      if (!pendiente) { pendiente = true; requestAnimationFrame(actualizar); }
+    }, { passive: true });
+    window.addEventListener('resize', actualizar, { passive: true });
+    actualizar();
+  }
+})();
+</script>
 </body>
 </html>
