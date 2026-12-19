@@ -1845,7 +1845,16 @@ input[type="search"]::-webkit-search-results-decoration {
     .ptr-indicador.listo .ptr-icono { transform: rotate(180deg); }
     .ptr-indicador .iosActivity.pequena { width: 16px; height: 16px; }
     .ptr-indicador.listo .iosActivity i { background: #ffffff; }
-    /* Fade-in de imágenes: solo se activa si el script del final del archivo corrió */
+    /* Hojas del PDF: aparecen con fade cuando ya están dibujadas por completo */
+.js-img .hojaPdf { opacity: 0; transition: opacity .4s ease; }
+.js-img .hojaPdf.hoja-lista { opacity: 1; }
+
+/* Indicador de carga centrado mientras se dibuja la primera hoja */
+.estadoVisor.cargandoHojas {
+  position: absolute; inset: 0; margin: 0;
+  justify-content: center; pointer-events: none;
+}
+/* Fade-in de imágenes: solo se activa si el script del final del archivo corrió */
     /* Entrada escalonada de tarjetas al cambiar de categoría */
 @keyframes tarjetaIn { from { opacity: 0; transform: translateY(10px) scale(.985); } }
 .animarEntrada .tarjetaProducto,
@@ -2625,7 +2634,7 @@ input[type="search"]::-webkit-search-results-decoration {
     function aplicarConfiguracionVisual() {
       const logoSeguro = escUrl(CONFIG_INICIAL.logoUrl);
       if (logoSeguro) {
-        if ($('logoCabecera')) $('logoCabecera').src = imgTam(logoSeguro, 360);
+        if ($('logoCabecera')) $('logoCabecera').src = logoSeguro;
         if ($('logoVisorCatalogo')) $('logoVisorCatalogo').src = logoSeguro;
       }
 
@@ -2717,7 +2726,7 @@ input[type="search"]::-webkit-search-results-decoration {
       function inicializarORefrescarMapaSede(idx) {
         const item = itemsSedes[idx];
         if (!item || !item.divMapa || !item.coords || typeof L === 'undefined') return;
-        const srcLogo = imgTam(escUrl(CONFIG_INICIAL.logoUrl), 128) || ($('logoCabecera') ? escUrl($('logoCabecera').src) : '');
+        const srcLogo = escUrl(CONFIG_INICIAL.logoUrl) || ($('logoCabecera') ? escUrl($('logoCabecera').src) : '');
 
         if (!item.instancia) {
           const m = L.map(item.divMapa, {
@@ -3055,7 +3064,7 @@ input[type="search"]::-webkit-search-results-decoration {
       }
 
       function iconoOrigen(logoUrl) {
-        const src = imgTam(escUrl(logoUrl), 128) || ($('logoCabecera') ? escUrl($('logoCabecera').src) : '');
+        const src = escUrl(logoUrl) || ($('logoCabecera') ? escUrl($('logoCabecera').src) : '');
         return L.divIcon({
           className: 'marcadorSinFondo',
           iconSize: [42, 42],
@@ -3301,8 +3310,8 @@ input[type="search"]::-webkit-search-results-decoration {
         }
         const logoSeguro = escUrl(data.logoUrl);
         if (logoSeguro) {
-          if ($('logoCabecera')) $('logoCabecera').src = imgTam(logoSeguro, 360);
-          if ($('logoVisorCatalogo')) $('logoVisorCatalogo').src = imgTam(logoSeguro, 160);
+          if ($('logoCabecera')) $('logoCabecera').src = logoSeguro;
+          if ($('logoVisorCatalogo')) $('logoVisorCatalogo').src = logoSeguro;
         }
 
         datosCargados = {
@@ -5708,8 +5717,13 @@ function pedirProductos(forzar) {
               return;
             }
             productosCargados = true;
-            // Calienta el visor PDF por si el cliente cambia a "PDF"
-setTimeout(function () { asegurarPdfJs().catch(function () {}); }, 1500);
+            // Calienta el visor y el PDF por si el cliente cambia a "PDF"
+setTimeout(function () {
+  asegurarPdfJs().catch(function () {});
+  if (!pdfCargado && !cargandoPdf && !window.__pfCatalogo && CONFIG_INICIAL.tieneCatalogo) {
+    window.__pfCatalogo = llamarAppsScript('catalogo').catch(function () { return null; });
+  }
+}, 1500);
             (res.productos || []).forEach(normalizarRangosAgotados);
             datosProductos = {
               titulo: res.titulo || 'Nuestro Catálogo',
@@ -5940,7 +5954,9 @@ inputBuscar.addEventListener('keydown', function (e) {
       }
 
       async function renderizarTodasLasPaginas(pdf) {
-        lista.innerHTML = '';
+          // Conserva el indicador de carga hasta que la primera hoja esté lista
+  Array.prototype.slice.call(lista.children).forEach(function (h) { if (h !== estado) h.remove(); });
+  estado.classList.add('cargandoHojas');
         const total = pdf.numPages;
         lblPaginas.textContent = total + (total === 1 ? ' página' : ' páginas');
 
@@ -5949,13 +5965,31 @@ inputBuscar.addEventListener('keydown', function (e) {
         const factorNitidez = dpr * 1.15;
         // Dibujo perezoso: una cola para no saturar el celular
 let colaDibujo = Promise.resolve();
+function quitarIndicadorCarga() {
+  if (estado.parentNode !== lista) return;
+  estado.style.transition = 'opacity .25s ease';
+  estado.style.opacity = '0';
+  setTimeout(function () {
+    if (estado.parentNode) estado.parentNode.removeChild(estado);
+    estado.style.opacity = '';
+    estado.style.transition = '';
+    estado.classList.remove('cargandoHojas');
+  }, 260);
+}
+
 function dibujarHoja(canvas) {
   const r = canvas._render;
   if (!r || r.hecha) return colaDibujo;
   r.hecha = true;
+  const mostrar = function () {
+    requestAnimationFrame(function () {
+      canvas.classList.add('hoja-lista');   // aparece con fade
+      quitarIndicadorCarga();
+    });
+  };
   colaDibujo = colaDibujo
     .then(function () { return r.page.render({ canvasContext: r.ctx, viewport: r.vp }).promise; })
-    .catch(function () {});
+    .then(mostrar, mostrar);                // si una hoja falla, igual se muestra
   return colaDibujo;
 }
 const observadorPaginas = new IntersectionObserver(function (entradas) {
@@ -6025,7 +6059,15 @@ setTimeout(function () {
           document.head.appendChild(s);
         });
       }
-
+      // Usa el PDF precargado si existe; si no, lo pide normalmente
+function pedirCatalogo(forzar) {
+  const pf = window.__pfCatalogo;
+  window.__pfCatalogo = null;
+  if (pf && !forzar) {
+    return pf.then(function (r) { return (r && r.ok && r.base64) ? r : llamarAppsScript('catalogo'); });
+  }
+  return llamarAppsScript('catalogo');
+}
       function cargarPdfSiHaceFalta(forzar) {
         if ((pdfCargado && !forzar) || cargandoPdf) return;
         cargandoPdf = true;
@@ -6034,7 +6076,7 @@ setTimeout(function () {
           '<div class="iosActivity" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
           '<span>Cargando catálogo PDF...</span>';
 
-        Promise.all([asegurarPdfJs(), llamarAppsScript('catalogo')])
+        Promise.all([asegurarPdfJs(), pedirCatalogo(forzar)])
           .then(async function (resultados) {
             const pdfjsLib = resultados[0];
             const res = resultados[1];
