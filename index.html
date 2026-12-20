@@ -1134,31 +1134,32 @@ input[type="search"]::-webkit-search-results-decoration {
     .rangoExtremoItem {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 4px;
     }
     .rangoExtremoItem.der {
       text-align: right;
       align-items: flex-end;
     }
     .rangoExtremoLbl {
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--ink-3);
-    }
-    .rangoExtremoVal {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--brand-texto);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.015em;
-    }
-    .rangoExtremoPeso {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--ink-2);
-    }
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+.rangoExtremoVal {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--brand-texto);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.rangoExtremoPeso {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
 
     /* Slider interactivo para elegir sub-rango de peso */
     .selectorRangoBox {
@@ -1250,7 +1251,25 @@ input[type="search"]::-webkit-search-results-decoration {
     :root[data-tema="oscuro"] .notaRangoAgotado { color: #ff453a; }
     :root[data-tema="oscuro"] .inputSliderRango.agotado::-webkit-slider-thumb { background: #ff453a; }
     :root[data-tema="oscuro"] .inputSliderRango.agotado::-moz-range-thumb { background: #ff453a; }
+    /* ===== Slider de tramos: movimiento ===== */
+.inputSliderRango::-webkit-slider-thumb {
+  transition: transform .25s var(--spring), box-shadow .25s ease, background-color .2s ease;
+}
+.inputSliderRango::-moz-range-thumb {
+  transition: transform .25s var(--spring), box-shadow .25s ease, background-color .2s ease;
+}
+/* La perilla crece mientras la arrastras (como en iOS) */
+.inputSliderRango:active::-webkit-slider-thumb { transform: scale(1.18); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+.inputSliderRango:active::-moz-range-thumb { transform: scale(1.18); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
 
+/* Marca del tramo activo */
+.marcaRango { transition: transform .28s var(--spring), background-color .2s ease; }
+.marcaRango.activa { transform: scale(1.6); }
+.marcaRango.activa:not(.agotada) { background: var(--brand); }
+
+/* Cambios de color suaves entre disponible y agotado */
+.selectorRangoBadge,
+.selectorRangoPie strong { transition: background-color .2s ease, color .2s ease; }
 
     /* =====================================================================
        MODAL DETALLE DE PRODUCTO CON IMAGEN A SANGRE Y X FLOTANTE
@@ -2467,8 +2486,9 @@ input[type="search"]::-webkit-search-results-decoration {
     }
 
     function formatearKg(n) {
-      return String(Math.round((Number(n) || 0) * 10) / 10).replace('.', ',');
-    }
+  // Sin redondear a 1 decimal: 0,5 -> "0,5"; 0,25 -> "0,25"; 7,5 -> "7,5"; 8 -> "8"
+  return String(Math.round((Number(n) || 0) * 1000) / 1000).replace('.', ',');
+}
 
     function escHtml(str) {
       return String(str == null ? '' : str)
@@ -5037,12 +5057,12 @@ function actualizarBotonLimpiarForm() {
             '</div>' +
             '<div class="rangoSliderExtremos">' +
               '<div class="rangoExtremoItem">' +
-                '<span class="rangoExtremoLbl">Mín. aprox.</span>' +
+                '<span class="rangoExtremoLbl">Mínimo aprox.</span>' +
                 '<span class="rangoExtremoVal">' + escHtml(formatearPesos(rango.precioMin)) + '</span>' +
                 '<span class="rangoExtremoPeso">' + escHtml(rango.pesoMinTxt) + '</span>' +
               '</div>' +
               '<div class="rangoExtremoItem der">' +
-                '<span class="rangoExtremoLbl">Máx. aprox.</span>' +
+                '<span class="rangoExtremoLbl">Máximo aprox.</span>' +
                 '<span class="rangoExtremoVal">' + escHtml(formatearPesos(rango.precioMax)) + '</span>' +
                 '<span class="rangoExtremoPeso">' + escHtml(rango.pesoMaxTxt) + '</span>' +
               '</div>' +
@@ -5358,7 +5378,7 @@ function actualizarBotonLimpiarForm() {
           const tramoAgot = esSubRangoAgotado(prod, rangoSeleccionadoDetalle);
           const hayAgotados = subRangos.some(function (sr) { return esSubRangoAgotado(prod, sr); });
           const marcasHtml = subRangos.map(function (sr, i) {
-            return '<span class="marcaRango' + (esSubRangoAgotado(prod, sr) ? ' agotada' : '') +
+            return '<span class="marcaRango' + (esSubRangoAgotado(prod, sr) ? ' agotada' : '') + (i === idxInicial ? ' activa' : '') +
               '" style="--p:' + (i / (subRangos.length - 1)) + '"></span>';
           }).join('');
 
@@ -5401,25 +5421,47 @@ function actualizarBotonLimpiarForm() {
         }
 
         const sliderEl = $('sliderSubRangoDetalle');
-        if (sliderEl && subRangos.length > 1) {
-          sliderEl.addEventListener('input', function () {
-            const idx = Math.max(0, Math.min(subRangos.length - 1, Number(sliderEl.value) || 0));
-            rangoSeleccionadoDetalle = subRangos[idx];
-            const sold = esSubRangoAgotado(prod, rangoSeleccionadoDetalle);
-            const lblTramo = $('lblTramoPesoDetalle');
-            const lblPrecio = $('lblPrecioTramoDetalle');
-            if (lblTramo) {
-              lblTramo.textContent = formatearKg(rangoSeleccionadoDetalle.min) + ' - ' + formatearKg(rangoSeleccionadoDetalle.max) + ' kg';
-              lblTramo.classList.toggle('agotado', sold);
-            }
-            if (lblPrecio) {
-              lblPrecio.textContent = sold ? 'Agotado' : '~' + formatearPesos(Math.round(prod.precioKg * rangoSeleccionadoDetalle.max));
-              lblPrecio.classList.toggle('agotadoTxt', sold);
-            }
-            sliderEl.classList.toggle('agotado', sold);
-            renderizarFooterDetalle(prod);
-          });
-        }
+if (sliderEl && subRangos.length > 1) {
+  let idxPrevio = Number(sliderEl.value) || 0;
+  let precioPrevio = Math.round(prod.precioKg * rangoSeleccionadoDetalle.max);
+  const marcas = bodyDetalle.querySelectorAll('.marcaRango');
+
+  sliderEl.addEventListener('input', function () {
+    const idx = Math.max(0, Math.min(subRangos.length - 1, Number(sliderEl.value) || 0));
+    if (idx === idxPrevio) return;          // solo reacciona cuando cambia de tramo
+    idxPrevio = idx;
+
+    rangoSeleccionadoDetalle = subRangos[idx];
+    const sold = esSubRangoAgotado(prod, rangoSeleccionadoDetalle);
+    const lblTramo = $('lblTramoPesoDetalle');
+    const lblPrecio = $('lblPrecioTramoDetalle');
+    const precioNuevo = Math.round(prod.precioKg * rangoSeleccionadoDetalle.max);
+
+    if (lblTramo) {
+      lblTramo.textContent = formatearKg(rangoSeleccionadoDetalle.min) + ' - ' + formatearKg(rangoSeleccionadoDetalle.max) + ' kg';
+      lblTramo.classList.toggle('agotado', sold);
+      if (window.pulsoSuave) pulsoSuave(lblTramo);
+    }
+    if (lblPrecio) {
+      if (sold) {
+        if (lblPrecio._rafPrecio) cancelAnimationFrame(lblPrecio._rafPrecio);
+        lblPrecio.textContent = 'Agotado';
+      } else if (window.animarPrecio) {
+        animarPrecio(lblPrecio, precioPrevio, precioNuevo, function (n) { return '~' + formatearPesos(n); });
+      } else {
+        lblPrecio.textContent = '~' + formatearPesos(precioNuevo);
+      }
+      lblPrecio.classList.toggle('agotadoTxt', sold);
+    }
+    precioPrevio = precioNuevo;
+
+    sliderEl.classList.toggle('agotado', sold);
+    for (let i = 0; i < marcas.length; i++) marcas[i].classList.toggle('activa', i === idx);
+    renderizarFooterDetalle(prod);
+
+    if (window.vibrarPaso) vibrarPaso(idx, subRangos.length - 1, sold);
+  });
+}
 
         renderizarFooterDetalle(prod);
       }
@@ -6569,6 +6611,45 @@ setTimeout(function () {
     window.addEventListener('resize', actualizar, { passive: true });
     actualizar();
   }
+})();
+</script>
+<script>
+(function () {
+  var reducir = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // Vibración corta por paso (solo Android; en iPhone no hace nada)
+  window.vibrarPaso = function (idx, ultimo, agotado) {
+    try {
+      if (!navigator.vibrate) return;
+      if (agotado) navigator.vibrate([8, 45, 8]);                    // doble toque suave = agotado
+      else if (idx === 0 || idx === ultimo) navigator.vibrate(16);   // tope del slider
+      else navigator.vibrate(8);                                     // "clic" por cada paso
+    } catch (e) {}
+  };
+
+  // Pulso con resorte (cancela el anterior si cambias rápido)
+  window.pulsoSuave = function (el) {
+    if (!el || !el.animate || reducir) return;
+    if (el._pulso) el._pulso.cancel();
+    el._pulso = el.animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.35 }, { transform: 'scale(1)' }],
+      { duration: 260, easing: 'cubic-bezier(.25, 1.1, .45, 1)' }
+    );
+  };
+
+  // El precio "corre" desde el valor anterior hasta el nuevo
+  window.animarPrecio = function (el, desde, hasta, formato) {
+    if (!el) return;
+    if (el._rafPrecio) cancelAnimationFrame(el._rafPrecio);
+    if (reducir || desde === hasta) { el.textContent = formato(hasta); return; }
+    var t0 = performance.now(), dur = 220;
+    (function paso(ahora) {
+      var t = Math.min(1, (ahora - t0) / dur);
+      var e = 1 - Math.pow(1 - t, 3);                       // desacelera al final
+      el.textContent = formato(Math.round(desde + (hasta - desde) * e));
+      if (t < 1) el._rafPrecio = requestAnimationFrame(paso);
+    })(t0);
+  };
 })();
 </script>
 </body>
