@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prueba Asistente de Voz — La Casa del Pavo</title>
+  <style>
+    :root {
+      --bg: #F5F5F7;
+      --card: #FFFFFF;
+      --ink: #1D1D1F;
+      --ink-2: #6E6E73;
+      --blue: #007AFF;
+      --green: #34C759;
+      --red: #FF3B30;
+      --border: rgba(0, 0, 0, 0.08);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+    header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    header p { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+
+    /* Zona de conversación */
+    .chat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      min-height: 260px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      line-height: 1.4;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: #F2F2F7;
+      color: var(--ink);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--blue);
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+    }
+
+    /* Sugerencias rápidas para probar */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .chip:active { background: #E5E5EA; }
+
+    /* Controles de entrada */
+    .controles {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .btnMic {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: none;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 26px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .btnMic:active { transform: scale(0.94); }
+    .btnMic.escuchando {
+      background: var(--red);
+      animation: pulso 1.2s infinite ease-in-out;
+    }
+    @keyframes pulso {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.35); }
+      50% { box-shadow: 0 0 0 14px rgba(255, 59, 48, 0); }
+    }
+    .estadoVoz {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    .filaTexto {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+    .filaTexto input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #F2F2F7;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+    .filaTexto button {
+      border: none;
+      background: var(--ink);
+      color: #FFF;
+      border-radius: 999px;
+      padding: 0 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Modal simulado del producto (simula tu abrirDetalleProducto) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .overlay.activo { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+    }
+    .sheetHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .sheetHeader h2 { font-size: 19px; font-weight: 700; }
+    .btnCerrar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #F2F2F7;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .precioInfo {
+      background: #F5F5F7;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .precioInfo strong { font-size: 17px; }
+    .btnAgregar {
+      width: 100%;
+      border: none;
+      background: var(--green);
+      color: #FFFFFF;
+      font-size: 15.5px;
+      font-weight: 600;
+      padding: 14px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Asistente de Voz</h1>
+      <p>Prueba autocontenida • Sin IA externa</p>
+    </header>
+
+    <div class="chat" id="chat">
+      <div class="msg bot">
+        ¡Hola! Toque el micrófono o escriba su pregunta. Puede decir por ejemplo: <b>"pechuga horneada en miel"</b> o <b>"¿cómo se calienta?"</b>
+      </div>
+    </div>
+
+    <div class="chips">
+      <button class="chip" data-q="Quiero ver la pechuga horneada en miel">Pechuga en miel</button>
+      <button class="chip" data-q="Cuánto vale el pavo entero">Pavo entero</button>
+      <button class="chip" data-q="Cómo se conserva el producto">Conservación</button>
+      <button class="chip" data-q="A qué hora abren">Horarios</button>
+    </div>
+
+    <div class="controles">
+      <button class="btnMic" id="btnMic" title="Hablar">🎤</button>
+      <div class="estadoVoz" id="estadoVoz">Toque el micrófono para hablar</div>
+      <div class="filaTexto">
+        <input type="text" id="inputTexto" placeholder="O escriba aquí su pregunta..." />
+        <button id="btnEnviar">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet simulado de producto -->
+  <div class="overlay" id="overlayProd">
+    <div class="sheet">
+      <div class="sheetHeader">
+        <h2 id="prodNombre">Producto</h2>
+        <button class="btnCerrar" id="btnCerrarSheet" aria-label="Cerrar">✕</button>
+      </div>
+      <p id="prodDesc" style="font-size:14px; color:#6E6E73; line-height:1.45;"></p>
+      <div class="precioInfo" id="prodPrecios"></div>
+      <button class="btnAgregar" id="btnAgregarMock">Agregar a mi pedido</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. Datos de ejemplo (en tu index.html real vendrán de tu Google Sheets)
+    const PRODUCTOS_MOCK = [
+      {
+        id: 'p1',
+        nombre: 'Pechuga horneada en miel',
+        descripcion: 'Pechuga de pavo horneada lentamente con glaseado artesanal de miel. Lista para calentar y servir.',
+        precioKg: 98000,
+        precioMin: 147000,
+        precioMax: 245000,
+        pesoTexto: '1.5 a 2.5 kg aprox.'
+      },
+      {
+        id: 'p2',
+        nombre: 'Pavo entero relleno',
+        descripcion: 'Pavo entero tradicional con relleno especial de la casa, ideal para celebraciones familiares.',
+        precioKg: 76000,
+        precioMin: 304000,
+        precioMax: 532000,
+        pesoTexto: '4 a 7 kg aprox.'
+      },
+      {
+        id: 'p3',
+        nombre: 'Rollo de pavo ahumado',
+        descripcion: 'Rollo deshuesado y ahumado, fácil de porcionar frío o caliente.',
+        precioKg: 89000,
+        precioMin: 89000,
+        precioMax: 178000,
+        pesoTexto: '1 a 2 kg aprox.'
+      }
+    ];
+
+    const FAQ_MOCK = [
+      {
+        claves: ['horario', 'horarios', 'hora', 'abren', 'cierran', 'atencion'],
+        respuesta: 'Atendemos de lunes a sábado de 8 de la mañana a 6 de la tarde, y domingos de 9 de la mañana a 3 de la tarde.'
+      },
+      {
+        claves: ['conservar', 'conserva', 'nevera', 'congelar', 'congelador', 'dura', 'duracion', 'refrigerar'],
+        respuesta: 'Puede conservar el producto refrigerado hasta por 5 días, o congelado hasta por 30 días en su empaque original bien cerrado.'
+      },
+      {
+        claves: ['calentar', 'calienta', 'horno', 'hornear', 'preparar', 'microondas'],
+        respuesta: 'Para calentar los productos preparados, precaliente el horno a 160 grados y caliente por 20 a 30 minutos cubierto con papel aluminio para que no pierda jugosidad.'
+      },
+      {
+        claves: ['domicilio', 'domicilios', 'envio', 'entrega', 'cobertura'],
+        respuesta: 'Realizamos domicilios en Bogotá según cobertura. Puede verificar su dirección directamente en la sección de inicio o escribirnos por WhatsApp.'
+      }
+    ];
+
+    // 2. Utilidades de limpieza y búsqueda
+    const PALABRAS_RUIDO = new Set([
+      'quiero', 'ver', 'mostrar', 'muestrame', 'buscar', 'cuanto', 'vale', 'cuesta', 'precio',
+      'de', 'la', 'el', 'los', 'las', 'un', 'una', 'en', 'por', 'para', 'favor', 'tienen', 'hay', 'me', 'pueden', 'decir'
+    ]);
+
+    function normalizar(txt) {
+      return String(txt || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\w\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function tokensUtiles(txt) {
+      return normalizar(txt).split(' ').filter(w => w.length > 1 && !PALABRAS_RUIDO.has(w));
+    }
+
+    function formatearPesosVisual(n) {
+      return '$' + Math.round(n).toLocaleString('es-CO');
+    }
+
+    function formatearPesosVoz(n) {
+      return Math.round(n) + ' pesos';
+    }
+
+    function buscarProducto(pregunta) {
+      const tokens = tokensUtiles(pregunta);
+      if (!tokens.length) return null;
+
+      let mejor = null;
+      let mejorScore = 0;
+
+      PRODUCTOS_MOCK.forEach(p => {
+        const nomNorm = normalizar(p.nombre);
+        const nomTokens = tokensUtiles(p.nombre);
+        let score = 0;
+
+        tokens.forEach(t => {
+          if (nomTokens.includes(t)) score += 3;
+          else if (nomNorm.includes(t)) score += 1.5;
+        });
+
+        if (score > mejorScore) {
+          mejorScore = score;
+          mejor = p;
+        }
+      });
+
+      return mejorScore >= 3 ? mejor : null;
+    }
+
+    function buscarFaq(pregunta) {
+      const tokens = tokensUtiles(pregunta);
+      let mejor = null;
+      let mejorScore = 0;
+
+      FAQ_MOCK.forEach(f => {
+        let score = 0;
+        tokens.forEach(t => {
+          if (f.claves.some(c => c.includes(t) || t.includes(c))) score += 1;
+        });
+        if (score > mejorScore) {
+          mejorScore = score;
+          mejor = f;
+        }
+      });
+
+      return mejorScore >= 1 ? mejor : null;
+    }
+
+    // 3. Voz (texto -> audio)
+    function hablar(texto) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(texto);
+      utter.lang = 'es-CO';
+      utter.rate = 0.98;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // 4. UI y acciones
+    const chat = document.getElementById('chat');
+    const overlayProd = document.getElementById('overlayProd');
+
+    function agregarMensaje(texto, quien) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + quien;
+      div.textContent = texto;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function abrirDetalleProductoMock(prod) {
+      document.getElementById('prodNombre').textContent = prod.nombre;
+      document.getElementById('prodDesc').textContent = prod.descripcion;
+      document.getElementById('prodPrecios').innerHTML =
+        `<div>Valor por kilo: <strong>${formatearPesosVisual(prod.precioKg)}</strong></div>` +
+        `<div>Rango estimado (${prod.pesoTexto}): <strong>${formatearPesosVisual(prod.precioMin)} – ${formatearPesosVisual(prod.precioMax)}</strong></div>`;
+      overlayProd.classList.add('activo');
+    }
+
+    document.getElementById('btnCerrarSheet').addEventListener('click', () => {
+      overlayProd.classList.remove('activo');
+      window.speechSynthesis.cancel();
+    });
+    document.getElementById('btnAgregarMock').addEventListener('click', () => {
+      overlayProd.classList.remove('activo');
+      agregarMensaje('Producto agregado a tu pedido (simulación).', 'bot');
+      hablar('Listo, producto agregado a su pedido.');
+    });
+
+    function procesarPregunta(texto) {
+      const limpio = texto.trim();
+      if (!limpio) return;
+      agregarMensaje(limpio, 'user');
+
+      const prod = buscarProducto(limpio);
+      if (prod) {
+        const msgVoz =
+          `Claro, ${prod.nombre} tiene un costo de ${formatearPesosVoz(prod.precioKg)} por kilo. ` +
+          `Le puede valer entre ${formatearPesosVoz(prod.precioMin)} y ${formatearPesosVoz(prod.precioMax)} según el peso. ` +
+          `Si le interesa, pulse el botón verde "Agregar a mi pedido".`;
+
+        const msgTexto =
+          `Claro, ${prod.nombre} tiene un costo de ${formatearPesosVisual(prod.precioKg)}/kg. ` +
+          `Aproximadamente entre ${formatearPesosVisual(prod.precioMin)} y ${formatearPesosVisual(prod.precioMax)}. ` +
+          `Si le interesa, pulse el botón verde "Agregar a mi pedido".`;
+
+        agregarMensaje(msgTexto, 'bot');
+        abrirDetalleProductoMock(prod);
+        hablar(msgVoz);
+        return;
+      }
+
+      const faq = buscarFaq(limpio);
+      if (faq) {
+        agregarMensaje(faq.respuesta, 'bot');
+        hablar(faq.respuesta);
+        return;
+      }
+
+      const fallback = 'No encontré esa información exacta. Puede intentar con el nombre del producto o escribirnos por WhatsApp.';
+      agregarMensaje(fallback, 'bot');
+      hablar(fallback);
+    }
+
+    // 5. Reconocimiento de voz (audio -> texto)
+    const btnMic = document.getElementById('btnMic');
+    const estadoVoz = document.getElementById('estadoVoz');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    let escuchando = false;
+
+    if (SpeechRec) {
+      rec = new SpeechRec();
+      rec.lang = 'es-CO';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        escuchando = true;
+        btnMic.classList.add('escuchando');
+        estadoVoz.textContent = 'Escuchando... hable ahora';
+      };
+      rec.onresult = (e) => {
+        const dicho = e.results[0][0].transcript;
+        procesarPregunta(dicho);
+      };
+      rec.onerror = () => {
+        estadoVoz.textContent = 'No se pudo escuchar. Intente de nuevo.';
+      };
+      rec.onend = () => {
+        escuchando = false;
+        btnMic.classList.remove('escuchando');
+        estadoVoz.textContent = 'Toque el micrófono para hablar';
+      };
+    } else {
+      estadoVoz.textContent = 'Este navegador no soporta micrófono; use el texto.';
+      btnMic.disabled = true;
+      btnMic.style.opacity = '0.4';
+    }
+
+    btnMic.addEventListener('click', () => {
+      if (!rec) return;
+      if (escuchando) {
+        rec.stop();
+      } else {
+        window.speechSynthesis.cancel();
+        rec.start();
+      }
+    });
+
+    // Texto y chips rápidos
+    const inputTexto = document.getElementById('inputTexto');
+    document.getElementById('btnEnviar').addEventListener('click', () => {
+      procesarPregunta(inputTexto.value);
+      inputTexto.value = '';
+    });
+    inputTexto.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        procesarPregunta(inputTexto.value);
+        inputTexto.value = '';
+      }
+    });
+    document.querySelectorAll('.chip').forEach(c => {
+      c.addEventListener('click', () => procesarPregunta(c.dataset.q));
+    });
+  </script>
+</body>
+</html>
