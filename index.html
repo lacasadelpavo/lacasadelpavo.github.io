@@ -5002,6 +5002,65 @@ function actualizarBotonLimpiarForm() {
       const ZOOM_MAX = 3.2;
 
       let pellizcando = false;
+      let timerNitidezPdf = null;
+      let tareaRenderActiva = null;
+
+      function redibujarHojasVisiblesPorZoom() {
+        clearTimeout(timerNitidezPdf);
+        timerNitidezPdf = setTimeout(function () {
+          if (!docPdf) return;
+          const esEficiencia = document.documentElement.classList.contains('modo-eficiencia');
+          const dpr = Math.min(window.devicePixelRatio || 1, esEficiencia ? 1.5 : 2);
+          const topeEscala = esEficiencia ? 2.2 : 3.0;
+          const escalaDeseada = Math.min(dpr * zoom, topeEscala);
+
+          const marcoRect = marco.getBoundingClientRect();
+          const hojas = lista.querySelectorAll('canvas.hojaPdf');
+
+          hojas.forEach(function (cv) {
+            const r = cv._render;
+            if (!r) return;
+
+            // Solo redibujar las hojas que están cerca de lo que se ve en pantalla
+            const rect = cv.getBoundingClientRect();
+            const visible = rect.bottom >= marcoRect.top - 250 && rect.top <= marcoRect.bottom + 250;
+            if (!visible) return;
+
+            const escalaActual = Number(cv.dataset.escalaRender || 0);
+            if (Math.abs(escalaActual - escalaDeseada) < 0.25) return;
+
+            const vpBase = r.page.getViewport({ scale: 1 });
+            const baseW = Number(cv.dataset.baseW) || Math.max(260, marco.clientWidth - 28);
+            const escalaAjuste = baseW / vpBase.width;
+            const vpNuevo = r.page.getViewport({ scale: escalaAjuste * escalaDeseada });
+
+            // Cancela render previo en esa misma hoja si el usuario volvió a hacer zoom rápido
+            if (cv._taskRender && typeof cv._taskRender.cancel === 'function') {
+              try { cv._taskRender.cancel(); } catch (e) {}
+            }
+
+            // Dibuja en un canvas temporal para que NO parpadee en blanco mientras mejora la nitidez
+            const off = document.createElement('canvas');
+            off.width = Math.floor(vpNuevo.width);
+            off.height = Math.floor(vpNuevo.height);
+            const offCtx = off.getContext('2d', { alpha: false });
+            offCtx.fillStyle = '#fff';
+            offCtx.fillRect(0, 0, off.width, off.height);
+
+            const task = r.page.render({ canvasContext: offCtx, viewport: vpNuevo });
+            cv._taskRender = task;
+
+            task.promise.then(function () {
+              cv.width = off.width;
+              cv.height = off.height;
+              const ctx = cv.getContext('2d', { alpha: false });
+              ctx.drawImage(off, 0, 0);
+              cv.dataset.escalaRender = String(escalaDeseada);
+              cv._taskRender = null;
+            }).catch(function () {});
+          });
+        }, 320);
+      }
       let distInicial = 0;
       let zoomInicialPellizco = 1;
       let puntoFocalX = 0;
@@ -6022,6 +6081,7 @@ inputBuscar.addEventListener('keydown', function (e) {
         marco.scrollLeft = Math.max(0, nuevoScrollLeft);
         marco.scrollTop = Math.max(0, nuevoScrollTop);
         actualizarControlesZoom();
+        redibujarHojasVisiblesPorZoom();
       }
 
       function distanciaToques(t1, t2) {
@@ -6069,7 +6129,10 @@ inputBuscar.addEventListener('keydown', function (e) {
       }, { passive: false });
 
       marco.addEventListener('touchend', function (e) {
-        if (e.touches.length < 2) pellizcando = false;
+        if (e.touches.length < 2) {
+          pellizcando = false;
+          redibujarHojasVisiblesPorZoom();
+        }
       }, { passive: true });
 
       marco.addEventListener('wheel', function (e) {
@@ -6079,7 +6142,9 @@ inputBuscar.addEventListener('keydown', function (e) {
         const factor = e.deltaY < 0 ? 1.12 : 0.89;
         aplicarZoom(zoom * factor, e.clientX - rect.left, e.clientY - rect.top);
       }, { passive: false });
-
+      marco.addEventListener('scroll', function () {
+        if (zoom > 1.15 && !pellizcando) redibujarHojasVisiblesPorZoom();
+      }, { passive: true });
       btnIn.addEventListener('click', function () { aplicarZoom(zoom + 0.35); });
       btnOut.addEventListener('click', function () { aplicarZoom(zoom - 0.35); });
       btnReset.addEventListener('click', function () { aplicarZoom(1); });
@@ -6154,7 +6219,7 @@ const observadorPaginas = new IntersectionObserver(function (entradas) {
           canvas.style.height = Math.round(baseH * zoom) + 'px';
           canvas.dataset.baseW = String(baseW);
           canvas.dataset.baseH = String(baseH);
-
+          canvas.dataset.escalaRender = String(factorNitidez);
           lista.appendChild(canvas);
           const ctx = canvas.getContext('2d', { alpha: false });
           ctx.fillStyle = '#fff';
