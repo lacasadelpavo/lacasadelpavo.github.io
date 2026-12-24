@@ -1901,7 +1901,9 @@ input[type="search"]::-webkit-search-results-decoration {
    Se activa/desactiva en silencio con <html class="modo-eficiencia">
    ========================================================= */
 html.modo-eficiencia .loaderInicialApple,
-html.modo-eficiencia .barraSuperior.anclada,
+html.modo-eficiencia .barraSuperior.anclada .btnVolverInicio,
+html.modo-eficiencia .barraSuperior.anclada .btnBackWa,
+html.modo-eficiencia .barraSuperior.anclada #btnTema,
 html.modo-eficiencia .liquidThumb,
 html.modo-eficiencia .barraFlotanteLista,
 html.modo-eficiencia .overlaySheetPedido,
@@ -1911,38 +1913,26 @@ html.modo-eficiencia .burbuja-fullscreen-pdf {
   backdrop-filter: none !important;
 }
 
-/* Fondos sólidos casi opacos (solo en modo claro) */
-html.modo-eficiencia .barraSuperior.anclada,
+/* Fondos casi opacos en modo claro */
 html.modo-eficiencia .barraFlotanteLista,
 html.modo-eficiencia .loaderInicialApple,
 html.modo-eficiencia .burbuja-fullscreen-pdf {
   background-color: rgba(255, 255, 255, 0.95);
 }
+html.modo-eficiencia .barraSuperior.anclada .btnVolverInicio { background: rgba(235, 244, 255, 0.95); }
+html.modo-eficiencia .barraSuperior.anclada .btnBackWa       { background: rgba(228, 248, 236, 0.95); }
+html.modo-eficiencia .barraSuperior.anclada #btnTema         { background: rgba(242, 242, 247, 0.95); }
 
-/* En modo oscuro (cubre las clases y atributos más comunes) */
-html.modo-eficiencia.dark .barraSuperior.anclada,
-html.modo-eficiencia.dark .barraFlotanteLista,
-html.modo-eficiencia.dark .loaderInicialApple,
-html.modo-eficiencia.dark .burbuja-fullscreen-pdf,
-html.modo-eficiencia.modo-oscuro .barraSuperior.anclada,
-html.modo-eficiencia.modo-oscuro .barraFlotanteLista,
-html.modo-eficiencia.modo-oscuro .loaderInicialApple,
-html.modo-eficiencia.modo-oscuro .burbuja-fullscreen-pdf,
-html.modo-eficiencia body.dark .barraSuperior.anclada,
-html.modo-eficiencia body.dark .barraFlotanteLista,
-html.modo-eficiencia body.dark .loaderInicialApple,
-html.modo-eficiencia body.dark .burbuja-fullscreen-pdf,
-html.modo-eficiencia body.modo-oscuro .barraSuperior.anclada,
-html.modo-eficiencia body.modo-oscuro .barraFlotanteLista,
-html.modo-eficiencia body.modo-oscuro .loaderInicialApple,
-html.modo-eficiencia body.modo-oscuro .burbuja-fullscreen-pdf,
-html.modo-eficiencia [data-theme="dark"] .barraSuperior.anclada,
-html.modo-eficiencia [data-theme="dark"] .barraFlotanteLista,
-html.modo-eficiencia [data-theme="dark"] .loaderInicialApple,
-html.modo-eficiencia [data-theme="dark"] .burbuja-fullscreen-pdf {
+/* Fondos casi opacos en modo oscuro (coincide con data-tema="oscuro") */
+html.modo-eficiencia[data-tema="oscuro"] .barraFlotanteLista,
+html.modo-eficiencia[data-tema="oscuro"] .loaderInicialApple,
+html.modo-eficiencia[data-tema="oscuro"] .burbuja-fullscreen-pdf {
   background-color: rgba(28, 28, 30, 0.95) !important;
   color: #ffffff !important;
 }
+html.modo-eficiencia[data-tema="oscuro"] .barraSuperior.anclada .btnVolverInicio { background: rgba(22, 40, 61, 0.95); }
+html.modo-eficiencia[data-tema="oscuro"] .barraSuperior.anclada .btnBackWa       { background: rgba(20, 52, 34, 0.95); }
+html.modo-eficiencia[data-tema="oscuro"] .barraSuperior.anclada #btnTema         { background: rgba(36, 36, 41, 0.95); }
 
 html.modo-eficiencia .overlaySheetPedido,
 html.modo-eficiencia .overlayAlerta {
