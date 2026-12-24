@@ -49,6 +49,13 @@ window.imgTam = function (url, w) {
 };
 </script>
   <style>
+    /* Fuerza a que botones e inputs hereden la fuente exacta de la web app */
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
     :root {
       color-scheme: light;
       --brand: #007AFF;
@@ -2045,7 +2052,7 @@ html.modo-eficiencia .card {
   align-items: flex-end;
   justify-content: center;
   padding: 14px;
-  z-index: 950;
+  z-index: 9600;
 }
 .overlayAsistente.activo { display: flex; }
 
@@ -2160,13 +2167,29 @@ html.modo-eficiencia .card {
   padding: 4px 8px;
 }
 
-/* Modo teclado opcional (oculto por defecto) */
+/* Modo teclado opcional con animación suave estilo iOS */
 .filaTecladoAsist {
   width: 100%;
-  display: none;
+  display: flex;
   gap: 8px;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-8px) scale(0.97);
+  pointer-events: none;
+  transition:
+    max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.filaTecladoAsist.activo { display: flex; }
+.filaTecladoAsist.activo {
+  max-height: 56px;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  margin-top: 6px;
+}
 .filaTecladoAsist input {
   flex: 1;
   border: 1px solid rgba(0, 0, 0, 0.1);
@@ -2187,63 +2210,197 @@ html.modo-eficiencia .card {
   cursor: pointer;
 }
 
-/* Burbuja flotante minimizada (cuando explica en el catálogo) */
+/* ===== ANIMACIONES PULIDAS ESTILO APPLE / iOS ===== */
+.overlayAsistente {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.34);
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 14px;
+  z-index: 9600;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 0.32s ease,
+    -webkit-backdrop-filter 0.32s ease;
+}
+.overlayAsistente.activo {
+  opacity: 1;
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* Sheet que emerge rápido y frena suave (física de iOS) */
+.sheetAsistente {
+  transform: translateY(36px) scale(0.95);
+  transform-origin: bottom center;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
+}
+.overlayAsistente.activo .sheetAsistente {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+/* Mensajes con entrada diferenciada (usuario vs asistente) */
+@keyframes msgUserIn {
+  from { opacity: 0; transform: translateY(10px) translateX(8px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) translateX(0) scale(1); }
+}
+@keyframes msgBotIn {
+  from { opacity: 0; transform: translateY(10px) translateX(-8px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) translateX(0) scale(1); }
+}
+.msgAsist.user {
+  transform-origin: bottom right;
+  animation: msgUserIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.msgAsist.bot {
+  transform-origin: bottom left;
+  animation: msgBotIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Botón del micrófono: pulso estilo Siri + respuesta táctil */
+@keyframes siriPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.45); transform: scale(1); }
+  50%  { box-shadow: 0 0 0 14px rgba(0, 122, 255, 0); transform: scale(1.06); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0); transform: scale(1); }
+}
+#btnMicAsist {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+#btnMicAsist:active {
+  transform: scale(0.9);
+}
+#btnMicAsist.escuchando {
+  animation: siriPulse 1.35s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Respuesta suave del texto de estado al transcribir */
+#estadoAsist {
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Botones pequeños con toque táctil iOS */
+#btnCerrarAsist, #btnToggleTeclado, #btnEnviarTextoAsist {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+#btnCerrarAsist:active, #btnToggleTeclado:active, #btnEnviarTextoAsist:active {
+  transform: scale(0.88);
+  opacity: 0.72;
+}
+
+/* Burbuja flotante con cristal esmerilado y rebote suave */
 .burbujaAsistente {
   position: fixed;
   right: 16px;
   bottom: 84px;
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  border: none;
-  background: #007AFF;
-  color: #FFFFFF;
-  font-size: 22px;
-  display: none;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  color: var(--ink);
+  display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 24px rgba(0, 122, 255, 0.35);
-  z-index: 960;
-  cursor: pointer;
-  transition: transform 0.15s ease;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  z-index: 9500;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  will-change: transform, left, top;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    box-shadow 0.24s ease;
 }
-.burbujaAsistente.visible { display: flex; }
-.burbujaAsistente.hablando {
-  animation: pulsoBurbuja 1.3s infinite ease-in-out;
+/* Adaptación automática al modo oscuro */
+[data-theme="dark"] .burbujaAsistente,
+body.dark .burbujaAsistente {
+  background: rgba(34, 34, 38, 0.78);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
-@keyframes pulsoBurbuja {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.45); }
-  50% { box-shadow: 0 0 0 12px rgba(0, 122, 255, 0); }
+.burbujaAsistente.visible {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
 }
-/* ===== FIX COLORES ASISTENTE DE VOZ ===== */
-.pildoraAsistente,
-.sheetAsistente,
-.burbujaAsistente {
-  background: var(--surface) !important;
-  color: var(--ink) !important;
-  border-color: rgba(128, 128, 128, 0.22) !important;
+.burbujaAsistente.volviendo {
+  transition:
+    left 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+.burbujaAsistente.arrastrando:not(.imantada) {
+  cursor: grabbing;
+  transition: none;
+  transform: scale(1.08);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+}
+.burbujaAsistente.imantada {
+  transition:
+    left 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(0.9);
 }
 
-.msgAsist.bot,
-.btnCerrarAsist,
-.filaTecladoAsist input {
-  background: var(--fill) !important;
-  color: var(--ink) !important;
+/* Papelera con cristal rojo sutil */
+.zonaPapeleraBurbuja {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(255, 59, 48, 0.16);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 2px solid #FF3B30;
+  color: #FF3B30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9490;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 24px) scale(0.75);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-
-.msgAsist.user,
-.filaTecladoAsist button {
-  background: #007AFF !important;
-  color: #FFFFFF !important;
+.zonaPapeleraBurbuja.visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
 }
-
-.estadoAsist,
-.btnToggleTeclado,
-.filaTecladoAsist input::placeholder {
-  color: var(--ink) !important;
-  opacity: 0.72;
+.zonaPapeleraBurbuja.activa {
+  background: #FF3B30;
+  color: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(255, 59, 48, 0.42);
+  transform: translate(-50%, -4px) scale(1.18);
 }
-
   </style>
 </head>
 <body>
@@ -2832,7 +2989,13 @@ html.modo-eficiencia .card {
       </div>
     </div>
   </div>
-
+  <div class="zonaPapeleraBurbuja" id="zonaPapeleraBurbuja" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="3 6 5 6 21 6"/>
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+      <path d="M10 11v6M14 11v6"/>
+    </svg>
+  </div>
   <button type="button" class="burbujaAsistente" id="burbujaAsistente" aria-label="Abrir asistente">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
@@ -7271,6 +7434,7 @@ setTimeout(function () {
   var btnAbrir = document.getElementById('btnAbrirAsistente');
   var btnCerrar = document.getElementById('btnCerrarAsist');
   var burbuja = document.getElementById('burbujaAsistente');
+  var papelera = document.getElementById('zonaPapeleraBurbuja');
   var chat = document.getElementById('chatAsistente');
   var btnMic = document.getElementById('btnMicAsist');
   var estado = document.getElementById('estadoAsist');
@@ -7281,26 +7445,204 @@ setTimeout(function () {
 
   if (!overlay) return;
 
-  function abrirAsistente() {
-    overlay.classList.add('activo');
-    burbuja.classList.remove('visible');
+  var burbujaOcultaManual = false;
+  var estaSosteniendoBurbuja = false;
+
+  // Calcula la esquina fija visible incluso cuando el teclado está abierto
+  function obtenerPosicionFija() {
+    var vv = window.visualViewport;
+    var vw = vv ? vv.width : window.innerWidth;
+    var vh = vv ? vv.height : window.innerHeight;
+    var offsetTop = vv ? vv.offsetTop : 0;
+    var margenDerecho = 16;
+    var margenInferior = (vv && vv.height < window.innerHeight - 100) ? 16 : 84;
+    return {
+      x: vw - 56 - margenDerecho,
+      y: offsetTop + vh - 56 - margenInferior
+    };
   }
-  function cerrarAsistente() {
+
+  function irAPosicionFija(animar) {
+    if (!burbuja) return;
+    var pos = obtenerPosicionFija();
+    burbuja.classList.remove('arrastrando', 'imantada');
+    if (animar) burbuja.classList.add('volviendo');
+    else burbuja.classList.remove('volviendo');
+    burbuja.style.left = pos.x + 'px';
+    burbuja.style.top = pos.y + 'px';
+    burbuja.style.right = 'auto';
+    burbuja.style.bottom = 'auto';
+  }
+
+  // Detecta si el usuario está en la pantalla de Inicio (donde ya está el botón principal)
+  function estaEnInicio() {
+    if (!btnAbrir) return false;
+    var rect = btnAbrir.getBoundingClientRect();
+    var estilo = window.getComputedStyle(btnAbrir);
+    return estilo.display !== 'none' && estilo.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+  }
+
+  function actualizarVisibilidadBurbuja() {
+    if (!burbuja || estaSosteniendoBurbuja) return;
+    var modalAbierto = overlay.classList.contains('activo');
+    if (!modalAbierto && !burbujaOcultaManual && !estaEnInicio()) {
+      irAPosicionFija(false);
+      burbuja.classList.add('visible');
+    } else if (modalAbierto || estaEnInicio()) {
+      burbuja.classList.remove('visible');
+    }
+  }
+
+  function abrirAsistente() {
+    burbujaOcultaManual = false;
+    overlay.classList.add('activo');
+    if (burbuja) burbuja.classList.remove('visible');
+  }
+
+  function minimizarABurbuja() {
     overlay.classList.remove('activo');
+    burbujaOcultaManual = false;
+    if (burbuja) {
+      irAPosicionFija(false);
+      burbuja.classList.add('visible');
+    }
+  }
+
+  function eliminarBurbuja() {
+    overlay.classList.remove('activo');
+    burbujaOcultaManual = true;
+    if (burbuja) burbuja.classList.remove('visible', 'arrastrando', 'imantada', 'volviendo');
+    if (papelera) papelera.classList.remove('visible', 'activa');
   }
 
   if (btnAbrir) btnAbrir.addEventListener('click', abrirAsistente);
-  if (btnCerrar) btnCerrar.addEventListener('click', cerrarAsistente);
-  if (burbuja) burbuja.addEventListener('click', abrirAsistente);
+  if (btnCerrar) btnCerrar.addEventListener('click', minimizarABurbuja);
   overlay.addEventListener('click', function (e) {
-    if (e.target === overlay) cerrarAsistente();
+    if (e.target === overlay) minimizarABurbuja();
   });
+
+  // Ajusta la altura de la burbuja automáticamente cuando se abre o cierra el teclado
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () {
+      if (burbuja && burbuja.classList.contains('visible') && !burbuja.classList.contains('arrastrando')) {
+        irAPosicionFija(true);
+      }
+    });
+    window.visualViewport.addEventListener('scroll', function () {
+      if (burbuja && burbuja.classList.contains('visible') && !burbuja.classList.contains('arrastrando')) {
+        irAPosicionFija(false);
+      }
+    });
+  }
+  window.addEventListener('resize', function () {
+    if (burbuja && burbuja.classList.contains('visible') && !burbuja.classList.contains('arrastrando')) {
+      irAPosicionFija(false);
+    }
+  });
+
+  // Revisa automáticamente los cambios de vista para mostrar la burbuja fuera de Inicio
+  setInterval(actualizarVisibilidadBurbuja, 350);
+
+  // ===== Arrastrar burbuja + efecto imán + vibración háptica + retorno fijo =====
+  if (burbuja && papelera) {
+    var arrastrando = false, movio = false, imantada = false, offX = 0, offY = 0, pId = null;
+
+    function centroPapelera() {
+      var r = papelera.getBoundingClientRect();
+      return { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+    }
+
+    function vibrarHaptico() {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(18); } catch (err) {}
+      }
+    }
+
+    burbuja.addEventListener('pointerdown', function (e) {
+      estaSosteniendoBurbuja = true;
+      arrastrando = true;
+      movio = false;
+      imantada = false;
+      pId = e.pointerId;
+      var rect = burbuja.getBoundingClientRect();
+      offX = e.clientX - rect.left;
+      offY = e.clientY - rect.top;
+      burbuja.classList.remove('volviendo');
+      burbuja.setPointerCapture(pId);
+    });
+
+    burbuja.addEventListener('pointermove', function (e) {
+      if (!arrastrando || e.pointerId !== pId) return;
+      if (!movio) {
+        movio = true;
+        burbuja.classList.add('arrastrando');
+        papelera.classList.add('visible');
+      }
+
+      var cp = centroPapelera();
+      var dist = Math.hypot(e.clientX - cp.cx, e.clientY - cp.cy);
+      var cerca = imantada ? dist < 96 : dist < 76; // Histéresis para despegar suave
+
+      if (cerca) {
+        if (!imantada) {
+          imantada = true;
+          vibrarHaptico();
+          burbuja.classList.add('imantada');
+          papelera.classList.add('activa');
+        }
+        // Se pega suavemente al centro de la papelera mientras el usuario no suelte
+        burbuja.style.left = (cp.cx - 28) + 'px';
+        burbuja.style.top = (cp.cy - 28) + 'px';
+      } else {
+        if (imantada) {
+          imantada = false;
+          burbuja.classList.remove('imantada');
+          papelera.classList.remove('activa');
+        }
+        var nx = Math.max(8, Math.min(window.innerWidth - 64, e.clientX - offX));
+        var ny = Math.max(8, Math.min(window.innerHeight - 64, e.clientY - offY));
+        burbuja.style.left = nx + 'px';
+        burbuja.style.top = ny + 'px';
+      }
+      burbuja.style.right = 'auto';
+      burbuja.style.bottom = 'auto';
+    });
+
+    function soltarBurbuja(e) {
+      if (!arrastrando || e.pointerId !== pId) return;
+      arrastrando = false;
+      estaSosteniendoBurbuja = false;
+      var borrar = movio && imantada;
+      imantada = false;
+      burbuja.classList.remove('arrastrando', 'imantada');
+      papelera.classList.remove('visible', 'activa');
+
+      if (!movio) {
+        abrirAsistente();
+      } else if (borrar) {
+        vibrarHaptico();
+        eliminarBurbuja();
+      } else {
+        // Si la suelta en cualquier otro lado, vuelve animada a su lugar fijo
+        irAPosicionFija(true);
+      }
+    }
+
+    burbuja.addEventListener('pointerup', soltarBurbuja);
+    burbuja.addEventListener('pointercancel', soltarBurbuja);
+  }
 
   if (btnTeclado) {
     btnTeclado.addEventListener('click', function () {
       var activo = filaTeclado.classList.toggle('activo');
       btnTeclado.textContent = activo ? 'Ocultar teclado' : 'Prefiero escribir';
-      if (activo && inputTexto) inputTexto.focus();
+      if (activo && inputTexto) {
+        setTimeout(function () {
+          inputTexto.focus();
+        }, 120);
+      } else if (inputTexto) {
+        inputTexto.blur();
+      }
     });
   }
 
@@ -7312,18 +7654,22 @@ setTimeout(function () {
     chat.scrollTop = chat.scrollHeight;
   }
 
+  function normalizarSimple(s) {
+    return String(s || '')
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[¿?¡!.,;:]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function procesarConsulta(texto) {
     var q = String(texto || '').trim();
     if (!q) return;
     agregarMsg(q, 'user');
 
-    // 1. Normaliza texto (minúsculas, sin tildes, sin signos)
-    var base = q
-      .toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[¿?¡!.,;:]/g, ' ');
+    var base = normalizarSimple(q);
 
-    // 2. Convierte diminutivos comunes a la palabra real del catálogo
     var diminutivos = [
       [/\bpavit[oa]s?\b/g, 'pavo'],
       [/\bpechuguit[ao]s?\b/g, 'pechuga'],
@@ -7344,14 +7690,13 @@ setTimeout(function () {
       base = base.replace(diminutivos[i][0], diminutivos[i][1]);
     }
 
-    // 3. Lista blanca de palabras clave del catálogo (solo deja pasar estas)
     var permitidas = [
       'pavo', 'pechuga', 'pernil', 'pato', 'cerdo', 'rollo', 'tocineta',
       'muslo', 'ala', 'alas', 'pierna', 'contramuslo', 'ossobuco',
       'hamburguesa', 'salchicha', 'chorizo', 'jamon', 'mortadela', 'nuggets',
       'horneado', 'horneada', 'horno', 'ahumado', 'ahumada', 'crudo', 'cruda',
       'preparado', 'preparada', 'entero', 'entera', 'relleno', 'rellena',
-      'oport', 'oporto', 'ciruela', 'hawaiano', 'napolitano', 'finas', 'hierbas',
+      'oporto', 'ciruela', 'hawaiano', 'napolitano', 'finas', 'hierbas',
       'tajado', 'tajada', 'rodaja', 'rodajas', 'libra', 'kilo', 'paquete',
       'salsa', 'adobo', 'caldo', 'menu', 'navidad', 'navideno'
     ];
@@ -7363,41 +7708,48 @@ setTimeout(function () {
       });
     });
 
-    // Si encontró palabras del catálogo usa esas; si no, usa la frase original
     var limpia = encontradas.length ? encontradas.join(' ') : q.trim();
+    var limpiaNorm = normalizarSimple(limpia);
 
-    // 1. Cambia a la vista de Catálogo usando el botón real del inicio
     var btnCat = document.getElementById('btnIrCatalogo');
-    if (btnCat) {
-      btnCat.click();
-    }
+    if (btnCat) btnCat.click();
 
-    // 2. Escribe en el buscador real del catálogo y dispara la búsqueda
     var inputCat = document.getElementById('inputBuscarProducto');
     if (inputCat) {
       inputCat.value = limpia;
       inputCat.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
-    // 3. Espera a que el catálogo pinte los resultados y responde
     setTimeout(function () {
       var tarjetas = document.querySelectorAll('#listaProductosMarco .tarjetaProducto');
       if (tarjetas.length > 0) {
-        var primero = tarjetas[0].querySelector('.prodNombre');
-        var nombre = primero ? primero.textContent : limpia;
-        var msg = 'Encontré ' + tarjetas.length + (tarjetas.length === 1 ? ' opción: ' : ' opciones. La primera es: ') + nombre + '.';
-        agregarMsg(msg, 'bot');
-
-        // Minimiza el panel para que veas los resultados en el catálogo
-        cerrarAsistente();
-        if (burbuja) burbuja.classList.add('visible');
-
-        // Si solo hay 1 coincidencia, abre su ficha automáticamente
-        if (tarjetas.length === 1) {
-          tarjetas[0].click();
+        // Busca coincidencia EXACTA (100%) por nombre del producto
+        var tarjetaExacta = null;
+        for (var k = 0; k < tarjetas.length; k++) {
+          var nomEl = tarjetas[k].querySelector('.prodNombre');
+          var nomNorm = nomEl ? normalizarSimple(nomEl.textContent) : '';
+          if (nomNorm === limpiaNorm || nomNorm === base) {
+            tarjetaExacta = tarjetas[k];
+            break;
+          }
         }
+
+        var objetivo = tarjetaExacta || (tarjetas.length === 1 ? tarjetas[0] : null);
+        var primeroNom = tarjetas[0].querySelector('.prodNombre');
+        var nombre = objetivo
+          ? (objetivo.querySelector('.prodNombre') ? objetivo.querySelector('.prodNombre').textContent : limpia)
+          : (primeroNom ? primeroNom.textContent : limpia);
+
+        if (objetivo) {
+          agregarMsg('Abriendo: ' + nombre + '.', 'bot');
+        } else {
+          agregarMsg('Encontré ' + tarjetas.length + ' opciones. La primera es: ' + nombre + '.', 'bot');
+        }
+
+        minimizarABurbuja();
+        if (objetivo) objetivo.click();
       } else {
-        agregarMsg('Busqué "' + limpia + '" en el catálogo, pero no encontré coincidencias exactas. Intenta con una palabra más corta (ej: "pavo", "pechuga" o "pernil").', 'bot');
+        agregarMsg('Busqué "' + limpia + '" en el catálogo, pero no encontré coincidencias. Intenta con una palabra más corta (ej: "pavo", "pechuga" o "pernil").', 'bot');
       }
     }, 600);
   }
@@ -7416,7 +7768,6 @@ setTimeout(function () {
     });
   }
 
-  // Reconocimiento de voz (Web Speech API)
   var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   var recog = null;
   var escuchando = false;
@@ -7441,7 +7792,8 @@ setTimeout(function () {
     };
     recog.onresult = function (e) {
       var dicho = e.results[0][0].transcript;
-      procesarConsulta(dicho);
+      estado.textContent = 'Entendí: "' + dicho + '"';
+      setTimeout(function () { procesarConsulta(dicho); }, 280);
     };
 
     btnMic.addEventListener('click', function () {
