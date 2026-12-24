@@ -7317,8 +7317,46 @@ setTimeout(function () {
     if (!q) return;
     agregarMsg(q, 'user');
 
-    // Respuesta temporal (luego la conectamos al catálogo o a tu endpoint)
-    agregarMsg('Entendido: "' + q + '". Estoy buscando en el catálogo...', 'bot');
+    // Quita palabras de relleno comunes al hablar
+    // Limpia saludos, artículos y verbos de relleno en toda la frase
+    var stopWords = /\b(cuanto|que|precios|a|cómo|como|vale|hola|buenos|buenas|dias|días|tardes|noches|porfa|por|favor|quiero|quisiera|busco|buscar|tienen|tienes|hay|muestrame|muéstrame|mostrar|ver|dame|dime|necesito|el|la|los|las|un|una|unos|unas|de|del|al|en|con|para|me|puedes|puede)\b/gi;
+    var limpia = q
+      .toLowerCase()
+      .replace(/[¿?¡!.,;:]/g, ' ')
+      .replace(stopWords, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!limpia) limpia = q;
+
+    // 1. Cambia a la vista de Catálogo usando el botón real del inicio
+    var btnCat = document.getElementById('btnIrCatalogo');
+    if (btnCat) {
+      btnCat.click();
+    }
+
+    // 2. Escribe en el buscador real del catálogo y dispara la búsqueda
+    var inputCat = document.getElementById('inputBuscarProducto');
+    if (inputCat) {
+      inputCat.value = limpia;
+      inputCat.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    // 3. Espera a que el catálogo pinte los resultados y responde
+    setTimeout(function () {
+      var tarjetas = document.querySelectorAll('#listaProductosMarco .tarjetaProducto');
+      if (tarjetas.length > 0) {
+        var primero = tarjetas[0].querySelector('.prodNombre');
+        var nombre = primero ? primero.textContent : limpia;
+        var msg = 'Encontré ' + tarjetas.length + (tarjetas.length === 1 ? ' opción: ' : ' opciones. La primera es: ') + nombre + '.';
+        agregarMsg(msg, 'bot');
+
+        // Minimiza el panel para que veas los resultados en el catálogo
+        cerrarAsistente();
+        if (burbuja) burbuja.classList.add('visible');
+      } else {
+        agregarMsg('Busqué "' + limpia + '" en el catálogo, pero no encontré coincidencias exactas. Intenta con una palabra más corta (ej: "pavo", "pechuga" o "pernil").', 'bot');
+      }
+    }, 600);
   }
 
   if (btnEnviar && inputTexto) {
