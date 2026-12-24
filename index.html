@@ -1972,6 +1972,25 @@ html.modo-eficiencia .animarEntrada .tarjetaProducto {
   animation-delay: 0ms !important;
   animation-duration: 180ms !important;
 }
+/* Quitar blur del botón Validar y transiciones pesadas en .card */
+html.modo-eficiencia .btnValidarBase {
+  filter: none !important;
+}
+html.modo-eficiencia .card {
+  transition: none !important;
+}
+
+/* Zona táctil ampliada para botones de cerrar (más fácil para gente mayor) */
+.btnCerrarSheet,
+.btnCerrarFlotanteHero {
+  position: relative;
+}
+.btnCerrarSheet::before,
+.btnCerrarFlotanteHero::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
   </style>
 </head>
 <body>
@@ -5835,13 +5854,15 @@ function pedirProductos(forzar) {
               return;
             }
             productosCargados = true;
-            // Calienta el visor y el PDF por si el cliente cambia a "PDF"
-setTimeout(function () {
-  asegurarPdfJs().catch(function () {});
-  if (!pdfCargado && !cargandoPdf && !window.__pfCatalogo && CONFIG_INICIAL.tieneCatalogo) {
-    window.__pfCatalogo = llamarAppsScript('catalogo').catch(function () { return null; });
-  }
-}, 1500);
+            // Calienta el visor y el PDF solo si NO está en modo eficiencia
+            if (!document.documentElement.classList.contains('modo-eficiencia')) {
+              setTimeout(function () {
+                asegurarPdfJs().catch(function () {});
+                if (!pdfCargado && !cargandoPdf && !window.__pfCatalogo && CONFIG_INICIAL.tieneCatalogo) {
+                  window.__pfCatalogo = llamarAppsScript('catalogo').catch(function () { return null; });
+                }
+              }, 1500);
+            }
             (res.productos || []).forEach(normalizarRangosAgotados);
             datosProductos = {
               titulo: res.titulo || 'Nuestro Catálogo',
@@ -6079,8 +6100,9 @@ inputBuscar.addEventListener('keydown', function (e) {
         lblPaginas.textContent = total + (total === 1 ? ' página' : ' páginas');
 
         const anchoDisponible = Math.max(260, marco.clientWidth - 28);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const factorNitidez = dpr * 1.15;
+        const esEficiencia = document.documentElement.classList.contains('modo-eficiencia');
+        const dpr = Math.min(window.devicePixelRatio || 1, esEficiencia ? 1.25 : 2);
+        const factorNitidez = esEficiencia ? dpr : dpr * 1.15;
         // Dibujo perezoso: una cola para no saturar el celular
 let colaDibujo = Promise.resolve();
 function quitarIndicadorCarga() {
@@ -6141,10 +6163,12 @@ canvas._render = { page: page, ctx: ctx, vp: vpRender, hecha: false };
 observadorPaginas.observe(canvas);
 if (num <= 2) await dibujarHoja(canvas);            // las 2 primeras salen de inmediato
         }
-        // Red de seguridad: lo que no se haya dibujado aún se completa en segundo plano
-setTimeout(function () {
-  lista.querySelectorAll('canvas.hojaPdf').forEach(dibujarHoja);
-}, 1500);
+        // Red de seguridad: solo en equipos potentes se completan todas en segundo plano
+        if (!document.documentElement.classList.contains('modo-eficiencia')) {
+          setTimeout(function () {
+            lista.querySelectorAll('canvas.hojaPdf').forEach(dibujarHoja);
+          }, 1500);
+        }
         actualizarControlesZoom();
       }
 
@@ -6705,7 +6729,7 @@ setTimeout(function () {
 
   // Pulso con resorte (cancela el anterior si cambias rápido)
   window.pulsoSuave = function (el) {
-    if (!el || !el.animate || reducir) return;
+    if (!el || !el.animate || reducir || document.documentElement.classList.contains('modo-eficiencia')) return;
     if (el._pulso) el._pulso.cancel();
     el._pulso = el.animate(
       [{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.35 }, { transform: 'scale(1)' }],
@@ -6717,7 +6741,8 @@ setTimeout(function () {
   window.animarPrecio = function (el, desde, hasta, formato) {
     if (!el) return;
     if (el._rafPrecio) cancelAnimationFrame(el._rafPrecio);
-    if (reducir || desde === hasta) { el.textContent = formato(hasta); return; }
+    const esEficiencia = document.documentElement.classList.contains('modo-eficiencia');
+    if (reducir || esEficiencia || desde === hasta) { el.textContent = formato(hasta); return; }
     var t0 = performance.now(), dur = 220;
     (function paso(ahora) {
       var t = Math.min(1, (ahora - t0) / dur);
