@@ -7530,6 +7530,7 @@ setTimeout(function () {
   function minimizarABurbuja() {
     overlay.classList.remove('activo');
     burbujaOcultaManual = false;
+    detenerVoz();
     if (burbuja) {
       irAPosicionFija(false);
       burbuja.classList.add('visible');
@@ -7539,6 +7540,7 @@ setTimeout(function () {
   function eliminarBurbuja() {
     overlay.classList.remove('activo');
     burbujaOcultaManual = true;
+    detenerVoz();
     if (burbuja) burbuja.classList.remove('visible', 'arrastrando', 'imantada', 'volviendo');
     if (papelera) papelera.classList.remove('visible', 'activa');
   }
@@ -7681,6 +7683,55 @@ setTimeout(function () {
     chat.appendChild(div);
     chat.scrollTop = chat.scrollHeight;
   }
+  var audioActualAsist = null;
+
+  function detenerVoz() {
+    if (audioActualAsist) {
+      try { audioActualAsist.pause(); } catch (e) {}
+      audioActualAsist = null;
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  function hablarConNavegador(texto) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var ut = new SpeechSynthesisUtterance(texto);
+      ut.lang = 'es-CO';
+      ut.rate = 1.02;
+      window.speechSynthesis.speak(ut);
+    } catch (e) {}
+  }
+
+  function hablarTexto(texto) {
+    var limpio = String(texto || '').trim();
+    if (!limpio) return;
+    detenerVoz();
+
+    // Si tu backend en Código.gs tiene activo obtenerAudioTTS, lo usa primero
+    if (typeof llamarAppsScript === 'function') {
+      llamarAppsScript('tts', { texto: limpio })
+        .then(function (res) {
+          if (res && res.ok && res.base64) {
+            var mime = res.mime || 'audio/mp3';
+            audioActualAsist = new Audio('data:' + mime + ';base64,' + res.base64);
+            audioActualAsist.play().catch(function () {
+              hablarConNavegador(limpio);
+            });
+          } else {
+            hablarConNavegador(limpio);
+          }
+        })
+        .catch(function () {
+          hablarConNavegador(limpio);
+        });
+    } else {
+      hablarConNavegador(limpio);
+    }
+  }
 
   function normalizarSimple(s) {
     return String(s || '')
@@ -7691,7 +7742,7 @@ setTimeout(function () {
       .trim();
   }
 
-  function procesarConsulta(texto) {
+  function procesarConsulta(texto, porVoz) {
     var q = String(texto || '').trim();
     if (!q) return;
     agregarMsg(q, 'user');
@@ -7750,8 +7801,9 @@ setTimeout(function () {
 
     setTimeout(function () {
       var tarjetas = document.querySelectorAll('#listaProductosMarco .tarjetaProducto');
+      var respuesta = '';
+
       if (tarjetas.length > 0) {
-        // Busca coincidencia EXACTA (100%) por nombre del producto
         var tarjetaExacta = null;
         for (var k = 0; k < tarjetas.length; k++) {
           var nomEl = tarjetas[k].querySelector('.prodNombre');
@@ -7769,28 +7821,33 @@ setTimeout(function () {
           : (primeroNom ? primeroNom.textContent : limpia);
 
         if (objetivo) {
-          agregarMsg('Abriendo: ' + nombre + '.', 'bot');
+          respuesta = 'Abriendo ' + nombre + '.';
         } else {
-          agregarMsg('Encontré ' + tarjetas.length + ' opciones. La primera es: ' + nombre + '.', 'bot');
+          respuesta = 'Encontré ' + tarjetas.length + ' opciones. La primera es ' + nombre + '.';
         }
+
+        agregarMsg(respuesta, 'bot');
+        if (porVoz) hablarTexto(respuesta);
 
         minimizarABurbuja();
         if (objetivo) objetivo.click();
       } else {
-        agregarMsg('Busqué "' + limpia + '" en el catálogo, pero no encontré coincidencias. Intenta con una palabra más corta (ej: "pavo", "pechuga" o "pernil").', 'bot');
+        respuesta = 'Busqué "' + limpia + '" en el catálogo, pero no encontré coincidencias. Intenta con una palabra más corta como pavo, pechuga o pernil.';
+        agregarMsg(respuesta, 'bot');
+        if (porVoz) hablarTexto(respuesta);
       }
     }, 600);
   }
 
   if (btnEnviar && inputTexto) {
     btnEnviar.addEventListener('click', function () {
-      procesarConsulta(inputTexto.value);
+      procesarConsulta(inputTexto.value, false);
       inputTexto.value = '';
     });
     inputTexto.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        procesarConsulta(inputTexto.value);
+        procesarConsulta(inputTexto.value, false);
         inputTexto.value = '';
       }
     });
@@ -7821,10 +7878,11 @@ setTimeout(function () {
     recog.onresult = function (e) {
       var dicho = e.results[0][0].transcript;
       estado.textContent = 'Entendí: "' + dicho + '"';
-      setTimeout(function () { procesarConsulta(dicho); }, 280);
+      setTimeout(function () { procesarConsulta(dicho, true); }, 280);
     };
 
     btnMic.addEventListener('click', function () {
+      detenerVoz();
       if (escuchando) { recog.stop(); }
       else { try { recog.start(); } catch (err) {} }
     });
