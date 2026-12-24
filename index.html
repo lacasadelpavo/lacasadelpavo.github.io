@@ -1890,7 +1890,43 @@ input[type="search"]::-webkit-search-results-decoration {
     /* Hojas del PDF: aparecen con fade cuando ya están dibujadas por completo */
 .js-img .hojaPdf { opacity: 0; transition: opacity .4s ease; }
 .js-img .hojaPdf.hoja-lista { opacity: 1; }
-
+/* ===== Barra de progreso del catálogo PDF (Estilo puro Apple) ===== */
+.barraCargaPdfWrap {
+  width: min(240px, 80%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.barraCargaPdfPista {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(60, 60, 67, 0.12); /* systemFill de iOS */
+  overflow: hidden;
+}
+.barraCargaPdfRelleno {
+  height: 100%;
+  width: 4%;
+  border-radius: 999px;
+  background: #007AFF; /* Azul sistema iOS (cámbialo a #1D1D1F si la prefieres gris/negro minimalista) */
+  transition: width 0.22s ease-out;
+}
+.barraCargaPdfMeta {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  color: #8E8E93; /* secondaryLabel de iOS */
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) {
+  .barraCargaPdfPista { background: rgba(255, 255, 255, 0.16); }
+  .barraCargaPdfRelleno { background: #0A84FF; }
+  .barraCargaPdfMeta { color: #98989D; }
+}
 /* Indicador de carga centrado mientras se dibuja la primera hoja */
 .estadoVisor.cargandoHojas {
   position: absolute; inset: 0; margin: 0;
@@ -6275,31 +6311,85 @@ function pedirCatalogo(forzar) {
   }
   return llamarAppsScript('catalogo');
 }
+      let _timerProgresoPdf = null;
+      let _pctPdf = 0;
+
+      function actualizarBarraPdf(pct, texto) {
+        _pctPdf = Math.max(_pctPdf, Math.min(100, pct));
+        const relleno = $('barraPdfRelleno');
+        const lblTxt = $('lblBarraPdfTxt');
+        const lblPct = $('lblBarraPdfPct');
+        if (relleno) relleno.style.width = _pctPdf.toFixed(1) + '%';
+        if (lblTxt && texto) lblTxt.textContent = texto;
+        if (lblPct) lblPct.textContent = Math.round(_pctPdf) + '%';
+      }
+
+      function detenerAvanceSuavePdf() {
+        clearInterval(_timerProgresoPdf);
+        _timerProgresoPdf = null;
+      }
+
+      function iniciarAvanceSuavePdf(tope, velocidad) {
+        detenerAvanceSuavePdf();
+        _timerProgresoPdf = setInterval(function () {
+          if (_pctPdf >= tope) return;
+          // Avance proporcional: rápido al inicio, más suave al acercarse al tope (nunca se frena de golpe)
+          const resto = tope - _pctPdf;
+          actualizarBarraPdf(_pctPdf + Math.max(0.18, resto * velocidad));
+        }, 120);
+      }
+
       function cargarPdfSiHaceFalta(forzar) {
         if ((pdfCargado && !forzar) || cargandoPdf) return;
         cargandoPdf = true;
+        _pctPdf = 0;
         asegurarBotonWaPie();
-        estado.innerHTML =
-          '<div class="iosActivity" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-          '<span>Cargando catálogo PDF...</span>';
 
-        Promise.all([asegurarPdfJs(), pedirCatalogo(forzar)])
+        estado.innerHTML =
+          '<div class="barraCargaPdfWrap">' +
+            '<div class="barraCargaPdfPista">' +
+              '<div class="barraCargaPdfRelleno" id="barraPdfRelleno"></div>' +
+            '</div>' +
+            '<div class="barraCargaPdfMeta">' +
+              '<span id="lblBarraPdfTxt">Preparando visor...</span>' +
+              '<span id="lblBarraPdfPct">4%</span>' +
+            '</div>' +
+          '</div>';
+
+        actualizarBarraPdf(4, 'Preparando visor...');
+        iniciarAvanceSuavePdf(72, 0.032);
+
+        const promesaPdfJs = asegurarPdfJs().then(function (lib) {
+          actualizarBarraPdf(18, 'Descargando catálogo...');
+          return lib;
+        });
+
+        Promise.all([promesaPdfJs, pedirCatalogo(forzar)])
           .then(async function (resultados) {
             const pdfjsLib = resultados[0];
             const res = resultados[1];
             cargandoPdf = false;
+            detenerAvanceSuavePdf();
+
             if (!res || !res.ok || !res.base64) {
               estado.innerHTML = '<span>' + escHtml((res && res.msj) || 'El catálogo PDF no está disponible en este momento.') + '</span>';
               return;
             }
+
+            actualizarBarraPdf(78, 'Abriendo documento...');
             const bytes = base64AUint8Array(res.base64);
             docPdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+
+            actualizarBarraPdf(88, 'Dibujando páginas...');
             pdfCargado = true;
             await renderizarTodasLasPaginas(docPdf);
+
+            actualizarBarraPdf(100, '¡Listo!');
             if (!forzar && $('vistaCatalogo').classList.contains('activa')) cuadrarVistaCatalogo();
           })
           .catch(function (err) {
             cargandoPdf = false;
+            detenerAvanceSuavePdf();
             estado.innerHTML = '<span>No se pudo cargar el catálogo: ' + escHtml(err && err.message ? err.message : err) + '</span>';
           });
       }
