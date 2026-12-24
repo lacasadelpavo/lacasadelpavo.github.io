@@ -1911,22 +1911,37 @@ html.modo-eficiencia .burbuja-fullscreen-pdf {
   backdrop-filter: none !important;
 }
 
-/* Fondos sólidos casi opacos para mantener el look iOS sin calcular desenfoque */
+/* Fondos sólidos casi opacos (solo en modo claro) */
 html.modo-eficiencia .barraSuperior.anclada,
 html.modo-eficiencia .barraFlotanteLista,
 html.modo-eficiencia .loaderInicialApple,
 html.modo-eficiencia .burbuja-fullscreen-pdf {
-  background-color: rgba(255, 255, 255, 0.95) !important;
+  background-color: rgba(255, 255, 255, 0.95);
 }
 
-/* Si tu página usa modo oscuro con clase .dark o [data-theme="dark"] */
+/* En modo oscuro (cubre las clases y atributos más comunes) */
 html.modo-eficiencia.dark .barraSuperior.anclada,
 html.modo-eficiencia.dark .barraFlotanteLista,
 html.modo-eficiencia.dark .loaderInicialApple,
 html.modo-eficiencia.dark .burbuja-fullscreen-pdf,
+html.modo-eficiencia.modo-oscuro .barraSuperior.anclada,
+html.modo-eficiencia.modo-oscuro .barraFlotanteLista,
+html.modo-eficiencia.modo-oscuro .loaderInicialApple,
+html.modo-eficiencia.modo-oscuro .burbuja-fullscreen-pdf,
+html.modo-eficiencia body.dark .barraSuperior.anclada,
+html.modo-eficiencia body.dark .barraFlotanteLista,
+html.modo-eficiencia body.dark .loaderInicialApple,
+html.modo-eficiencia body.dark .burbuja-fullscreen-pdf,
+html.modo-eficiencia body.modo-oscuro .barraSuperior.anclada,
+html.modo-eficiencia body.modo-oscuro .barraFlotanteLista,
+html.modo-eficiencia body.modo-oscuro .loaderInicialApple,
+html.modo-eficiencia body.modo-oscuro .burbuja-fullscreen-pdf,
 html.modo-eficiencia [data-theme="dark"] .barraSuperior.anclada,
-html.modo-eficiencia [data-theme="dark"] .barraFlotanteLista {
+html.modo-eficiencia [data-theme="dark"] .barraFlotanteLista,
+html.modo-eficiencia [data-theme="dark"] .loaderInicialApple,
+html.modo-eficiencia [data-theme="dark"] .burbuja-fullscreen-pdf {
   background-color: rgba(28, 28, 30, 0.95) !important;
+  color: #ffffff !important;
 }
 
 html.modo-eficiencia .overlaySheetPedido,
