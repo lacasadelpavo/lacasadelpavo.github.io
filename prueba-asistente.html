@@ -2332,11 +2332,35 @@ html.modo-eficiencia .card {
     box-shadow 0.24s ease;
 }
 /* Adaptación automática al modo oscuro */
-[data-theme="dark"] .burbujaAsistente,
-body.dark .burbujaAsistente {
+:root[data-tema="oscuro"] .burbujaAsistente {
   background: rgba(34, 34, 38, 0.78);
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+:root[data-tema="oscuro"] .pildoraAsistente {
+  background: var(--fill) !important;
+  border-color: rgba(10, 132, 255, 0.35) !important;
+}
+:root[data-tema="oscuro"] .sheetAsistente {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--line);
+}
+:root[data-tema="oscuro"] .btnCerrarAsist,
+:root[data-tema="oscuro"] .msgAsist.bot,
+:root[data-tema="oscuro"] .filaTecladoAsist input {
+  background: var(--fill);
+  color: var(--ink);
+}
+:root[data-tema="oscuro"] .estadoAsist {
+  color: var(--ink-2);
+}
+:root[data-tema="oscuro"] .filaTecladoAsist input {
+  border-color: var(--line);
+}
+:root[data-tema="oscuro"] .filaTecladoAsist button {
+  background: var(--brand);
+  color: #FFFFFF;
 }
 .burbujaAsistente.visible {
   opacity: 1;
