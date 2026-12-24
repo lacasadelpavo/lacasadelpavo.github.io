@@ -3101,7 +3101,7 @@ html.modo-eficiencia .card {
     }
 
     function formatearPesos(n) {
-      return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return '$' + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
 
         // Espera a que el elemento deje de moverse/crecer (animación o datos que llegan)
@@ -4014,7 +4014,8 @@ html.modo-eficiencia .card {
         enfocarElementoMapa: enfocarElementoMapa,
         verTodoGrupoActual: verTodoGrupoActual,
         refrescarTamano: refrescarTamano,
-        cargarZonasSiHaceFalta: cargarZonasSiHaceFalta
+        cargarZonasSiHaceFalta: cargarZonasSiHaceFalta,
+        obtenerDatosCargados: function () { return datosCargados; }
       };
       return window.MapaApp;
     })();
@@ -4190,6 +4191,7 @@ html.modo-eficiencia .card {
       window.iniciarControlCundinamarca = iniciar;
       window.seleccionarMunicipioCundi = seleccionarMunicipio;
       window.resetearCundinamarcaABogota = resetearABogota;
+      window.activarGrupoCundi = activarGrupo;
     })();
 
     // =====================================================================
@@ -7753,6 +7755,126 @@ setTimeout(function () {
       .trim();
   }
 
+  var esperandoCiudadCobertura = false;
+
+  function responderAsist(texto, porVoz, minimizar) {
+    agregarMsg(texto, 'bot');
+    if (porVoz) hablarTexto(texto);
+    if (minimizar) minimizarABurbuja();
+  }
+
+  function buscarCoberturaPorTexto(baseTxt) {
+    var datos = (window.MapaApp && window.MapaApp.obtenerDatosCargados)
+      ? window.MapaApp.obtenerDatosCargados()
+      : { zonas: [], cundinamarca: [], nacionales: [] };
+
+    // 1. Bogotá
+    if (/\bbogota\b|\bcapital\b/.test(baseTxt)) {
+      var tarifaBog = (datos.zonas && datos.zonas.length && datos.zonas[0].tarifa)
+        ? datos.zonas[0].tarifa
+        : (Number(CONFIG_INICIAL.tarifaDefecto) || 12000);
+      return { tipo: 'bogota', nombre: 'Bogotá', tarifa: tarifaBog };
+    }
+
+    // 2. Cundinamarca / Aledañas (Sabana Norte, Sabana Occidente, Soacha)
+    var gruposCundi = datos.cundinamarca || [];
+    for (var i = 0; i < gruposCundi.length; i++) {
+      var g = gruposCundi[i];
+      var munis = g.municipios || [];
+      for (var j = 0; j < munis.length; j++) {
+        var m = munis[j];
+        var mNorm = normalizarSimple(m.nombre);
+        if (mNorm && baseTxt.indexOf(mNorm) !== -1) {
+          return { tipo: 'cundi', grupoIdx: i, grupo: g, muni: m };
+        }
+      }
+      var gNorm = normalizarSimple(g.nombre);
+      if (gNorm && baseTxt.indexOf(gNorm) !== -1 && munis.length > 0) {
+        return { tipo: 'cundi', grupoIdx: i, grupo: g, muni: munis[0] };
+      }
+    }
+
+    // 3. Nacionales
+    var nacionales = datos.nacionales || [];
+    for (var k = 0; k < nacionales.length; k++) {
+      var c = nacionales[k];
+      var cNorm = normalizarSimple(c.ciudad);
+      if (cNorm && baseTxt.indexOf(cNorm) !== -1) {
+        return { tipo: 'nacional', ciudadObj: c };
+      }
+    }
+
+    return null;
+  }
+
+  function ejecutarFlujoCobertura(resultado, porVoz) {
+    esperandoCiudadCobertura = false;
+
+    if (!resultado) {
+      responderAsist(
+        'Para esa ciudad no tenemos cobertura en este momento. Intenta con otra ciudad o dime si estás en Bogotá, una ciudad aledaña o una ciudad principal.',
+        porVoz,
+        false
+      );
+      return;
+    }
+
+    // Abrir pestaña de cobertura
+    var btnMapa = document.getElementById('btnIrMapa');
+    if (btnMapa) btnMapa.click();
+
+    if (resultado.tipo === 'bogota') {
+      var tabReg = document.querySelector('#switchCobertura .liquidOpcion[data-modo="regional"]');
+      if (tabReg) tabReg.click();
+      if (window.resetearCundinamarcaABogota) window.resetearCundinamarcaABogota(true, true);
+
+      var msgBog =
+        'Tenemos disponibilidad en Bogotá, el domicilio vale ' + formatearPesos(resultado.tarifa) + ' pesos. ' +
+        'Danos tu dirección eligiendo entre el botón rojo que dice "Mi Ubicación" o si prefiere manualmente, toque el botón verde que dice "Quiero armarla". ' +
+        'Si prefiere escribirla haga clic en el botón verde y luego en el cuadro de texto que dice "Toca para escribirla". ' +
+        'Una vez puesta la dirección toque el botón azul "Validar"; si la dirección es válida haga clic en el botón verde "Pedir por WhatsApp", sino le recomendamos acercarse a nuestros almacenes.';
+      responderAsist(msgBog, porVoz, true);
+      return;
+    }
+
+    if (resultado.tipo === 'cundi') {
+      var tabRegC = document.querySelector('#switchCobertura .liquidOpcion[data-modo="regional"]');
+      if (tabRegC) tabRegC.click();
+
+      setTimeout(function () {
+        if (window.activarGrupoCundi) window.activarGrupoCundi(resultado.grupoIdx);
+        setTimeout(function () {
+          if (window.seleccionarMunicipioCundi) window.seleccionarMunicipioCundi(resultado.muni.id);
+        }, 220);
+      }, 180);
+
+      var tarifaC = resultado.muni.tarifa || resultado.grupo.tarifa || 0;
+      var msgCundi =
+        'Para ' + resultado.muni.nombre + ' tenemos cobertura en ' + resultado.grupo.nombre + ', ' +
+        'vale ' + formatearPesos(tarifaC) + ' pesos. ' +
+        (resultado.grupo.minimo > 0 ? 'El pedido mínimo es de ' + formatearPesos(resultado.grupo.minimo) + ' pesos. ' : '') +
+        'Haga clic en "Pedir por WhatsApp" para continuar.';
+      responderAsist(msgCundi, porVoz, true);
+      return;
+    }
+
+    if (resultado.tipo === 'nacional') {
+      var tabNac = document.querySelector('#switchCobertura .liquidOpcion[data-modo="nacional"]');
+      if (tabNac) tabNac.click();
+
+      setTimeout(function () {
+        if (window.seleccionarCiudadNacional) window.seleccionarCiudadNacional(resultado.ciudadObj.id);
+      }, 220);
+
+      var c = resultado.ciudadObj;
+      var msgNac =
+        'Para ' + c.ciudad + ' tenemos cobertura nacional, vale ' + formatearPesos(c.tarifa) + ' pesos, ' +
+        'esos pedidos salen el ' + c.diaParte + ' y llegan ' + c.diaLlega + '. ' +
+        'Haga clic en "Pedir por WhatsApp" para continuar.';
+      responderAsist(msgNac, porVoz, true);
+    }
+  }
+
   function procesarConsulta(texto, porVoz) {
     var q = String(texto || '').trim();
     if (!q) return;
@@ -7760,6 +7882,42 @@ setTimeout(function () {
 
     var base = normalizarSimple(q);
 
+    // 1. Si el asistente estaba esperando la ciudad
+    if (esperandoCiudadCobertura) {
+      if (window.MapaApp && window.MapaApp.cargarZonasSiHaceFalta) {
+        window.MapaApp.cargarZonasSiHaceFalta();
+      }
+      var resCiudad = buscarCoberturaPorTexto(base);
+      if (resCiudad) {
+        ejecutarFlujoCobertura(resCiudad, porVoz);
+      } else {
+        // Espera breve por si las zonas apenas estaban terminando de cargar
+        setTimeout(function () {
+          var reintento = buscarCoberturaPorTexto(base);
+          ejecutarFlujoCobertura(reintento, porVoz);
+        }, 700);
+      }
+      return;
+    }
+
+    // 2. Detectar intención de domicilio / envío / cobertura
+    var pideDomicilio = /\b(domicilio|domicilios|envio|envios|enviar|envian|pueden enviar|cobertura|llegar|llegan|despacho|despachan|donde envian)\b/.test(base);
+    var resDirecto = buscarCoberturaPorTexto(base);
+
+    if (pideDomicilio || resDirecto) {
+      if (window.MapaApp && window.MapaApp.cargarZonasSiHaceFalta) {
+        window.MapaApp.cargarZonasSiHaceFalta();
+      }
+      if (resDirecto) {
+        ejecutarFlujoCobertura(resDirecto, porVoz);
+      } else {
+        esperandoCiudadCobertura = true;
+        responderAsist('¿Dónde está ubicado? Presione el botón azul y diga la ciudad donde se encuentra.', porVoz, false);
+      }
+      return;
+    }
+
+    // 3. Flujo normal de búsqueda de productos
     var diminutivos = [
       [/\bpavit[oa]s?\b/g, 'pavo'],
       [/\bpechuguit[ao]s?\b/g, 'pechuga'],
