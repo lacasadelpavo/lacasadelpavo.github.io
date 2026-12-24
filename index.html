@@ -528,6 +528,29 @@ window.imgTam = function (url, w) {
       transition: color 0.32s ease, transform 0.42s cubic-bezier(0.32, 1.28, 0.48, 1);
     }
     .liquidSwitch.triple .liquidOpcion { font-size: 12.2px; gap: 5px; }
+    /* Permite que los nombres largos en el switch de 3 opciones no se recorten */
+.liquidSwitch.triple {
+  height: auto;
+  min-height: 42px;
+}
+
+.liquidSwitch.triple .liquidOpcion {
+  font-size: clamp(10.5px, 2.9vw, 12.2px);
+  line-height: 1.15;
+  gap: 4px;
+  padding: 6px 4px;
+  white-space: normal;
+  text-align: center;
+}
+
+.liquidSwitch.triple .liquidOpcion.activa {
+  transform: none;
+}
+
+.liquidSwitch.triple .puntoSegmento {
+  width: 6px;
+  height: 6px;
+}
     .liquidOpcion.activa { color: var(--ink); font-weight: 600; transform: scale(1.02); }
     .liquidOpcion svg {
       width: 15px; height: 15px; stroke: currentColor; fill: none;
