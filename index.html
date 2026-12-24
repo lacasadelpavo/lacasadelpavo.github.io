@@ -6941,9 +6941,12 @@ if (!activar) cuadrarVistaCatalogo();
         obtenerItemsLista: obtenerItemsLista,
         esProductoAgotado: esProductoAgotado,
         obtenerProductoPorNombre: function (nombreBuscado) {
-          var q = normalizarTexto(nombreBuscado);
+          var q = normalizarTexto(nombreBuscado).trim();
           return datosProductos.productos.find(function (p) {
-            return normalizarTexto(p.nombre) === q;
+            return normalizarTexto(p.nombre).trim() === q;
+          }) || datosProductos.productos.find(function (p) {
+            var n = normalizarTexto(p.nombre).trim();
+            return n.indexOf(q) !== -1 || q.indexOf(n) !== -1;
           }) || null;
         }
         
@@ -7854,7 +7857,7 @@ setTimeout(function () {
               partes.push(descLimpia);
             }
 
-            if (esProductoAgotado(prodData)) {
+            if (window.CatalogoApp && window.CatalogoApp.esProductoAgotado && window.CatalogoApp.esProductoAgotado(prodData)) {
               partes.push('En este momento se encuentra agotado.');
             } else {
               partes.push('Si desea comprarlo, pulse el botón verde que dice "Agregar a la lista".');
