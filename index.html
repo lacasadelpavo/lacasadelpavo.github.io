@@ -6938,7 +6938,15 @@ if (!activar) cuadrarVistaCatalogo();
         asegurarBotonWaPie: asegurarBotonWaPie,
         cambiarCantidadItem: cambiarCantidadItem,
         eliminarItemLista: eliminarItemLista,
-        obtenerItemsLista: obtenerItemsLista
+        obtenerItemsLista: obtenerItemsLista,
+        esProductoAgotado: esProductoAgotado,
+        obtenerProductoPorNombre: function (nombreBuscado) {
+          var q = normalizarTexto(nombreBuscado);
+          return datosProductos.productos.find(function (p) {
+            return normalizarTexto(p.nombre) === q;
+          }) || null;
+        }
+        
       };
     })();
 
@@ -7821,7 +7829,41 @@ setTimeout(function () {
           : (primeroNom ? primeroNom.textContent : limpia);
 
         if (objetivo) {
-          respuesta = 'Abriendo ' + nombre + '.';
+          var prodData = (window.CatalogoApp && window.CatalogoApp.obtenerProductoPorNombre)
+            ? window.CatalogoApp.obtenerProductoPorNombre(nombre)
+            : null;
+
+          if (prodData) {
+            var partes = [];
+            partes.push('Encontré ' + prodData.nombre + ' en el catálogo');
+            if (prodData.categoria) {
+              partes[0] += ', es un producto de ' + prodData.categoria + '.';
+            } else {
+              partes[0] += '.';
+            }
+
+            if (prodData.precioKg > 0) {
+              partes.push('El kilo vale ' + formatearPesos(prodData.precioKg) + ' pesos.');
+            } else if (prodData.precioPaq > 0) {
+              partes.push('El paquete vale ' + formatearPesos(prodData.precioPaq) + ' pesos.');
+            }
+
+            if (prodData.descripcion) {
+              var descLimpia = String(prodData.descripcion).trim();
+              if (!/[.!?]$/.test(descLimpia)) descLimpia += '.';
+              partes.push(descLimpia);
+            }
+
+            if (esProductoAgotado(prodData)) {
+              partes.push('En este momento se encuentra agotado.');
+            } else {
+              partes.push('Si desea comprarlo, pulse el botón verde que dice "Agregar a la lista".');
+            }
+
+            respuesta = partes.join(' ');
+          } else {
+            respuesta = 'Encontré ' + nombre + ' en el catálogo. Si desea comprarlo, pulse el botón verde que dice "Agregar a la lista".';
+          }
         } else {
           respuesta = 'Encontré ' + tarjetas.length + ' opciones. La primera es ' + nombre + '.';
         }
