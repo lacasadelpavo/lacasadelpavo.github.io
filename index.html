@@ -1896,6 +1896,54 @@ input[type="search"]::-webkit-search-results-decoration {
   .barraFlotanteLista { transform: none; }
   .modalSheetPedido, .modalAlerta { transform: none !important; }
 }
+/* =========================================================
+   MODO AUTOMÁTICO DE ALTA EFICIENCIA (Gama baja / FPS bajos)
+   Se activa/desactiva en silencio con <html class="modo-eficiencia">
+   ========================================================= */
+html.modo-eficiencia .loaderInicialApple,
+html.modo-eficiencia .barraSuperior.anclada,
+html.modo-eficiencia .liquidThumb,
+html.modo-eficiencia .barraFlotanteLista,
+html.modo-eficiencia .overlaySheetPedido,
+html.modo-eficiencia .overlayAlerta,
+html.modo-eficiencia .burbuja-fullscreen-pdf {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Fondos sólidos casi opacos para mantener el look iOS sin calcular desenfoque */
+html.modo-eficiencia .barraSuperior.anclada,
+html.modo-eficiencia .barraFlotanteLista,
+html.modo-eficiencia .loaderInicialApple,
+html.modo-eficiencia .burbuja-fullscreen-pdf {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Si tu página usa modo oscuro con clase .dark o [data-theme="dark"] */
+html.modo-eficiencia.dark .barraSuperior.anclada,
+html.modo-eficiencia.dark .barraFlotanteLista,
+html.modo-eficiencia.dark .loaderInicialApple,
+html.modo-eficiencia.dark .burbuja-fullscreen-pdf,
+html.modo-eficiencia [data-theme="dark"] .barraSuperior.anclada,
+html.modo-eficiencia [data-theme="dark"] .barraFlotanteLista {
+  background-color: rgba(28, 28, 30, 0.95) !important;
+}
+
+html.modo-eficiencia .overlaySheetPedido,
+html.modo-eficiencia .overlayAlerta {
+  background-color: rgba(0, 0, 0, 0.58) !important;
+}
+
+/* Quita el blur en animaciones de subtítulo que gastan mucha GPU */
+html.modo-eficiencia .subtituloSlot {
+  filter: none !important;
+}
+
+/* Animaciones de entrada más rápidas y ligeras (sin escalonados largos) */
+html.modo-eficiencia .animarEntrada .tarjetaProducto {
+  animation-delay: 0ms !important;
+  animation-duration: 180ms !important;
+}
   </style>
 </head>
 <body>
@@ -6650,6 +6698,90 @@ setTimeout(function () {
       if (t < 1) el._rafPrecio = requestAnimationFrame(paso);
     })(t0);
   };
+})();
+</script>
+<script>
+(function () {
+  const root = document.documentElement;
+  const CLASE = 'modo-eficiencia';
+  let modoActivo = false;
+  let midiendo = false;
+
+  function setModo(activar) {
+    if (modoActivo === activar) return;
+    modoActivo = activar;
+    root.classList.toggle(CLASE, activar);
+    try {
+      sessionStorage.setItem('lcdp_eficiencia', activar ? '1' : '0');
+    } catch (e) {}
+  }
+
+  // 1. Si el usuario prefiere menos movimiento, activar siempre
+  const prefiereMenosMovimiento = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefiereMenosMovimiento) {
+    setModo(true);
+    return;
+  }
+
+  // 2. Recuperar estado previo de la sesión si ya se midió
+  try {
+    const guardado = sessionStorage.getItem('lcdp_eficiencia');
+    if (guardado === '1') setModo(true);
+  } catch (e) {}
+
+  // 3. Heurística rápida de hardware (gama baja típica: <= 4 núcleos o <= 4 GB RAM)
+  const ram = navigator.deviceMemory || 0;      // Solo Chrome/Android lo reporta
+  const cpu = navigator.hardwareConcurrency || 0;
+  if ((ram > 0 && ram <= 4) || (cpu > 0 && cpu <= 4)) {
+    setModo(true);
+  }
+
+  // 4. Medidor real de FPS (si es potente vuelve a la normalidad, si es lento se activa)
+  function medirFPS(duracionMs, alTerminar) {
+    if (midiendo || document.hidden) return;
+    midiendo = true;
+    let frames = 0;
+    const inicio = performance.now();
+
+    function tick(ahora) {
+      frames++;
+      const transcurrido = ahora - inicio;
+      if (transcurrido < duracionMs) {
+        requestAnimationFrame(tick);
+      } else {
+        const fps = (frames / transcurrido) * 1000;
+        midiendo = false;
+        alTerminar(fps);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function evaluarRendimiento() {
+    medirFPS(1200, function (fps) {
+      if (fps < 44) {
+        // Celular lento o trabándose -> activar modo eficiencia
+        setModo(true);
+      } else if (fps >= 55 && modoActivo) {
+        // Celular potente / recuperó fluidez -> volver a la normalidad
+        setModo(false);
+      }
+    });
+  }
+
+  // Evaluar poco después de cargar (dejando pasar el loader inicial)
+  window.addEventListener('load', function () {
+    setTimeout(evaluarRendimiento, 1500);
+  });
+
+  // Volver a comprobar una sola vez al detectar el primer scroll real
+  let scrollEvaluado = false;
+  window.addEventListener('scroll', function () {
+    if (scrollEvaluado) return;
+    scrollEvaluado = true;
+    evaluarRendimiento();
+  }, { passive: true });
 })();
 </script>
 </body>
