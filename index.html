@@ -773,9 +773,11 @@ select {
     }
 
     .contenedorScrollLista {
+      position: relative;
       background: var(--fill); border-radius: var(--radius-lg); border: 1px solid var(--line);
       max-height: 235px; overflow-y: auto; overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      scrollbar-gutter: stable;
     }
     .contenedorScrollLista::-webkit-scrollbar { width: 5px; }
     .contenedorScrollLista::-webkit-scrollbar-track { background: transparent; margin: 8px 0; }
@@ -2369,10 +2371,10 @@ html.modo-eficiencia .card {
 }
 .burbujaAsistente.volviendo {
   transition:
-    left 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.2s ease;
+    left 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease !important;
 }
 .burbujaAsistente.arrastrando:not(.imantada) {
   cursor: grabbing;
@@ -2424,6 +2426,223 @@ html.modo-eficiencia .card {
   color: #FFFFFF;
   box-shadow: 0 8px 24px rgba(255, 59, 48, 0.42);
   transform: translate(-50%, -4px) scale(1.18);
+}
+/* ===== Spotlight / Guía visual estilo iOS ===== */
+/* ===== Burbujita con ojitos azules (estilo muestra) + Nube de comentario ===== */
+.burbujaOjos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transform: rotate(-8deg);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.burbujaOjos i {
+  display: block;
+  width: 7px;
+  height: 17px;
+  border-radius: 999px;
+  background: #0A84FF;
+  box-shadow: 0 0 8px rgba(10, 132, 255, 0.45);
+  transition: transform 0.22s ease, height 0.16s ease;
+}
+.burbujaAsistente.guiando {
+  z-index: 9860;
+  animation: flotarAsist 2.2s ease-in-out infinite;
+  transition:
+    left 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    box-shadow 0.24s ease;
+}
+.burbujaAsistente.guiando .burbujaOjos i {
+  animation: parpadeoAsist 3.4s infinite;
+}
+@keyframes flotarAsist {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50%      { transform: translateY(-2.5px) scale(1.01); }
+}
+@keyframes parpadeoAsist {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%           { transform: scaleY(0.15); }
+}
+
+/* Nube / Globo de comentario que acompaña a la burbuja */
+.nubeAsistente {
+  position: fixed;
+  z-index: 9865;
+  max-width: min(235px, calc(100vw - 92px));
+  padding: 10px 14px;
+  border-radius: 18px;
+  border-bottom-right-radius: 5px;
+  background: rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  color: #111113;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px) scale(0.95);
+  transition:
+    left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+:root[data-tema="oscuro"] .nubeAsistente {
+  background: rgba(34, 34, 38, 0.96);
+  color: #F5F5F7;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.nubeAsistente.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.nubeAsistente.ladoDer {
+  border-bottom-right-radius: 18px;
+  border-bottom-left-radius: 5px;
+}
+.focoAsistente {
+  position: fixed;
+  z-index: 9850;
+  border-radius: 16px;
+  pointer-events: none;
+  opacity: 0;
+  /* Recorte con borde suavemente desenfocado estilo iOS */
+  box-shadow:
+    0 0 0 9999px rgba(0, 0, 0, 0.42),
+    0 0 28px 8px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 0 16px 3px rgba(0, 122, 255, 0.30);
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  transition:
+    top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease;
+}
+.focoAsistente.activo {
+  opacity: 1;
+  animation: pulsoFocoIos 2.2s ease-in-out infinite;
+}
+@keyframes pulsoFocoIos {
+  0%, 100% {
+    box-shadow:
+      0 0 0 9999px rgba(0, 0, 0, 0.42),
+      0 0 28px 8px rgba(0, 0, 0, 0.35),
+      0 0 0 1px rgba(255, 255, 255, 0.45),
+      0 0 14px 2px rgba(0, 122, 255, 0.26);
+  }
+  50% {
+    box-shadow:
+      0 0 0 9999px rgba(0, 0, 0, 0.42),
+      0 0 34px 10px rgba(0, 0, 0, 0.38),
+      0 0 0 1.5px rgba(255, 255, 255, 0.65),
+      0 0 20px 5px rgba(0, 122, 255, 0.18);
+  }
+}
+/* Cuando el usuario toca cualquier lado, la guía se apaga sin estorbar */
+.focoAsistenteEtiqueta {
+  position: fixed;
+  z-index: 9855;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #1D1D1F;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.34s cubic-bezier(0.22, 1, 0.36, 1), left 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+:root[data-tema="oscuro"] .focoAsistenteEtiqueta {
+  background: rgba(36, 36, 41, 0.94);
+  color: #FFFFFF;
+}
+.focoAsistenteEtiqueta.activo {
+  opacity: 0;
+  pointer-events: none;
+}
+/* ===== SKINS DE LA BURBUJA DEL ASISTENTE ===== */
+#burbujaAsistente {
+  overflow: visible;
+}
+
+/* 1) NAVIDAD: gorrito de Santa inclinado sobre la burbuja */
+#burbujaAsistente.skin-navidad::before {
+  content: "";
+  position: absolute;
+  top: -19px;
+  left: -4px;
+  width: 44px;
+  height: 36px;
+  pointer-events: none;
+  z-index: 3;
+  background-repeat: no-repeat;
+  background-size: contain;
+  transform: rotate(-16deg);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'><path d='M10 38 C16 14 34 6 52 14 C46 20 46 26 50 32 L54 38 Z' fill='%23E52424' stroke='%23991414' stroke-width='2' stroke-linejoin='round'/><circle cx='54' cy='21' r='6.5' fill='%23FFFFFF' stroke='%23E2E2E2' stroke-width='1.5'/><rect x='6' y='34' width='44' height='11' rx='5.5' fill='%23FFFFFF' stroke='%23E2E2E2' stroke-width='1.5'/></svg>");
+}
+
+/* 2) HALLOWEEN: burbuja en forma de fantasmita */
+#burbujaAsistente.skin-halloween {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#burbujaAsistente.skin-halloween > svg,
+#burbujaAsistente.skin-halloween > * {
+  opacity: 0 !important;
+}
+#burbujaAsistente.skin-halloween::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 6 C18 6 10 18 10 32 L10 54 C10 56 13 57 15 55 L20 50 C22 48 24 48 26 50 L30 54 C31 55 33 55 34 54 L38 50 C40 48 42 48 44 50 L49 55 C51 57 54 56 54 54 L54 32 C54 18 46 6 32 6 Z' fill='%23FFFFFF' stroke='%23D6D9E6' stroke-width='2'/><ellipse cx='24' cy='28' rx='3.4' ry='4.6' fill='%231E2436'/><ellipse cx='40' cy='28' rx='3.4' ry='4.6' fill='%231E2436'/><ellipse cx='18.5' cy='35' rx='3.2' ry='1.8' fill='%23FFB3C1' opacity='0.75'/><ellipse cx='45.5' cy='35' rx='3.2' ry='1.8' fill='%23FFB3C1' opacity='0.75'/><path d='M28 38 Q32 42 36 38' fill='none' stroke='%231E2436' stroke-width='2.2' stroke-linecap='round'/></svg>");
+}
+
+/* 3) PAVITO: usa el logo real de La Casa Del Pavo con fondo circular limpio */
+#burbujaAsistente.skin-pavo {
+  background: #FFFFFF !important;
+  border: 2px solid #1C327A !important;
+  box-shadow: 0 8px 20px rgba(28, 50, 122, 0.28) !important;
+  overflow: hidden;
+  padding: 4px;
+}
+#burbujaAsistente.skin-pavo > svg,
+#burbujaAsistente.skin-pavo > * {
+  opacity: 0 !important;
+}
+#burbujaAsistente.skin-pavo::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: var(--logo-pavo-url, none);
 }
   </style>
 </head>
@@ -3020,13 +3239,11 @@ html.modo-eficiencia .card {
       <path d="M10 11v6M14 11v6"/>
     </svg>
   </div>
+  <div class="focoAsistente" id="focoAsistente" aria-hidden="true"></div>
+  <div class="focoAsistenteEtiqueta" id="focoAsistenteEtiqueta" aria-hidden="true"></div>
+  <div class="nubeAsistente" id="nubeAsistente" aria-live="polite"></div>
   <button type="button" class="burbujaAsistente" id="burbujaAsistente" aria-label="Abrir asistente">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-      <line x1="12" y1="19" x2="12" y2="23"/>
-      <line x1="8" y1="23" x2="16" y2="23"/>
-    </svg>
+    <span class="burbujaOjos" aria-hidden="true"><i></i><i></i></span>
   </button>
   <script>
     // =====================================================================
@@ -3042,6 +3259,7 @@ html.modo-eficiencia .card {
       direccionOrigen: 'Cra. 7B Bis #155a-56',
       ciudad: 'Bogotá, Colombia',
       tarifaDefecto: 12000,
+      minimoBogota: 50000,
       webUrl: '',
       tieneCatalogo: true,
       tieneCatalogoInteractivo: true,
@@ -4243,7 +4461,25 @@ html.modo-eficiencia .card {
 
       function seleccionarCiudad(id) {
         const filas = Array.from(listaEl.querySelectorAll('.filaCiudad'));
-        filas.forEach(function (f) { f.classList.toggle('activa', f.dataset.id === id); });
+        let filaActiva = null;
+        filas.forEach(function (f) {
+          const activa = f.dataset.id === id;
+          f.classList.toggle('activa', activa);
+          if (activa) filaActiva = f;
+        });
+
+        // Centra la ciudad seleccionada dentro del contenedor con scroll
+        if (filaActiva) {
+          const topDestino =
+            filaActiva.offsetTop -
+            (listaEl.clientHeight / 2) +
+            (filaActiva.offsetHeight / 2);
+          listaEl.scrollTo({
+            top: Math.max(0, topDestino),
+            behavior: 'smooth'
+          });
+        }
+
         const obj = ciudadesActuales.find(function (x) { return x.id === id; });
         if (obj) {
           MapaApp.enfocarElementoMapa(id, 12);
@@ -5189,9 +5425,10 @@ function actualizarBotonLimpiarForm() {
         return s;
       }
 
-      // Devuelve true si el pedido cumple el mínimo de Bogotá (o si no hay mínimo configurado)
+      // Devuelve true si el pedido cumple el mínimo de Bogotá (usa 50000 si no llega desde el servidor)
       function actualizarMinimoPedido() {
-        const minimo = Number(CONFIG_INICIAL.minimoBogota) || 0;
+        const minimoCfg = Number(CONFIG_INICIAL.minimoBogota);
+        const minimo = (isFinite(minimoCfg) && minimoCfg > 0) ? minimoCfg : 50000;
         const falta = minimo - calcularSubtotalLista();
         const noCumple = minimo > 0 && falta > 0;
 
@@ -7105,7 +7342,11 @@ setTimeout(function () {
         .then(function (cfg) {
           clearTimeout(timerSeguridadLoader);
           if (cfg && cfg.ok) {
+            const minPrevio = CONFIG_INICIAL.minimoBogota;
             CONFIG_INICIAL = Object.assign({}, CONFIG_INICIAL, cfg);
+            if (!(Number(CONFIG_INICIAL.minimoBogota) > 0)) {
+              CONFIG_INICIAL.minimoBogota = minPrevio || 50000;
+            }
             try { localStorage.setItem(CLAVE_CACHE_CFG, JSON.stringify(cfg)); } catch (e) {}
             aplicarConfiguracionVisual();
             if (!hayCache) {
@@ -7488,6 +7729,27 @@ setTimeout(function () {
 
   var burbujaOcultaManual = false;
   var estaSosteniendoBurbuja = false;
+  // Cambia aquí la skin cuando quieras: 'normal' | 'navidad' | 'halloween' | 'pavo'
+  var SKIN_ASISTENTE = 'normal';
+
+  function aplicarSkinAsistente(nombreSkin) {
+    if (!burbuja) return;
+    burbuja.classList.remove('skin-normal', 'skin-navidad', 'skin-halloween', 'skin-pavo');
+    var s = String(nombreSkin || 'normal').toLowerCase();
+    burbuja.classList.add('skin-' + s);
+
+    if (s === 'pavo') {
+      // Toma automáticamente la misma imagen de alta calidad que ya carga tu cabecera
+      var logoSrc = (typeof CONFIG_INICIAL !== 'undefined' && CONFIG_INICIAL.logoUrl)
+        ? CONFIG_INICIAL.logoUrl
+        : (document.getElementById('logoCabecera') ? document.getElementById('logoCabecera').src : '');
+      if (logoSrc) {
+        burbuja.style.setProperty('--logo-pavo-url', 'url("' + logoSrc + '")');
+      }
+    }
+  }
+  aplicarSkinAsistente(SKIN_ASISTENTE);
+  window.cambiarSkinAsistente = aplicarSkinAsistente;
 
   // Calcula la esquina fija visible incluso cuando el teclado está abierto
   function obtenerPosicionFija() {
@@ -7524,15 +7786,17 @@ setTimeout(function () {
   }
 
   function actualizarVisibilidadBurbuja() {
-    if (!burbuja || estaSosteniendoBurbuja) return;
-    var modalAbierto = overlay.classList.contains('activo');
-    if (!modalAbierto && !burbujaOcultaManual && !estaEnInicio()) {
+  if (!burbuja || estaSosteniendoBurbuja) return;
+  var modalAbierto = overlay.classList.contains('activo');
+  if (!modalAbierto && !burbujaOcultaManual && !estaEnInicio()) {
+    if (!burbuja.classList.contains('guiando') && !nubeEl.classList.contains('visible')) {
       irAPosicionFija(false);
-      burbuja.classList.add('visible');
-    } else if (modalAbierto || estaEnInicio()) {
-      burbuja.classList.remove('visible');
     }
+    burbuja.classList.add('visible');
+  } else if (modalAbierto || estaEnInicio()) {
+    burbuja.classList.remove('visible');
   }
+}
 
   function abrirAsistente() {
     burbujaOcultaManual = false;
@@ -7756,11 +8020,338 @@ setTimeout(function () {
   }
 
   var esperandoCiudadCobertura = false;
+  // ===== Motor de Spotlight + Burbujita flotante + Nube + Autoscroll con retorno =====
+  var focoEl = document.getElementById('focoAsistente');
+  var focoLbl = document.getElementById('focoAsistenteEtiqueta');
+  var nubeEl = document.getElementById('nubeAsistente');
+  var focoTimerSeq = [];
+  var focoTargetActual = null;
+  var focoRaf = 0;
+  var scrollPrevioMuestra = null;
+  var enModoGuia = false;
 
-  function responderAsist(texto, porVoz, minimizar) {
+  function ocultarNube() {
+    if (!nubeEl) return;
+    nubeEl.classList.remove('visible');
+  }
+
+  function posicionarBurbujaYNube(rectTarget, textoNube) {
+    if (!burbuja) return;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var bSize = 56;
+    var margen = 14;
+    var gap = 12;
+
+    // Decidir si hay más espacio arriba o abajo del botón resaltado
+    var espacioArriba = rectTarget.top;
+    var espacioAbajo = vh - rectTarget.bottom;
+    var colocarArriba = espacioArriba >= espacioAbajo;
+
+    // Colocar la burbuja alineada a la derecha o al centro, fuera del botón
+    var bx = Math.max(margen, Math.min(vw - bSize - margen, rectTarget.right - bSize));
+    var by = colocarArriba
+      ? Math.max(margen, rectTarget.top - bSize - gap - 8)
+      : Math.min(vh - bSize - margen, rectTarget.bottom + gap + 8);
+
+    burbuja.classList.add('visible', 'guiando');
+    burbuja.classList.remove('arrastrando', 'imantada', 'volviendo');
+    burbuja.style.left = Math.round(bx) + 'px';
+    burbuja.style.top = Math.round(by) + 'px';
+    burbuja.style.right = 'auto';
+    burbuja.style.bottom = 'auto';
+
+    // Posicionar la nube a la izquierda de la burbuja (con respiro real)
+    if (nubeEl && textoNube) {
+      nubeEl.textContent = textoNube;
+      nubeEl.classList.remove('ladoDer');
+      nubeEl.classList.add('visible');
+
+      // Limitar ancho para que no choque con la burbuja ni se salga de pantalla
+      var maxAnchoNube = Math.max(150, bx - margen - gap);
+      nubeEl.style.maxWidth = Math.min(240, maxAnchoNube) + 'px';
+
+      var nw = nubeEl.offsetWidth || 180;
+      var nh = nubeEl.offsetHeight || 50;
+
+      var nx = bx - nw - gap;
+      if (nx < margen) {
+        // Si no cabe a la izquierda, la ponemos arriba/abajo alineada al borde derecho
+        nx = Math.max(margen, Math.min(vw - nw - margen, bx + bSize - nw));
+        var nyAlt = colocarArriba ? (by - nh - 10) : (by + bSize + 10);
+        nyAlt = Math.max(margen, Math.min(vh - nh - margen, nyAlt));
+        nubeEl.style.left = Math.round(nx) + 'px';
+        nubeEl.style.top = Math.round(nyAlt) + 'px';
+      } else {
+        var ny = by + (bSize / 2) - (nh / 2);
+        ny = Math.max(margen, Math.min(vh - nh - margen, ny));
+        nubeEl.style.left = Math.round(nx) + 'px';
+        nubeEl.style.top = Math.round(ny) + 'px';
+      }
+    }
+  }
+
+  function dividirTextoEnPedazos(texto) {
+    var limpio = String(texto || '').replace(/\s+/g, ' ').trim();
+    if (!limpio) return [];
+
+    // Protege los puntos de miles en precios ($12.000, $1.250.000) para que NO los corte
+    var protegido = limpio.replace(/(\d)\.(\d{3})/g, '$1\u00A7$2');
+    // Por si tiene dos puntos de miles ($1.250.000)
+    protegido = protegido.replace(/(\d)\.(\d{3})/g, '$1\u00A7$2');
+
+    var frases = protegido.match(/[^.!?]+[.!?]*/g) || [protegido];
+    var pedazos = [];
+
+    frases.forEach(function (f) {
+      var t = f.replace(/\u00A7/g, '.').trim();
+      if (!t) return;
+      if (t.length <= 90) {
+        pedazos.push(t);
+      } else {
+        var partes = t.split(/(?<=,)\s+/);
+        var actual = '';
+        partes.forEach(function (p) {
+          if ((actual + ' ' + p).trim().length <= 85) {
+            actual = (actual + ' ' + p).trim();
+          } else {
+            if (actual) pedazos.push(actual);
+            actual = p.trim();
+          }
+        });
+        if (actual) pedazos.push(actual);
+      }
+    });
+
+    return pedazos;
+  }
+
+  // Barrido lento suave dentro de un contenedor con scroll (catálogo, modal de detalle, etc.)
+  function hacerBarridoLento(contenedor, duracionMs) {
+    if (!contenedor) return;
+    var maxScroll = contenedor.scrollHeight - contenedor.clientHeight;
+    if (maxScroll <= 40) return; // Ya cabe todo en pantalla, no hace falta barrer
+
+    var dur = Math.max(2500, Math.min(duracionMs || 4500, 7000));
+    var inicio = performance.now();
+    var startY = contenedor.scrollTop;
+    var cancelado = false;
+
+    function cancelar() { cancelado = true; }
+    contenedor.addEventListener('touchstart', cancelar, { once: true, passive: true });
+    contenedor.addEventListener('wheel', cancelar, { once: true, passive: true });
+
+    function paso(ahora) {
+      if (cancelado) return;
+      var t = Math.min(1, (ahora - inicio) / dur);
+      // Desaceleración suave al inicio y al final
+      var ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      contenedor.scrollTop = startY + (maxScroll - startY) * ease;
+      if (t < 1) {
+        requestAnimationFrame(paso);
+      } else {
+        // Pausa breve abajo y vuelve arriba suavemente
+        focoTimerSeq.push(setTimeout(function () {
+          if (!cancelado) {
+            contenedor.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }, 700));
+      }
+    }
+    requestAnimationFrame(paso);
+  }
+
+  function mostrarNubeSola(texto, duracionMs) {
+    if (!nubeEl || !burbuja) return 0;
+    if (overlay.classList.contains('activo') || burbujaOcultaManual || estaEnInicio()) return 0;
+
+    var pedazos = dividirTextoEnPedazos(texto);
+    if (!pedazos.length) return 0;
+
+    // Asegura que la burbuja esté visible una sola vez, SIN recalcular/moverla en cada frase
+    if (!burbuja.classList.contains('visible')) {
+      irAPosicionFija(false);
+    }
+    burbuja.classList.add('visible', 'guiando');
+
+    var acumulado = 0;
+    // No cancelar focoTimerSeq para no borrar los pasos de la guía de botones
+
+    pedazos.forEach(function (parte) {
+      var esDatoClave = /m[íi]nim|env[íi]o|domicilio|whatsapp|horario|\$/i.test(parte);
+      // Más tiempo de lectura: ~85 ms por letra (mínimo 3.5 s, máximo 7.5 s)
+      var baseDur = Math.max(3500, Math.min(7500, parte.length * 85));
+      var dur = (pedazos.length === 1 && duracionMs)
+        ? Math.max(duracionMs, baseDur)
+        : (esDatoClave ? Math.max(5200, baseDur + 1200) : baseDur);
+
+      focoTimerSeq.push(setTimeout(function () {
+        if (focoTargetActual) return;
+        // Solo actualiza el texto y reposiciona la nube junto a la burbuja quieta
+        var r = burbuja.getBoundingClientRect();
+        posicionarBurbujaYNube(r, parte);
+      }, acumulado));
+
+      acumulado += dur;
+    });
+
+    focoTimerSeq.push(setTimeout(function () {
+      if (!focoTargetActual) {
+        ocultarNube();
+        burbuja.classList.remove('guiando');
+        burbuja.classList.add('volviendo');
+        void burbuja.offsetWidth;
+        irAPosicionFija(true);
+      }
+    }, acumulado + 150));
+
+    return acumulado;
+  }
+
+  function limpiarGuiaVisual(regresarScroll) {
+    focoTimerSeq.forEach(function (t) { clearTimeout(t); });
+    focoTimerSeq = [];
+    focoTargetActual = null;
+    if (focoRaf) { cancelAnimationFrame(focoRaf); focoRaf = 0; }
+    if (focoEl) focoEl.classList.remove('activo');
+    if (focoLbl) focoLbl.classList.remove('activo');
+    ocultarNube();
+
+    if (burbuja) {
+      if (!overlay.classList.contains('activo') && !burbujaOcultaManual && !estaEnInicio()) {
+        burbuja.classList.remove('guiando');
+        burbuja.classList.add('volviendo');
+        void burbuja.offsetWidth; // fuerza al navegador a animar el regreso
+        irAPosicionFija(true);
+      } else {
+        burbuja.classList.remove('guiando');
+      }
+    }
+
+    if (regresarScroll && scrollPrevioMuestra !== null) {
+      var destino = scrollPrevioMuestra;
+      scrollPrevioMuestra = null;
+      enModoGuia = false;
+      setTimeout(function () {
+        window.scrollTo({ top: destino, behavior: 'smooth' });
+      }, 120);
+    } else {
+      enModoGuia = false;
+      scrollPrevioMuestra = null;
+    }
+  }
+
+  function posicionarFoco() {
+    if (!focoTargetActual || !focoEl) return;
+    var r = focoTargetActual.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return;
+
+    var pad = 6;
+    var top = Math.max(4, r.top - pad);
+    var left = Math.max(4, r.left - pad);
+    var w = Math.min(window.innerWidth - 8, r.width + pad * 2);
+    var h = r.height + pad * 2;
+    var br = getComputedStyle(focoTargetActual).borderRadius || '16px';
+
+    focoEl.style.top = top + 'px';
+    focoEl.style.left = left + 'px';
+    focoEl.style.width = w + 'px';
+    focoEl.style.height = h + 'px';
+    focoEl.style.borderRadius = br === '0px' ? '16px' : br;
+
+    if (focoLbl && focoLbl.textContent) {
+      var lw = focoLbl.offsetWidth || 120;
+      var lx = Math.max(8, Math.min(window.innerWidth - lw - 8, left + w / 2 - lw / 2));
+      var ly = top > 44 ? top - 36 : top + h + 10;
+      focoLbl.style.left = lx + 'px';
+      focoLbl.style.top = ly + 'px';
+    }
+
+    posicionarBurbujaYNube(r, nubeEl ? nubeEl.textContent : '');
+  }
+
+  function senalarElemento(selectorOEl, etiqueta, duracionMs, textoNube) {
+    var el = typeof selectorOEl === 'string' ? document.querySelector(selectorOEl) : selectorOEl;
+    if (!el || !focoEl) return;
+
+    var r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return;
+
+    focoTargetActual = el;
+    // Autoscroll suave para mostrar el elemento
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); } catch (e) {}
+
+    if (focoLbl) {
+      focoLbl.textContent = etiqueta || '';
+      focoLbl.classList.toggle('activo', Boolean(etiqueta));
+    }
+
+    setTimeout(function () {
+      if (focoTargetActual !== el) return;
+      var rActual = el.getBoundingClientRect();
+      if (nubeEl && (textoNube || etiqueta)) {
+        nubeEl.textContent = textoNube || etiqueta;
+      }
+      posicionarFoco();
+      focoEl.classList.add('activo');
+      posicionarBurbujaYNube(rActual, textoNube || etiqueta);
+    }, 280);
+
+    if (duracionMs && duracionMs > 0) {
+      focoTimerSeq.push(setTimeout(function () {
+        if (focoTargetActual === el && !enModoGuia) {
+          limpiarGuiaVisual(true);
+        }
+      }, duracionMs));
+    }
+  }
+
+  // Secuencia guiada con autoscroll de muestra y retorno automático al finalizar
+  function ejecutarSecuenciaGuia(pasos) {
+    limpiarGuiaVisual(false);
+    scrollPrevioMuestra = window.scrollY;
+    enModoGuia = true;
+
+    var finTotal = 0;
+    pasos.forEach(function (p) {
+      var d = p.delay || 0;
+      var dur = p.dur || 2800;
+      if (d + dur > finTotal) finTotal = d + dur;
+
+      focoTimerSeq.push(setTimeout(function () {
+        senalarElemento(p.sel, p.label, 0, p.texto || p.label);
+      }, d));
+    });
+
+    // Al finalizar la última muestra, apaga el foco, vuelve la burbuja a su esquina y regresa al scroll original
+    focoTimerSeq.push(setTimeout(function () {
+      limpiarGuiaVisual(true);
+    }, finTotal + 350));
+  }
+
+  window.addEventListener('scroll', function () {
+    if (!focoTargetActual) return;
+    if (focoRaf) cancelAnimationFrame(focoRaf);
+    focoRaf = requestAnimationFrame(posicionarFoco);
+  }, { passive: true });
+  window.addEventListener('resize', posicionarFoco, { passive: true });
+
+  // Si el usuario toca la pantalla para interactuar, se apaga la guía al instante (sin devolverle el scroll)
+  document.addEventListener('pointerdown', function () {
+    if (focoEl && focoEl.classList.contains('activo')) limpiarGuiaVisual(false);
+  }, true);
+  function responderAsist(texto, porVoz, minimizar, omitirNube) {
     agregarMsg(texto, 'bot');
     if (porVoz) hablarTexto(texto);
-    if (minimizar) minimizarABurbuja();
+    if (minimizar) {
+      minimizarABurbuja();
+      if (!omitirNube) {
+        // Muestra la nube escrita aunque NO haya audio
+        setTimeout(function () {
+          mostrarNubeSola(texto, 3600);
+        }, 220);
+      }
+    }
   }
 
   function buscarCoberturaPorTexto(baseTxt) {
@@ -7833,7 +8424,23 @@ setTimeout(function () {
         'Danos tu dirección eligiendo entre el botón rojo que dice "Mi Ubicación" o si prefiere manualmente, toque el botón verde que dice "Quiero armarla". ' +
         'Si prefiere escribirla haga clic en el botón verde y luego en el cuadro de texto que dice "Toca para escribirla". ' +
         'Una vez puesta la dirección toque el botón azul "Validar"; si la dirección es válida haga clic en el botón verde "Pedir por WhatsApp", sino le recomendamos acercarse a nuestros almacenes.';
-      responderAsist(msgBog, porVoz, true);
+
+      // En el chat y por voz se mantiene completo, pero en la nube flotante se muestra por partes cortas
+      agregarMsg(msgBog, 'bot');
+      if (porVoz) hablarTexto(msgBog);
+      minimizarABurbuja();
+
+      setTimeout(function () {
+        mostrarNubeSola('Sí llegamos a Bogotá. El domicilio vale ' + formatearPesos(resultado.tarifa) + '.', 3200);
+      }, 220);
+
+      ejecutarSecuenciaGuia([
+        { sel: '#btnUsarUbicacion', label: '1. Mi Ubicación', texto: 'Toca "Mi Ubicación" para detectarla automáticamente.', delay: 3600, dur: 2900 },
+        { sel: '#btnDireccionManual', label: '2. Quiero armarla', texto: 'O toca "Quiero armarla" para ingresarla paso a paso.', delay: 6800, dur: 2900 },
+        { sel: '#direccionFinal', label: 'O escríbela aquí', texto: 'Si prefieres escribirla, toca este cuadro de texto.', delay: 10000, dur: 2900 },
+        { sel: '#btnValidarDir', label: '3. Validar', texto: 'Cuando esté lista, toca el botón azul "Validar".', delay: 13200, dur: 2700 },
+        { sel: '#botonesExternos .btnWa', label: '4. Pedir por WhatsApp', texto: 'Si es válida, toca "Pedir por WhatsApp". Si no, te esperamos en nuestros almacenes.', delay: 16200, dur: 3600 }
+      ]);
       return;
     }
 
@@ -7852,9 +8459,16 @@ setTimeout(function () {
       var msgCundi =
         'Para ' + resultado.muni.nombre + ' tenemos cobertura en ' + resultado.grupo.nombre + ', ' +
         'vale ' + formatearPesos(tarifaC) + ' pesos. ' +
-        (resultado.grupo.minimo > 0 ? 'El pedido mínimo es de ' + formatearPesos(resultado.grupo.minimo) + ' pesos. ' : '') +
-        'Haga clic en "Pedir por WhatsApp" para continuar.';
-      responderAsist(msgCundi, porVoz, true);
+        (resultado.grupo.minimo > 0 ? 'El pedido mínimo es de ' + formatearPesos(resultado.grupo.minimo) + ' pesos.' : '').trim();
+      responderAsist(msgCundi, porVoz, true, true);
+      setTimeout(function () {
+        var duracionTotal = mostrarNubeSola(msgCundi, 3600) || 4000;
+        focoTimerSeq.push(setTimeout(function () {
+          ejecutarSecuenciaGuia([
+            { sel: '#botonesExternos .btnWa, #botonesExternos', label: 'Pedir por WhatsApp', texto: 'Toca aquí en "Pedir por WhatsApp" para continuar.', delay: 0, dur: 3800 }
+          ]);
+        }, duracionTotal + 150));
+      }, 220);
       return;
     }
 
@@ -7864,14 +8478,25 @@ setTimeout(function () {
 
       setTimeout(function () {
         if (window.seleccionarCiudadNacional) window.seleccionarCiudadNacional(resultado.ciudadObj.id);
-      }, 220);
+        var bloqueNac = document.getElementById('bloqueNacional');
+        if (bloqueNac && typeof autoScrollAlDesplegar === 'function') {
+          autoScrollAlDesplegar(bloqueNac);
+        }
+      }, 320);
 
       var c = resultado.ciudadObj;
       var msgNac =
         'Para ' + c.ciudad + ' tenemos cobertura nacional, vale ' + formatearPesos(c.tarifa) + ' pesos, ' +
-        'esos pedidos salen el ' + c.diaParte + ' y llegan ' + c.diaLlega + '. ' +
-        'Haga clic en "Pedir por WhatsApp" para continuar.';
-      responderAsist(msgNac, porVoz, true);
+        'esos pedidos salen el ' + c.diaParte + ' y llegan ' + c.diaLlega + '.';
+      responderAsist(msgNac, porVoz, true, true);
+      setTimeout(function () {
+        var duracionTotal = mostrarNubeSola(msgNac, 3600) || 4000;
+        focoTimerSeq.push(setTimeout(function () {
+          ejecutarSecuenciaGuia([
+            { sel: '#botonesExternos .btnWa, #botonesExternos', label: 'Pedir por WhatsApp', texto: 'Toca aquí en "Pedir por WhatsApp" para continuar.', delay: 0, dur: 3800 }
+          ]);
+        }, duracionTotal + 150));
+      }, 220);
     }
   }
 
@@ -7902,14 +8527,40 @@ setTimeout(function () {
 
     // 2. Detectar intención de domicilio / envío / cobertura
     var pideDomicilio = /\b(domicilio|domicilios|envio|envios|enviar|envian|pueden enviar|cobertura|llegar|llegan|despacho|despachan|donde envian)\b/.test(base);
+    var datosMapaActuales = (window.MapaApp && window.MapaApp.obtenerDatosCargados)
+      ? window.MapaApp.obtenerDatosCargados()
+      : { zonas: [], cundinamarca: [], nacionales: [] };
+    var zonasListas = (datosMapaActuales.cundinamarca && datosMapaActuales.cundinamarca.length > 0) ||
+                      (datosMapaActuales.nacionales && datosMapaActuales.nacionales.length > 0);
     var resDirecto = buscarCoberturaPorTexto(base);
 
-    if (pideDomicilio || resDirecto) {
+    if (pideDomicilio || resDirecto || (!zonasListas && /\b(bogota|chia|cajica|zipaquira|soacha|cota|funza|mosquera|madrid|facatativa|medellin|cali|barranquilla|cartagena|bucaramanga|pereira|manizales|ibague|cucuta|santa marta|villavicencio)\b/.test(base))) {
       if (window.MapaApp && window.MapaApp.cargarZonasSiHaceFalta) {
         window.MapaApp.cargarZonasSiHaceFalta();
       }
       if (resDirecto) {
         ejecutarFlujoCobertura(resDirecto, porVoz);
+      } else if (!zonasListas) {
+        // Espera a que terminen de cargar las zonas desde Inicio antes de responder
+        var intentos = 0;
+        var timerEsperaZonas = setInterval(function () {
+          intentos++;
+          var resRetry = buscarCoberturaPorTexto(base);
+          var dm = (window.MapaApp && window.MapaApp.obtenerDatosCargados) ? window.MapaApp.obtenerDatosCargados() : null;
+          var yaCargo = dm && ((dm.cundinamarca && dm.cundinamarca.length > 0) || (dm.nacionales && dm.nacionales.length > 0));
+          if (resRetry) {
+            clearInterval(timerEsperaZonas);
+            ejecutarFlujoCobertura(resRetry, porVoz);
+          } else if (yaCargo || intentos >= 15) {
+            clearInterval(timerEsperaZonas);
+            if (pideDomicilio) {
+              esperandoCiudadCobertura = true;
+              responderAsist('¿Dónde está ubicado? Presione el botón azul y diga la ciudad donde se encuentra.', porVoz, false);
+            } else {
+              ejecutarFlujoCobertura(null, porVoz);
+            }
+          }
+        }, 300);
       } else {
         esperandoCiudadCobertura = true;
         responderAsist('¿Dónde está ubicado? Presione el botón azul y diga la ciudad donde se encuentra.', porVoz, false);
@@ -7949,6 +8600,15 @@ setTimeout(function () {
       'salsa', 'adobo', 'caldo', 'menu', 'navidad', 'navideno'
     ];
 
+    var vacias = [
+      'hola', 'buenas', 'buenos', 'dias', 'tardes', 'noches', 'quiero', 'quisiera',
+      'busco', 'buscar', 'necesito', 'tienen', 'tienes', 'hay', 'venden', 'vende',
+      'para', 'como', 'donde', 'cuanto', 'cuesta', 'vale', 'precio', 'precios',
+      'por', 'favor', 'me', 'te', 'le', 'un', 'una', 'unos', 'unas', 'el', 'la',
+      'los', 'las', 'de', 'del', 'en', 'con', 'sin', 'que', 'es', 'son', 'al', 'y', 'o',
+      'catalogo', 'producto', 'productos', 'algo', 'mas', 'ver', 'mostrar', 'muestrame'
+    ];
+
     var tokens = base.split(/\s+/).filter(Boolean);
     var encontradas = tokens.filter(function (t) {
       return permitidas.some(function (p) {
@@ -7956,7 +8616,14 @@ setTimeout(function () {
       });
     });
 
-    var limpia = encontradas.length ? encontradas.join(' ') : q.trim();
+    // Si la lista fija no coincidió, quita solo las palabras de relleno en vez de mandar toda la frase
+    var sinRelleno = tokens.filter(function (t) {
+      return t.length >= 2 && vacias.indexOf(t) === -1;
+    });
+
+    var limpia = encontradas.length
+      ? encontradas.join(' ')
+      : (sinRelleno.length ? sinRelleno.join(' ') : q.trim());
     var limpiaNorm = normalizarSimple(limpia);
 
     var btnCat = document.getElementById('btnIrCatalogo');
@@ -8017,13 +8684,11 @@ setTimeout(function () {
 
             if (window.CatalogoApp && window.CatalogoApp.esProductoAgotado && window.CatalogoApp.esProductoAgotado(prodData)) {
               partes.push('En este momento se encuentra agotado.');
-            } else {
-              partes.push('Si desea comprarlo, pulse el botón verde que dice "Agregar a la lista".');
             }
 
             respuesta = partes.join(' ');
           } else {
-            respuesta = 'Encontré ' + nombre + ' en el catálogo. Si desea comprarlo, pulse el botón verde que dice "Agregar a la lista".';
+            respuesta = 'Encontré ' + nombre + ' en el catálogo.';
           }
         } else {
           respuesta = 'Encontré ' + tarjetas.length + ' opciones. La primera es ' + nombre + '.';
@@ -8033,8 +8698,31 @@ setTimeout(function () {
         if (porVoz) hablarTexto(respuesta);
 
         minimizarABurbuja();
-        if (objetivo) objetivo.click();
-      } else {
+        if (objetivo) {
+          // 1. Abre el detalle del producto
+          objetivo.click();
+
+          // 2. Muestra la explicación por pedazos y barre el modal si no cabe en pantalla
+          setTimeout(function () {
+            var duracionTotal = mostrarNubeSola(respuesta, 3200) || 3200;
+            var bodyModal = document.getElementById('bodyDetalleProd');
+            if (bodyModal) hacerBarridoLento(bodyModal, duracionTotal);
+
+            focoTimerSeq.push(setTimeout(function () {
+              var btnAdd = document.querySelector('#footerDetalleProd .btnPrimarioSheet');
+              if (btnAdd && !btnAdd.disabled) {
+                senalarElemento(btnAdd, '', 4200, 'Toca aquí en "Agregar a la lista" para sumarlo a tu pedido.');
+              }
+            }, duracionTotal + 120));
+          }, 220);
+        } else {
+          // Cuando hay varios resultados (ej. 5 opciones): SÍ muestra la nubecita y hace barrido lento en el catálogo
+          setTimeout(function () {
+            var duracionTotal = mostrarNubeSola(respuesta, 3400) || 3400;
+            var listaCat = document.getElementById('listaProductosMarco');
+            if (listaCat) hacerBarridoLento(listaCat, Math.max(3200, duracionTotal));
+          }, 220);
+        }} else {
         respuesta = 'Busqué "' + limpia + '" en el catálogo, pero no encontré coincidencias. Intenta con una palabra más corta como pavo, pechuga o pernil.';
         agregarMsg(respuesta, 'bot');
         if (porVoz) hablarTexto(respuesta);
