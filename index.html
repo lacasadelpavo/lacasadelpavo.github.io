@@ -3282,7 +3282,7 @@ div:has(> #avatarChatAsistente) {
         <h3>Asistente de voz</h3>
         <button type="button" class="btnCerrarAsist" id="btnCerrarAsist" aria-label="Cerrar asistente">×</button>
       </div>
-      <div id="avatarChatAsistente" class="avatarSkinAsistente skin-pavo" aria-hidden="true">
+      <div id="avatarChatAsistente" class="avatarSkinAsistente skin-normal" aria-hidden="true">
         <div class="ojosAvatar">
           <span class="ojoAvatar"></span>
           <span class="ojoAvatar"></span>
@@ -7826,7 +7826,7 @@ setTimeout(function () {
   aplicarSkinAsistente(SKIN_ASISTENTE);
   window.cambiarSkinAsistente = aplicarSkinAsistente;
   // Cambia aquí la skin cuando quieras: 'normal' | 'navidad' | 'halloween' | 'pavo'
-  var SKIN_ASISTENTE = 'pavo';
+  var SKIN_ASISTENTE = 'normal';
 
   function aplicarSkinAsistente(nombreSkin) {
     if (!burbuja) return;
