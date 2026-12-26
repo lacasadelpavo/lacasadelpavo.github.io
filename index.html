@@ -6131,6 +6131,7 @@ function actualizarBotonLimpiarForm() {
         productoDetalleActivo = null;
         rangoSeleccionadoDetalle = null;
         overlayDetalle.classList.remove('abierto');
+        if (window.detenerGuiaAsistente) window.detenerGuiaAsistente();
       }
 
       function renderizarFooterDetalle(prod) {
@@ -7258,6 +7259,11 @@ if (!activar) cuadrarVistaCatalogo();
         eliminarItemLista: eliminarItemLista,
         obtenerItemsLista: obtenerItemsLista,
         esProductoAgotado: esProductoAgotado,
+        resetearAFiltroTodos: function () {
+          categoriaActiva = 'todas';
+          renderizarChipsCategorias();
+          renderizarListaProductos();
+        },
         obtenerProductoPorNombre: function (nombreBuscado) {
           var q = normalizarTexto(nombreBuscado).trim();
           return datosProductos.productos.find(function (p) {
@@ -8057,10 +8063,12 @@ setTimeout(function () {
     chat.scrollTop = chat.scrollHeight;
   }
   var audioActualAsist = null;
+  var onFinVozActual = null;
 
   function detenerVoz() {
+    onFinVozActual = null;
     if (audioActualAsist) {
-      try { audioActualAsist.pause(); } catch (e) {}
+      try { audioActualAsist.pause(); audioActualAsist.onended = null; } catch (e) {}
       audioActualAsist = null;
     }
     if ('speechSynthesis' in window) {
@@ -8068,42 +8076,96 @@ setTimeout(function () {
     }
   }
 
-  function hablarConNavegador(texto) {
-    if (!('speechSynthesis' in window)) return;
+  function hablarConNavegador(texto, alTerminar) {
+    if (!('speechSynthesis' in window)) {
+      if (alTerminar) setTimeout(alTerminar, Math.max(2400, texto.length * 60));
+      return;
+    }
     try {
       window.speechSynthesis.cancel();
       var ut = new SpeechSynthesisUtterance(texto);
       ut.lang = 'es-CO';
       ut.rate = 1.02;
+      ut.onend = function () { if (alTerminar) alTerminar(); };
+      ut.onerror = function () { if (alTerminar) alTerminar(); };
       window.speechSynthesis.speak(ut);
-    } catch (e) {}
+    } catch (e) {
+      if (alTerminar) alTerminar();
+    }
   }
 
-  function hablarTexto(texto) {
+  function hablarTexto(texto, alTerminar) {
     var limpio = String(texto || '').trim();
-    if (!limpio) return;
+    if (!limpio) {
+      if (alTerminar) alTerminar();
+      return;
+    }
     detenerVoz();
+    onFinVozActual = alTerminar || null;
 
-    // Si tu backend en Código.gs tiene activo obtenerAudioTTS, lo usa primero
+    var terminar = function () {
+      var cb = onFinVozActual;
+      onFinVozActual = null;
+      if (cb) cb();
+    };
+
     if (typeof llamarAppsScript === 'function') {
       llamarAppsScript('tts', { texto: limpio })
         .then(function (res) {
           if (res && res.ok && res.base64) {
             var mime = res.mime || 'audio/mp3';
             audioActualAsist = new Audio('data:' + mime + ';base64,' + res.base64);
+            audioActualAsist.onended = terminar;
+            audioActualAsist.onerror = function () { hablarConNavegador(limpio, terminar); };
             audioActualAsist.play().catch(function () {
-              hablarConNavegador(limpio);
+              hablarConNavegador(limpio, terminar);
             });
           } else {
-            hablarConNavegador(limpio);
+            hablarConNavegador(limpio, terminar);
           }
         })
         .catch(function () {
-          hablarConNavegador(limpio);
+          hablarConNavegador(limpio, terminar);
         });
     } else {
-      hablarConNavegador(limpio);
+      hablarConNavegador(limpio, terminar);
     }
+  }
+
+  function hablarYMostrarNubePorFrases(frases, porVoz, alTerminarTodo) {
+    if (!Array.isArray(frases) || !frases.length) {
+      if (alTerminarTodo) alTerminarTodo();
+      return;
+    }
+    var idx = 0;
+    function siguiente() {
+      if (idx >= frases.length) {
+        if (alTerminarTodo) alTerminarTodo();
+        return;
+      }
+      var item = frases[idx++];
+      var txt = typeof item === 'string' ? item : item.texto;
+      var sel = typeof item === 'string' ? null : item.sel;
+      var lbl = typeof item === 'string' ? '' : (item.label || '');
+
+      if (sel) {
+        senalarElemento(sel, lbl, 0, txt);
+      } else if (nubeEl && burbuja && !overlay.classList.contains('activo') && !burbujaOcultaManual && !estaEnInicio()) {
+        if (!burbuja.classList.contains('visible')) irAPosicionFija(false);
+        burbuja.classList.add('visible', 'guiando');
+        posicionarBurbujaYNube(burbuja.getBoundingClientRect(), txt);
+      }
+
+      if (porVoz) {
+        hablarTexto(txt, function () {
+          focoTimerSeq.push(setTimeout(siguiente, 180));
+        });
+      } else {
+        var durLectura = Math.max(2800, Math.min(7000, txt.length * 70));
+        focoTimerSeq.push(setTimeout(siguiente, durLectura));
+      }
+    }
+    siguiente();
   }
 
   function normalizarSimple(s) {
@@ -8336,7 +8398,10 @@ setTimeout(function () {
       scrollPrevioMuestra = null;
     }
   }
-
+  window.detenerGuiaAsistente = function () {
+    detenerVoz();
+    limpiarGuiaVisual(false);
+  };
   function posicionarFoco() {
     if (!focoTargetActual || !focoEl) return;
     var r = focoTargetActual.getBoundingClientRect();
@@ -8515,28 +8580,25 @@ setTimeout(function () {
       if (tabReg) tabReg.click();
       if (window.resetearCundinamarcaABogota) window.resetearCundinamarcaABogota(true, true);
 
-      var msgBog =
-        'Tenemos disponibilidad en Bogotá, el domicilio vale ' + formatearPesos(resultado.tarifa) + ' pesos. ' +
-        'Danos tu dirección eligiendo entre el botón rojo que dice "Mi Ubicación" o si prefiere manualmente, toque el botón verde que dice "Quiero armarla". ' +
-        'Si prefiere escribirla haga clic en el botón verde y luego en el cuadro de texto que dice "Toca para escribirla". ' +
-        'Una vez puesta la dirección toque el botón azul "Validar"; si la dirección es válida haga clic en el botón verde "Pedir por WhatsApp", sino le recomendamos acercarse a nuestros almacenes.';
+      var pasosBogota = [
+        { sel: null, label: '', texto: 'Sí llegamos a Bogotá. El domicilio vale ' + formatearPesos(resultado.tarifa) + ' pesos.' },
+        { sel: '#btnUsarUbicacion', label: '1. Mi Ubicación', texto: 'Toca el botón rojo "Mi Ubicación" para detectarla automáticamente.' },
+        { sel: '#btnDireccionManual', label: '2. Quiero armarla', texto: 'O toca el botón verde "Quiero armarla" para ingresarla paso a paso.' },
+        { sel: '#direccionFinal', label: 'O escríbela aquí', texto: 'Si prefieres escribirla, toca este cuadro de texto.' },
+        { sel: '#btnValidarDir', label: '3. Validar', texto: 'Cuando esté lista, toca el botón azul "Validar".' },
+        { sel: '#botonesExternos .btnWa', label: '4. Pedir por WhatsApp', texto: 'Si es válida, toca "Pedir por WhatsApp". Si no, te esperamos en nuestros almacenes.' }
+      ];
 
-      // En el chat y por voz se mantiene completo, pero en la nube flotante se muestra por partes cortas
-      agregarMsg(msgBog, 'bot');
-      if (porVoz) hablarTexto(msgBog);
+      agregarMsg(pasosBogota.map(function (p) { return p.texto; }).join(' '), 'bot');
       minimizarABurbuja();
+      scrollPrevioMuestra = window.scrollY;
+      enModoGuia = true;
 
       setTimeout(function () {
-        mostrarNubeSola('Sí llegamos a Bogotá. El domicilio vale ' + formatearPesos(resultado.tarifa) + '.', 3200);
-      }, 220);
-
-      ejecutarSecuenciaGuia([
-        { sel: '#btnUsarUbicacion', label: '1. Mi Ubicación', texto: 'Toca "Mi Ubicación" para detectarla automáticamente.', delay: 3600, dur: 2900 },
-        { sel: '#btnDireccionManual', label: '2. Quiero armarla', texto: 'O toca "Quiero armarla" para ingresarla paso a paso.', delay: 6800, dur: 2900 },
-        { sel: '#direccionFinal', label: 'O escríbela aquí', texto: 'Si prefieres escribirla, toca este cuadro de texto.', delay: 10000, dur: 2900 },
-        { sel: '#btnValidarDir', label: '3. Validar', texto: 'Cuando esté lista, toca el botón azul "Validar".', delay: 13200, dur: 2700 },
-        { sel: '#botonesExternos .btnWa', label: '4. Pedir por WhatsApp', texto: 'Si es válida, toca "Pedir por WhatsApp". Si no, te esperamos en nuestros almacenes.', delay: 16200, dur: 3600 }
-      ]);
+        hablarYMostrarNubePorFrases(pasosBogota, porVoz, function () {
+          limpiarGuiaVisual(true);
+        });
+      }, 280);
       return;
     }
 
@@ -8663,7 +8725,29 @@ setTimeout(function () {
       }
       return;
     }
+    // 2.5. Si pregunta directamente por el catálogo -> abre y hace tour
+    if (/\b(catalogo|ver catalogo|como funciona el catalogo|como uso el catalogo)\b/.test(base) && !/\b(pavo|pechuga|pernil|pato|rollo|ala|alas|pierna|muslo|jamon|chorizo|salchicha|hamburguesa)\b/.test(base)) {
+      var btnCatTour = document.getElementById('btnIrCatalogo');
+      if (btnCatTour) btnCatTour.click();
 
+      var pasosCat = [
+        { sel: '#switchModoCatalogo', label: 'Cambiar vista', texto: 'Aquí puedes cambiar entre la Lista Interactiva y el Catálogo en PDF.' },
+        { sel: '#inputBuscarProducto', label: 'Buscador', texto: 'En la lista interactiva puedes buscar cualquier producto escribiendo su nombre aquí.' },
+        { sel: '#accionesPie .btnWa, #accionesPie', label: 'Pedir por WhatsApp', texto: 'Cuando estés listo, toca "Pedir por WhatsApp" para enviarnos tu pedido.' }
+      ];
+
+      agregarMsg(pasosCat.map(function (p) { return p.texto; }).join(' '), 'bot');
+      minimizarABurbuja();
+      scrollPrevioMuestra = window.scrollY;
+      enModoGuia = true;
+
+      setTimeout(function () {
+        hablarYMostrarNubePorFrases(pasosCat, porVoz, function () {
+          limpiarGuiaVisual(true);
+        });
+      }, 320);
+      return;
+    }
     // 3. Flujo normal de búsqueda de productos
     var diminutivos = [
       [/\bpavit[oa]s?\b/g, 'pavo'],
@@ -8724,7 +8808,9 @@ setTimeout(function () {
 
     var btnCat = document.getElementById('btnIrCatalogo');
     if (btnCat) btnCat.click();
-
+    if (window.CatalogoApp && window.CatalogoApp.resetearAFiltroTodos) {
+      window.CatalogoApp.resetearAFiltroTodos();
+    }
     var inputCat = document.getElementById('inputBuscarProducto');
     if (inputCat) {
       inputCat.value = limpia;
