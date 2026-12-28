@@ -641,16 +641,18 @@
   <!-- ===== ASISTENTE DE VOZ ===== -->
   <div class="overlayAsistente" id="overlayAsistente" role="dialog" aria-modal="true" aria-label="Asistente de voz">
     <div class="sheetAsistente">
-      <div class="headAsistente">
-        <h3>Asistente de voz</h3>
-        <button type="button" class="btnCerrarAsist" id="btnCerrarAsist" aria-label="Cerrar asistente">×</button>
-      </div>
       <div id="avatarChatAsistente" class="avatarSkinAsistente skin-normal" aria-hidden="true">
         <div class="ojosAvatar">
           <span class="ojoAvatar"></span>
           <span class="ojoAvatar"></span>
         </div>
       </div>
+
+      <div class="headAsistente">
+        <h3>Asistente de voz</h3>
+        <button type="button" class="btnCerrarAsist" id="btnCerrarAsist" aria-label="Cerrar asistente">×</button>
+      </div>
+
       <div class="chatAsistente" id="chatAsistente">
         <div class="msgAsist bot">¡Hola! Toca el micrófono y dime qué producto buscas o cómo te puedo ayudar.</div>
       </div>
@@ -687,6 +689,19 @@
   <button type="button" class="burbujaAsistente" id="burbujaAsistente" aria-label="Abrir asistente">
     <span class="burbujaOjos" aria-hidden="true"><i></i><i></i></span>
   </button>
+  <div class="zonaPapeleraBurbuja" id="zonaPapeleraBurbuja" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="3 6 5 6 21 6"/>
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+      <path d="M10 11v6M14 11v6"/>
+    </svg>
+  </div>
+  <div class="focoAsistente" id="focoAsistente" aria-hidden="true"></div>
+  <div class="focoAsistenteEtiqueta" id="focoAsistenteEtiqueta" aria-hidden="true"></div>
+  <div class="nubeAsistente" id="nubeAsistente" aria-live="polite"></div>
+  <button type="button" class="burbujaAsistente" id="burbujaAsistente" aria-label="Abrir asistente">
+    <span class="burbujaOjos" aria-hidden="true"><i></i><i></i></span>
+  </button>
   <!-- ===== POP-UP / CARD DE TOUR DEL ASISTENTE (ESTILO iOS) ===== -->
   <div class="overlayTourAsist" id="overlayTourAsist" role="dialog" aria-modal="true" aria-labelledby="tituloTourAsist">
     <div class="cardTourAsist">
@@ -701,7 +716,7 @@
       <h3 id="tituloTourAsist">¡Hola! ¿Te explico cómo consultar?</h3>
       <p id="descTourAsist">Puedo darte un recorrido rápido por el catálogo y las zonas de envío.</p>
       <div class="botonesTourAsist">
-        <button type="button" id="btnTourNo" class="btnTourSec">Quiero hacerlo yo</button>
+        <button type="button" id="btnTourNo" class="btnTourSec">Ahora no</button>
         <button type="button" id="btnTourSi" class="btnTourPri">Sí, ayúdame</button>
       </div>
     </div>
@@ -709,6 +724,14 @@
 
   <button type="button" id="btnSaltarTour" class="btnSaltarTour" aria-label="Saltar tour">
     <span>Saltar tour</span>
+    <span class="xSaltar" aria-hidden="true">×</span>
+  </button>
+  <!-- Escudo invisible que bloquea toques durante la explicación del asistente -->
+  <div id="escudoGuiaAsist" style="display:none; position:fixed; inset:0; z-index:9990; background:transparent; touch-action:none;"></div>
+
+  <!-- Botón para cerrar/saltar la explicación del asistente (mismo estilo que Saltar tour) -->
+  <button type="button" id="btnCerrarExplicacion" class="btnSaltarTour" aria-label="Cerrar explicación" style="z-index:9999;">
+    <span>Cerrar explicación</span>
     <span class="xSaltar" aria-hidden="true">×</span>
   </button>
   <script src="app.js?v=1"></script>
@@ -1013,22 +1036,70 @@ function _bloquearScrollManual(e) {
   e.preventDefault();
 }
 
+var escudoGuia = document.getElementById('escudoGuiaAsist');
+var btnCerrarExp = document.getElementById('btnCerrarExplicacion');
+
+function _bloquearClicFueraDeGuia(e) {
+  if (!_scrollLockActivo) return;
+
+  var target = e.target;
+  if (!target) return;
+
+  // 1. Permitir botones de saltar / cerrar
+  if (target.closest && (target.closest('#btnCerrarExplicacion') || target.closest('#btnSaltarTour'))) {
+    return;
+  }
+
+  // 2. Permitir el elemento que el asistente está señalando actualmente
+  if (focoTargetActual && (target === focoTargetActual || focoTargetActual.contains(target))) {
+    return;
+  }
+
+  // Todo lo demás queda inactivo durante la explicación
+  e.preventDefault();
+  e.stopPropagation();
+}
+
 function activarBloqueoScrollGuia() {
-  if (_scrollLockActivo) return;
-  _scrollLockActivo = true;
-  document.documentElement.classList.add('guia-scroll-bloqueado');
-  document.body.classList.add('guia-scroll-bloqueado');
-  window.addEventListener('wheel', _bloquearScrollManual, { passive: false, capture: true });
-  window.addEventListener('touchmove', _bloquearScrollManual, { passive: false, capture: true });
+  if (!_scrollLockActivo) {
+    _scrollLockActivo = true;
+    document.documentElement.classList.add('guia-scroll-bloqueado');
+    document.body.classList.add('guia-scroll-bloqueado');
+    window.addEventListener('wheel', _bloquearScrollManual, { passive: false, capture: true });
+    window.addEventListener('touchmove', _bloquearScrollManual, { passive: false, capture: true });
+    document.addEventListener('click', _bloquearClicFueraDeGuia, true);
+    document.addEventListener('pointerdown', _bloquearClicFueraDeGuia, true);
+  }
+  if (btnCerrarExp && !tourActivo) btnCerrarExp.classList.add('visible');
 }
 
 function desactivarBloqueoScrollGuia() {
-  if (!_scrollLockActivo) return;
-  _scrollLockActivo = false;
-  document.documentElement.classList.remove('guia-scroll-bloqueado');
-  document.body.classList.remove('guia-scroll-bloqueado');
-  window.removeEventListener('wheel', _bloquearScrollManual, { capture: true });
-  window.removeEventListener('touchmove', _bloquearScrollManual, { capture: true });
+  if (_scrollLockActivo) {
+    _scrollLockActivo = false;
+    document.documentElement.classList.remove('guia-scroll-bloqueado');
+    document.body.classList.remove('guia-scroll-bloqueado');
+    window.removeEventListener('wheel', _bloquearScrollManual, { capture: true });
+    window.removeEventListener('touchmove', _bloquearScrollManual, { capture: true });
+    document.removeEventListener('click', _bloquearClicFueraDeGuia, true);
+    document.removeEventListener('pointerdown', _bloquearClicFueraDeGuia, true);
+  }
+  if (escudoGuia) escudoGuia.style.display = 'none';
+  if (btnCerrarExp) btnCerrarExp.classList.remove('visible');
+  var btnSaltar = document.getElementById('btnSaltarTour');
+  if (btnSaltar) btnSaltar.classList.remove('visible');
+  if (typeof tourActivo !== 'undefined') tourActivo = false;
+}
+
+if (btnCerrarExp) {
+  btnCerrarExp.addEventListener('click', function () {
+    detenerVoz();
+    limpiarGuiaVisual(false);
+    if (burbuja && !burbujaOcultaManual && !estaEnInicio()) {
+      burbuja.classList.remove('guiando');
+      burbuja.classList.add('volviendo');
+      irAPosicionFija(true);
+    }
+  });
 }
 
 function enfocarElementoGuia(el) {
@@ -1109,11 +1180,13 @@ function enfocarElementoGuia(el) {
   function abrirAsistente() {
     burbujaOcultaManual = false;
     overlay.classList.add('activo');
+    if (window.ScrollLockApp) window.ScrollLockApp.bloquear('asistente');
     if (burbuja) burbuja.classList.remove('visible');
   }
 
   function minimizarABurbuja() {
     overlay.classList.remove('activo');
+    if (window.ScrollLockApp) window.ScrollLockApp.liberar('asistente');
     burbujaOcultaManual = false;
     detenerVoz();
     if (burbuja) {
@@ -1124,6 +1197,7 @@ function enfocarElementoGuia(el) {
 
   function eliminarBurbuja() {
     overlay.classList.remove('activo');
+    if (window.ScrollLockApp) window.ScrollLockApp.liberar('asistente');
     burbujaOcultaManual = true;
     detenerVoz();
     if (burbuja) burbuja.classList.remove('visible', 'arrastrando', 'imantada', 'volviendo');
@@ -1705,10 +1779,25 @@ function enfocarElementoGuia(el) {
   }, { passive: true });
   window.addEventListener('resize', posicionarFoco, { passive: true });
 
-  // Si el usuario toca la pantalla para interactuar, se apaga la guía al instante (sin devolverle el scroll)
-  document.addEventListener('pointerdown', function () {
-    if (focoEl && focoEl.classList.contains('activo')) limpiarGuiaVisual(false);
-  }, true);
+// Si el usuario toca el elemento señalado, deja que se ejecute su acción
+  // y luego detiene la guía igual que el botón "Cerrar explicación" / "Saltar tour"
+  document.addEventListener('click', function (e) {
+    if (!focoTargetActual || !focoEl || !focoEl.classList.contains('activo')) return;
+    var target = e.target;
+    if (!target) return;
+
+    if (target === focoTargetActual || focoTargetActual.contains(target)) {
+      setTimeout(function () {
+        detenerVoz();
+        limpiarGuiaVisual(false);
+        if (burbuja && !burbujaOcultaManual && !estaEnInicio()) {
+          burbuja.classList.remove('guiando');
+          burbuja.classList.add('volviendo');
+          irAPosicionFija(true);
+        }
+      }, 0);
+    }
+  });
   function responderAsist(texto, porVoz, minimizar, omitirNube) {
     agregarMsg(texto, 'bot');
     if (porVoz) hablarTexto(texto);
@@ -1865,14 +1954,121 @@ function enfocarElementoGuia(el) {
       }, 220);
     }
   }
+    // ===== Ayudas de horarios y preguntas frecuentes =====
+  function palabrasClaveFaq(texto) {
+    var vacias = /^(a|al|antes|aqui|con|como|cual|cuando|cuanto|cuanta|de|debo|del|el|en|es|esta|hacer|hacen|hago|hay|la|las|lo|los|me|mi|mis|o|para|por|puedo|que|quiero|saber|se|si|son|su|sus|tienen|un|una|y|yo|producto|productos)$/;
+    return normalizarSimple(texto).split(' ').filter(function (w) {
+      return w && !vacias.test(w);
+    }).map(function (w) {
+      if (/^envi/.test(w)) return 'envi';
+      if (/^cal(i)?ent/.test(w)) return 'calen';
+      if (/^(ped(id|ir)|pido)/.test(w)) return 'pedid';
+      return w.slice(0, 5);
+    });
+  }
 
+  // Compara la consulta SOLO con las preguntas (nunca con las respuestas)
+  function buscarPreguntaFaq(base) {
+    if (/\b(precio|precios|vale|valen|cuesta|cuestan|valor)\b/.test(base)) return null;
+    var esPregunta = /\b(como|cuando|cuanto|cuanta|puedo|hacen|tienen|debo)\b/.test(base);
+    var usuario = palabrasClaveFaq(base);
+    if (esPregunta) {
+      usuario = usuario.filter(function (w) {
+        return !/^(pavo|pavos|pechu|perni|pato|rollo|pollo|jamon)$/.test(w);
+      });
+    }
+    if (!usuario.length) return null;
+
+    var mejor = null, mejorPuntaje = 0;
+    document.querySelectorAll('#listaFaqContainer .btnPreguntaFaq').forEach(function (btn) {
+      var claves = palabrasClaveFaq(btn.textContent);
+      var aciertos = claves.filter(function (c) { return usuario.indexOf(c) !== -1; }).length;
+      if (!aciertos) return;
+      var deLaPregunta = aciertos / claves.length;
+      var delUsuario = aciertos / usuario.length;
+      var vale = aciertos >= 2
+        ? (deLaPregunta >= 0.5 && delUsuario >= 0.6)
+        : (usuario.length === 1 && (claves.length === 1 || (esPregunta && !/^(pedid|envi)$/.test(usuario[0]))));
+      if (vale && deLaPregunta + delUsuario > mejorPuntaje) {
+        mejor = btn;
+        mejorPuntaje = deLaPregunta + delUsuario;
+      }
+    });
+    return mejor;
+  }
+
+  // Cierra el chat, prepara la sección y la señala con el scroll manual bloqueado
+  function guiarEnPantalla(prepararVista, frases, porVoz) {
+    esperandoCiudadCobertura = false;
+    agregarMsg(frases.map(function (f) { return f.texto; }).join(' '), 'bot');
+    minimizarABurbuja();
+    limpiarGuiaVisual(false);
+    enModoGuia = true;
+    prepararVista();
+    activarBloqueoScrollGuia();
+    // Espera a que la vista y el desplegable terminen de moverse
+    focoTimerSeq.push(setTimeout(function () {
+      hablarYMostrarNubePorFrases(frases, porVoz, function () {
+        limpiarGuiaVisual(false); // se queda donde quedó, no regresa
+      });
+    }, 900));
+  }
+
+  function guiarHorarios(porVoz) {
+    guiarEnPantalla(function () {
+      NavegacionApp.irA('inicio');
+      var panel = document.getElementById('acordeonHorarios');
+      if (panel && !panel.classList.contains('abierto')) {
+        document.getElementById('btnHorarios').click();
+      }
+    }, [{ sel: '#listaHorarios', texto: 'Aquí puedes visualizar nuestros horarios.' }], porVoz);
+  }
+
+  function guiarPreguntaFaq(btn, porVoz) {
+    var tarjeta = btn.parentElement;
+    guiarEnPantalla(function () {
+      NavegacionApp.irA('faq');
+      if (!tarjeta.classList.contains('abierta')) btn.click();
+    }, [
+      { sel: tarjeta, texto: 'Aquí puedes ver la respuesta a tu pregunta. Si tienes alguna otra duda y no la hallas aquí, puedes' },
+      { sel: '#btnFaqWhatsapp', texto: 'Pulsar el botón verde «¿Tienes otra duda? Escríbenos».' }
+    ], porVoz);
+  }
   function procesarConsulta(texto, porVoz) {
     var q = String(texto || '').trim();
     if (!q) return;
     agregarMsg(q, 'user');
 
     var base = normalizarSimple(q);
-
+        // 0. Horarios
+    if (/\b(horario|horarios|que hora|abren|cierran|abierto|abiertos|atienden)\b/.test(base)) {
+      guiarHorarios(porVoz);
+      return;
+    }
+    // 0.2. Ubicación / Sedes / Visitar / Tienda o Almacén
+    if (/\b(donde quedan|donde estan|donde los encuentro|donde se encuentran|donde puedo encontrarlos|donde puedo encontrar|donde encontrarlos|donde encontrar|como encontrarlos|como los encuentro|donde ubicarlos|donde los ubico|ubicacion|ubicados|direccion|direcciones|sede|sedes|punto|puntos|punto fisico|puntos fisicos|tienda|tiendas|local|locales|almacen|almacenes|negocio|sucursal|sucursales|ir a la tienda|ir al almacen|ir al local|ir alla|quiero ir|puedo ir|visitar|visitarlos|visitar la tienda|visitar el almacen|pasar por|recoger|recogerlo|recoger en tienda|retirar|retirar en tienda|comprar personalmente|en persona|como llego|como llegar|mapa de ubicacion)\b/.test(base)) {
+      guiarEnPantalla(function () {
+        NavegacionApp.irA('inicio');
+        if (window.SedesApp && typeof window.SedesApp.abrirYResaltar === 'function') {
+          window.SedesApp.abrirYResaltar();
+        } else {
+          var btnSedes = document.getElementById('btnDondeEncuentro');
+          var acSedes = document.getElementById('acordeonMapa');
+          if (btnSedes && acSedes && !acSedes.classList.contains('abierto')) {
+            btnSedes.click();
+          }
+        }
+      }, [
+        { sel: '#acordeonMapa', label: 'Nuestras sedes', texto: 'Aquí encuentras la dirección exacta de nuestras sedes y los botones para abrir Google Maps o Waze.' }
+      ], porVoz);
+      return;
+    }
+    // 0.5. Coincidencia con una pregunta frecuente (si nombra una ciudad, sigue a cobertura)
+    var preguntaFaq = buscarPreguntaFaq(base);
+    if (preguntaFaq && !buscarCoberturaPorTexto(base)) {
+      guiarPreguntaFaq(preguntaFaq, porVoz);
+      return;
+    }
     // 1. Si el asistente estaba esperando la ciudad
     if (esperandoCiudadCobertura) {
       if (window.MapaApp && window.MapaApp.cargarZonasSiHaceFalta) {
@@ -2200,7 +2396,7 @@ function enfocarElementoGuia(el) {
       {
         sel: '#btnDondeEncuentro',
         label: '3. Ubicación',
-        texto: 'Si prefieres recoger tu pedido, aquí encuentras nuestras sedes en el mapa.',
+        texto: 'Si prefieres comprar directamente tu pedido, aquí encuentras nuestras sedes en el mapa.',
         delay: 8800,
         dur: 4000
       },
