@@ -18,7 +18,9 @@
       whatsappNum: '',
       lineaForzada: '',
       lineasWhatsapp: {},
-      sedes: []
+      sedes: [],
+      faq: [],
+      preguntasFrecuentes: []
     };
 
     const $ = function (id) { return document.getElementById(id); };
@@ -241,6 +243,8 @@
       }
 
       if (window.SedesApp) window.SedesApp.renderizarSedes();
+	  if (window.FaqApp) window.FaqApp.renderizar();
+      if (window.HorariosApp) window.HorariosApp.renderizar();
       if (window.BotonesApp) window.BotonesApp.reconstruir();
       if (window.CatalogoApp) window.CatalogoApp.asegurarBotonWaPie();
     }
@@ -253,6 +257,7 @@
       const vistaInicio = $('vistaInicio');
       const vistaMapa = $('vistaMapa');
       const vistaCatalogo = $('vistaCatalogo');
+	  const vistaFaq = $('vistaFaq');
       const btnIrWa = $('btnIrWhatsapp');
       const btnVolverInicio = $('btnVolverInicio');
 
@@ -260,10 +265,12 @@
         const esInicio = nombreVista === 'inicio';
         const esMapa = nombreVista === 'mapa';
         const esCatalogo = nombreVista === 'catalogo';
+		const esFaq = nombreVista === 'faq';
 
         vistaInicio.classList.toggle('activa', esInicio);
         vistaMapa.classList.toggle('activa', esMapa);
         vistaCatalogo.classList.toggle('activa', esCatalogo);
+		if (vistaFaq) vistaFaq.classList.toggle('activa', esFaq);
         card.classList.toggle('modoMapa', esMapa);
         card.classList.toggle('modoCatalogo', esCatalogo);
 
@@ -286,11 +293,131 @@
 
       $('btnIrCatalogo').addEventListener('click', function () { NavegacionApp.irA('catalogo'); });
       $('btnIrMapa').addEventListener('click', function () { NavegacionApp.irA('mapa'); });
-      btnVolverInicio.addEventListener('click', function () { NavegacionApp.irA('inicio'); });
+      if ($('btnIrFaq')) {
+        $('btnIrFaq').addEventListener('click', function () { NavegacionApp.irA('faq'); });
+      }
+	  btnVolverInicio.addEventListener('click', function () { NavegacionApp.irA('inicio'); });
 
       return { irA: irA };
     })();
+	// =====================================================================
+    //  SECCIÓN PREGUNTAS FRECUENTES (ACORDEÓN ESTILO iOS)
+    // =====================================================================
+    window.HorariosApp = (function () {
+      const btn = $('btnHorarios');
+      const panel = $('acordeonHorarios');
+      const lista = $('listaHorarios');
+      if (!btn || !panel || !lista) return null;
 
+      function renderizar() {
+        const sedes = (Array.isArray(CONFIG_INICIAL.sedes) ? CONFIG_INICIAL.sedes : [])
+          .filter(function (s) { return s.horario; });
+
+        lista.innerHTML = sedes.length
+          ? sedes.map(function (s) {
+              const franjas = String(s.horario).split(';').map(function (f) {
+                const t = f.trim();
+                if (!t) return '';
+                const m = t.match(/^(.*?):\s+(.*)$/);
+                return '<div class="franjaHorario">' +
+                  (m ? '<span>' + escHtml(m[1]) + '</span>' : '') +
+                  '<strong>' + escHtml(m ? m[2] : t) + '</strong></div>';
+              }).join('');
+              return '<div class="filaHorario"><b>' + escHtml(s.nombre) + '</b>' +
+                '<span>' + escHtml(s.direccion) + '</span>' + franjas + '</div>';
+            }).join('')
+          : '<div class="listaCiudadesVacia">Pronto publicaremos nuestros horarios.</div>';
+      }
+
+      btn.addEventListener('click', function () {
+        const abierto = !panel.classList.contains('abierto');
+        panel.classList.toggle('abierto', abierto);
+        btn.classList.toggle('abierta', abierto);
+        btn.setAttribute('aria-expanded', String(abierto));
+        if (abierto) autoScrollAlDesplegar(panel);
+      });
+
+      renderizar();
+      return { renderizar: renderizar };
+    })();window.FaqApp = (function () {
+      const contenedor = $('listaFaqContainer');
+      const btnWaFaq = $('btnFaqWhatsapp');
+      let indiceAbierto = -1;
+
+      function obtenerListaFaq() {
+  const raw = Array.isArray(CONFIG_INICIAL.preguntasFrecuentes) && CONFIG_INICIAL.preguntasFrecuentes.length
+    ? CONFIG_INICIAL.preguntasFrecuentes
+    : (Array.isArray(CONFIG_INICIAL.faq) && CONFIG_INICIAL.faq.length
+      ? CONFIG_INICIAL.faq
+      : (Array.isArray(CONFIG_INICIAL.preguntas) ? CONFIG_INICIAL.preguntas : []));
+
+  return raw.map(function (item) {
+    if (!item || typeof item !== 'object') return null;
+    const p = item.pregunta || item.Pregunta || item.q || item.titulo || item.Titulo || '';
+    const r = item.respuesta || item.Respuesta || item.a || item.texto || item.Texto || '';
+    return (String(p).trim() && String(r).trim()) ? { pregunta: String(p).trim(), respuesta: String(r).trim() } : null;
+  }).filter(Boolean);
+}
+
+      function renderizar() {
+        if (!contenedor) return;
+        if (btnWaFaq) {
+          btnWaFaq.href = WhatsAppOrigenApp.getUrlConTexto('Hola, tengo una duda que no encontré en preguntas frecuentes.');
+        }
+
+        const lista = obtenerListaFaq();
+        contenedor.innerHTML = '';
+        indiceAbierto = -1;
+
+        if (!lista.length) {
+          contenedor.innerHTML = '<div class="listaCiudadesVacia">Pronto agregaremos nuestras preguntas frecuentes.</div>';
+          return;
+        }
+
+        lista.forEach(function (item, idx) {
+          const card = document.createElement('div');
+          card.className = 'itemFaq';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btnPreguntaFaq';
+          btn.setAttribute('aria-expanded', 'false');
+          btn.innerHTML =
+            '<span>' + escHtml(item.pregunta || item.q) + '</span>' +
+            '<svg class="chevFaq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+
+          const panel = document.createElement('div');
+          panel.className = 'respuestaFaqPanel';
+          panel.innerHTML =
+            '<div class="respuestaFaqClip">' +
+              '<div class="respuestaFaqTexto">' + escHtml(item.respuesta || item.a) + '</div>' +
+            '</div>';
+
+          btn.addEventListener('click', function () {
+            const yaAbierta = indiceAbierto === idx;
+            indiceAbierto = yaAbierta ? -1 : idx;
+
+            Array.from(contenedor.querySelectorAll('.itemFaq')).forEach(function (el, i) {
+              const act = i === indiceAbierto;
+              el.classList.toggle('abierta', act);
+              const b = el.querySelector('.btnPreguntaFaq');
+              if (b) b.setAttribute('aria-expanded', String(act));
+            });
+
+            if (!yaAbierta && typeof autoScrollAlDesplegar === 'function') {
+              autoScrollAlDesplegar(card);
+            }
+          });
+
+          card.appendChild(btn);
+          card.appendChild(panel);
+          contenedor.appendChild(card);
+        });
+      }
+
+      renderizar();
+      return { renderizar: renderizar };
+    })();
     // =====================================================================
     //  DESPLEGABLE "¿DÓNDE LOS ENCUENTRO?" CON ACORDEÓN EXCLUSIVO POR SEDE
     // =====================================================================
@@ -394,7 +521,7 @@
               '<span class="nombreSedePrincipal">' + escHtml(sede.nombre || ('Sede ' + (idx + 1))) + '</span>' +
               '<span class="direccionSedeAzul">' + escHtml(sede.direccion) + '</span>' +
               (sede.ciudad ? '<span class="ciudadSede">' + escHtml(sede.ciudad) + '</span>' : '') +
-            '</div>' +
+			'</div>' +
             '<svg class="chevSede" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 
           btnCabecera.addEventListener('click', function () { seleccionarSede(idx); });
@@ -4168,7 +4295,8 @@ setTimeout(function () {
       NavegacionApp.irA = function (nombreVista, desdePop) {
         const vistaActual = $('vistaCatalogo').classList.contains('activa')
           ? 'catalogo'
-          : ($('vistaMapa').classList.contains('activa') ? 'mapa' : 'inicio');
+          : ($('vistaMapa').classList.contains('activa') ? 'mapa'
+          : ($('vistaFaq').classList.contains('activa') ? 'faq' : 'inicio'));
 
         if (!desdePop) {
           if (nombreVista !== 'inicio' && vistaActual === 'inicio') {
@@ -4273,8 +4401,206 @@ setTimeout(function () {
           return;
         }
         // 5. Volver a Inicio si estamos en Catálogo o Mapa
-        if (vistaCat.classList.contains('activa') || $('vistaMapa').classList.contains('activa')) {
+        if (vistaCat.classList.contains('activa') || $('vistaMapa').classList.contains('activa') || $('vistaFaq').classList.contains('activa')) {
           NavegacionApp.irA('inicio', true);
         }
       });
+    })();
+	// =====================================================================
+    //  POP-UP / CARD DE TOUR GUIADO DEL ASISTENTE (SIN ABRIR EL CHAT)
+    // =====================================================================
+    (function () {
+      const overlay = $('overlayTourAsist');
+      const avatarTour = $('avatarTourAsistente');
+      const tituloEl = $('tituloTourAsist');
+      const descEl = $('descTourAsist');
+      const btnNo = $('btnTourNo');
+      const btnSi = $('btnTourSi');
+      const btnSaltar = $('btnSaltarTour');
+      if (!overlay || !btnNo || !btnSi || !btnSaltar) return;
+
+      const CLAVE_TOUR = 'lcdp_tour_visto_v1';
+      let faseActual = 'inicio'; // 'inicio' | 'final'
+      let tourEnCurso = false;
+      let timerTour = null;
+
+      function sincronizarSkinAvatarTour() {
+        const burbuja = $('burbujaAsistente');
+        if (!avatarTour || !burbuja) return;
+        const clasesSkin = ['skin-normal', 'skin-navidad', 'skin-halloween', 'skin-pavo'];
+        clasesSkin.forEach(function (c) { avatarTour.classList.remove(c); });
+        const activa = clasesSkin.find(function (c) { return burbuja.classList.contains(c); }) || 'skin-normal';
+        avatarTour.classList.add(activa);
+      }
+
+      function mostrarCard(fase) {
+        faseActual = fase;
+        sincronizarSkinAvatarTour();
+
+        if (fase === 'inicio') {
+          tituloEl.textContent = '¡Hola! ¿Te explico cómo consultar?';
+          descEl.textContent = 'Puedo darte un recorrido rápido por el catálogo y las zonas de envío.';
+          btnNo.textContent = 'Quiero hacerlo yo';
+          btnSi.textContent = 'Sí, ayúdame';
+        } else {
+          tituloEl.textContent = '¿Quieres que te ayude a hacer algo?';
+          descEl.textContent = 'Puedo buscar un producto, validar tu dirección o resolver dudas.';
+          btnNo.textContent = 'No';
+          btnSi.textContent = 'Sí';
+        }
+        overlay.classList.add('abierto');
+      }
+
+      function cerrarCard() {
+        overlay.classList.remove('abierto');
+      }
+
+      function ocultarSaltar() {
+        tourEnCurso = false;
+        btnSaltar.classList.remove('visible');
+        clearTimeout(timerTour);
+        timerTour = null;
+      }
+
+      function finalizarTour(mostrarPreguntaFinal) {
+        ocultarSaltar();
+        if (window.detenerGuiaAsistente) window.detenerGuiaAsistente();
+        if (mostrarPreguntaFinal) {
+          setTimeout(function () { mostrarCard('final'); }, 260);
+        }
+      }
+
+      function iniciarTourGuiado() {
+        tourEnCurso = true;
+        btnSaltar.classList.add('visible');
+
+        // Si ya tienes una función propia de tour en el asistente, la usamos
+        if (typeof window.iniciarTourAsistente === 'function') {
+          window.iniciarTourAsistente(function () {
+            if (tourEnCurso) finalizarTour(true);
+          });
+          return;
+        }
+
+        // Recorrido visual usando tu #focoAsistente y #nubeAsistente si están disponibles
+        const pasos = [
+          {
+            selector: '#btnIrCatalogo',
+            texto: 'Aquí puedes ver el catálogo, buscar productos y armar tu lista.'
+          },
+          {
+            selector: '#btnIrMapa',
+            texto: 'Aquí verificas si llegamos a tu dirección y las tarifas de envío.'
+          },
+          {
+            selector: '#btnDondeEncuentro',
+            texto: 'Aquí ves la ubicación exacta de nuestros puntos de atención.'
+          }
+        ];
+
+        const foco = $('focoAsistente');
+        const nube = $('nubeAsistente');
+        const burbuja = $('burbujaAsistente');
+        let idx = 0;
+
+        function mostrarPaso() {
+          if (!tourEnCurso) return;
+          if (idx >= pasos.length) {
+            if (foco) foco.classList.remove('activo');
+            if (nube) nube.classList.remove('visible');
+            if (burbuja) {
+              burbuja.classList.remove('guiando');
+              burbuja.classList.remove('visible');
+              burbuja.style.left = '';
+              burbuja.style.top = '';
+            }
+            finalizarTour(true);
+            return;
+          }
+
+          const paso = pasos[idx];
+          const el = document.querySelector(paso.selector);
+          if (el) {
+            const r = el.getBoundingClientRect();
+            if (foco) {
+              foco.style.top = (r.top - 6) + 'px';
+              foco.style.left = (r.left - 6) + 'px';
+              foco.style.width = (r.width + 12) + 'px';
+              foco.style.height = (r.height + 12) + 'px';
+              foco.classList.add('activo');
+            }
+            if (burbuja) {
+              burbuja.style.right = 'auto';
+              burbuja.style.bottom = 'auto';
+              burbuja.style.left = Math.max(12, Math.min(window.innerWidth - 68, r.right - 56)) + 'px';
+              burbuja.style.top = Math.max(12, r.top - 66) + 'px';
+              burbuja.classList.add('visible', 'guiando');
+            }
+            if (nube) {
+              nube.textContent = paso.texto;
+              nube.style.left = Math.max(12, Math.min(window.innerWidth - 250, r.left)) + 'px';
+              nube.style.top = Math.max(60, r.top - 72) + 'px';
+              nube.classList.add('visible');
+            }
+          }
+          idx++;
+          timerTour = setTimeout(mostrarPaso, 3600);
+        }
+
+        mostrarPaso();
+      }
+
+      btnNo.addEventListener('click', function () {
+        cerrarCard();
+        try { localStorage.setItem(CLAVE_TOUR, '1'); } catch (e) {}
+      });
+
+      btnSi.addEventListener('click', function () {
+        cerrarCard();
+        try { localStorage.setItem(CLAVE_TOUR, '1'); } catch (e) {}
+
+        if (faseActual === 'inicio') {
+          iniciarTourGuiado();
+        } else {
+          // Abre el asistente cuando el usuario responde "Sí" al final
+          const btnAsist = $('btnAbrirAsistente');
+          if (btnAsist) btnAsist.click();
+        }
+      });
+
+      btnSaltar.addEventListener('click', function () {
+        const foco = $('focoAsistente');
+        const nube = $('nubeAsistente');
+        const burbuja = $('burbujaAsistente');
+        if (foco) foco.classList.remove('activo');
+        if (nube) nube.classList.remove('visible');
+        if (burbuja) {
+          burbuja.classList.remove('guiando', 'visible');
+          burbuja.style.left = '';
+          burbuja.style.top = '';
+        }
+        finalizarTour(true);
+      });
+
+      // Mostrar automáticamente al iniciar (solo en la vista de inicio)
+      window.addEventListener('load', function () {
+        let yaVisto = false;
+        try { yaVisto = localStorage.getItem(CLAVE_TOUR) === '1'; } catch (e) {}
+        //if (yaVisto) return;
+
+        setTimeout(function () {
+          const vistaInicio = $('vistaInicio');
+          if (vistaInicio && vistaInicio.classList.contains('activa')) {
+            mostrarCard('inicio');
+          }
+        }, 900);
+      });
+
+      // Utilidad por si quieres probarlo desde consola: window.TourAsistApp.mostrar('inicio')
+      window.TourAsistApp = {
+        mostrar: mostrarCard,
+        cerrar: cerrarCard,
+        saltar: function () { btnSaltar.click(); },
+        finalizar: finalizarTour
+      };
     })();
