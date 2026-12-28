@@ -103,6 +103,12 @@ button,
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { overscroll-behavior-y: none; }
+    html.guia-scroll-bloqueado,
+    body.guia-scroll-bloqueado {
+      overflow: hidden !important;
+      touch-action: none !important;
+      overscroll-behavior: none !important;
+    }
     body {
       font-family: var(--font);
       background: var(--canvas);
@@ -361,7 +367,89 @@ button,
       background: #FFFFFF; border: 1px solid var(--line); padding: 4px; color: var(--brand);
     }
     .iconoOpcion.logoEmpresa img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .iconoOpcion.naranja { background: #FF9500; }
+    .listaHorarios { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+    .filaHorario {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px;
+      padding: 14px 16px; border-radius: 18px;
+      background: var(--fill); border: 1.5px solid var(--line);
+      font-size: 15px; line-height: 1.35;
+    }
+    .filaHorario span { color: var(--ink-2); }
+    .filaHorario { flex-direction: column; align-items: stretch; }
+    .filaHorario b { font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+    .franjaHorario { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 6px; }
+    .filaHorario strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .iconoOpcion.morado { background: #5856D6; }
+    :root[data-tema="oscuro"] .iconoOpcion.morado { background: #5E5CE6; }
 
+    /* ===== Sección Preguntas Frecuentes (Estilo iOS) ===== */
+    .listaFaqContainer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .itemFaq {
+      background: var(--fill);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: border-color .25s ease, background-color .25s ease;
+    }
+    .itemFaq.abierta {
+      border-color: rgba(0, 122, 255, 0.35);
+      background: var(--brand-soft);
+    }
+    .btnPreguntaFaq {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-align: left;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .btnPreguntaFaq:active { opacity: 0.78; }
+    .chevFaq {
+      width: 18px;
+      height: 18px;
+      color: var(--ink-3);
+      flex: none;
+      transition: transform .36s var(--spring), color .2s ease;
+    }
+    .itemFaq.abierta .chevFaq {
+      transform: rotate(180deg);
+      color: var(--brand-texto);
+    }
+    .respuestaFaqPanel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows .38s var(--spring-soft), opacity .25s ease;
+    }
+    .itemFaq.abierta .respuestaFaqPanel {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .respuestaFaqClip {
+      min-height: 0;
+      overflow: hidden;
+    }
+    .respuestaFaqTexto {
+      padding: 0 16px 15px;
+      font-size: 14px;
+      line-height: 1.48;
+      color: var(--ink-2);
+      white-space: pre-line;
+    }
     .textoOpcion { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
     .tituloOpcion { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); line-height: 1.2; }
     .descOpcion { font-size: 13.5px; color: var(--ink-2); line-height: 1.3; }
@@ -2665,4 +2753,169 @@ div:has(> #avatarChatAsistente) {
 /* Reduce un poquito el espacio vacío en el área del saludo */
 #avatarChatAsistente {
   margin: 0 auto 4px !important;
+}
+/* ===== POP-UP / CARD DEL TOUR Y BOTÓN SALTAR (ESTILO iOS) ===== */
+.overlayTourAsist {
+  position: fixed;
+  inset: 0;
+  z-index: 9880;
+  background: rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+.overlayTourAsist.abierto {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cardTourAsist {
+  position: relative;
+  width: 100%;
+  max-width: 318px;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  color: var(--ink);
+  border-radius: 26px;
+  padding: 46px 20px 20px;
+  text-align: center;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.65);
+  transform: translateY(16px) scale(0.92);
+  transition: transform 0.38s var(--spring);
+}
+:root[data-tema="oscuro"] .cardTourAsist {
+  background: rgba(28, 28, 32, 0.92);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.overlayTourAsist.abierto .cardTourAsist {
+  transform: translateY(0) scale(1);
+}
+
+/* Asistente flotando sobre la tarjeta */
+.avatarTourWrap {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#avatarTourAsistente.avatarTourFlotando {
+  width: 62px !important;
+  height: 62px !important;
+  min-width: 62px !important;
+  min-height: 62px !important;
+  margin: 0 !important;
+  animation: flotarTourAsist 2.6s ease-in-out infinite;
+}
+#avatarTourAsistente.avatarTourFlotando .ojoAvatar {
+  width: 8px;
+  height: 19px;
+  animation: parpadeoAsist 3.4s infinite;
+}
+@keyframes flotarTourAsist {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50%      { transform: translateY(-7px) rotate(2deg); }
+}
+
+.cardTourAsist h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.cardTourAsist p {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.botonesTourAsist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.btnTourSec,
+.btnTourPri {
+  height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s var(--spring), background-color 0.2s ease, filter 0.2s ease;
+}
+.btnTourSec:active,
+.btnTourPri:active {
+  transform: scale(0.95);
+}
+.btnTourSec {
+  background: var(--fill);
+  color: var(--ink);
+}
+.btnTourSec:hover {
+  background: var(--fill-2);
+}
+.btnTourPri {
+  background: var(--brand);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(0, 122, 255, 0.3);
+}
+.btnTourPri:hover {
+  background: var(--brand-hover);
+}
+
+/* Botón pequeñito anclado para saltar el tour */
+.btnSaltarTour {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: 14px;
+  z-index: 9890;
+  height: 32px;
+  padding: 0 11px 0 13px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(29, 29, 31, 0.78);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  opacity: 0;
+  transform: translateY(-10px) scale(0.92);
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.3s var(--spring);
+}
+.btnSaltarTour.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.btnSaltarTour:active {
+  transform: scale(0.93);
+}
+.btnSaltarTour .xSaltar {
+  font-size: 15px;
+  line-height: 1;
+  opacity: 0.85;
 }
