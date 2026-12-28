@@ -508,7 +508,7 @@
           tarjeta.className = 'panelUbicacionLocal';
 
           const consultaReal = sede.busquedaMapa || (sede.direccion + (sede.ciudad ? ', ' + sede.ciudad : ''));
-          const urlGoogleMaps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(consultaReal);
+          const urlGoogleMaps = escHtml(escUrl(sede.enlaceMapa)) || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(consultaReal));
           const urlWaze = 'https://waze.com/ul?q=' + encodeURIComponent(consultaReal) + '&navigate=yes';
 
           const btnCabecera = document.createElement('button');
