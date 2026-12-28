@@ -248,7 +248,35 @@
       if (window.BotonesApp) window.BotonesApp.reconstruir();
       if (window.CatalogoApp) window.CatalogoApp.asegurarBotonWaPie();
     }
+	/* === CONTROL GLOBAL DE BLOQUEO DE SCROLL DE FONDO === */
+window.ScrollLockApp = (() => {
+  const capasActivas = new Set();
 
+  function actualizar() {
+    const bloquear = capasActivas.size > 0;
+    document.documentElement.classList.toggle('lcdp-scroll-bloqueado', bloquear);
+    if (document.body) {
+      document.body.classList.toggle('lcdp-scroll-bloqueado', bloquear);
+    }
+  }
+
+  return {
+    bloquear(id) {
+      if (!id) return;
+      capasActivas.add(id);
+      actualizar();
+    },
+    liberar(id) {
+      if (!id) return;
+      capasActivas.delete(id);
+      actualizar();
+    },
+    limpiarTodo() {
+      capasActivas.clear();
+      actualizar();
+    }
+  };
+})();
     // =====================================================================
     //  NAVEGACIÓN ENTRE VISTAS ("inicio" <-> "mapa" <-> "catalogo")
     // =====================================================================
@@ -257,20 +285,47 @@
       const vistaInicio = $('vistaInicio');
       const vistaMapa = $('vistaMapa');
       const vistaCatalogo = $('vistaCatalogo');
-	  const vistaFaq = $('vistaFaq');
+      const vistaFaq = $('vistaFaq');
       const btnIrWa = $('btnIrWhatsapp');
       const btnVolverInicio = $('btnVolverInicio');
 
+      // --- ESTO VA FUERA DE irA() ---
+      let vistaActual = 'inicio';
+
+      function resetearSeccion(vistaAnterior) {
+        if (window.ScrollLockApp && typeof window.ScrollLockApp.limpiarTodo === 'function') {
+          window.ScrollLockApp.limpiarTodo();
+        }
+        if (vistaAnterior === 'mapa' && window.SedesApp && typeof window.SedesApp.setAbierto === 'function') {
+          window.SedesApp.setAbierto(false);
+        }
+        if (vistaAnterior === 'faq' && window.FaqApp && typeof window.FaqApp.cerrarTodas === 'function') {
+          window.FaqApp.cerrarTodas();
+        }
+        if (vistaAnterior === 'catalogo' && window.CatalogoApp && typeof window.CatalogoApp.resetearVista === 'function') {
+          window.CatalogoApp.resetearVista();
+        }
+      }
+      // ------------------------------
+
       function irA(nombreVista) {
+        // --- ESTO VA DENTRO DE irA() ---
+        if (vistaActual && vistaActual !== nombreVista) {
+          resetearSeccion(vistaActual);
+        }
+        vistaActual = nombreVista;
+        // -------------------------------
+
         const esInicio = nombreVista === 'inicio';
         const esMapa = nombreVista === 'mapa';
         const esCatalogo = nombreVista === 'catalogo';
-		const esFaq = nombreVista === 'faq';
+        const esFaq = nombreVista === 'faq';
 
         vistaInicio.classList.toggle('activa', esInicio);
         vistaMapa.classList.toggle('activa', esMapa);
         vistaCatalogo.classList.toggle('activa', esCatalogo);
-		if (vistaFaq) vistaFaq.classList.toggle('activa', esFaq);
+        if (vistaFaq) vistaFaq.classList.toggle('activa', esFaq);
+
         card.classList.toggle('modoMapa', esMapa);
         card.classList.toggle('modoCatalogo', esCatalogo);
 
@@ -283,7 +338,7 @@
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-          if (esMapa && window.MapaApp && typeof window.MapaApp.cargarZonasSiHaceFalta === 'function') {
+        if (esMapa && window.MapaApp && typeof window.MapaApp.cargarZonasSiHaceFalta === 'function') {
           setTimeout(function () { window.MapaApp.cargarZonasSiHaceFalta(); }, 80);
         }
         if (esCatalogo && window.CatalogoApp && typeof window.CatalogoApp.cargarSiHaceFalta === 'function') {
@@ -296,7 +351,7 @@
       if ($('btnIrFaq')) {
         $('btnIrFaq').addEventListener('click', function () { NavegacionApp.irA('faq'); });
       }
-	  btnVolverInicio.addEventListener('click', function () { NavegacionApp.irA('inicio'); });
+      btnVolverInicio.addEventListener('click', function () { NavegacionApp.irA('inicio'); });
 
       return { irA: irA };
     })();
@@ -337,9 +392,20 @@
         if (abierto) autoScrollAlDesplegar(panel);
       });
 
+      function cerrarTodas() {
+        indiceAbierto = -1;
+        if (!contenedor) return;
+        Array.from(contenedor.querySelectorAll('.itemFaq')).forEach(function (el) {
+          el.classList.remove('abierta');
+          const b = el.querySelector('.btnPreguntaFaq');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        });
+      }
+
       renderizar();
-      return { renderizar: renderizar };
-    })();window.FaqApp = (function () {
+      return { renderizar: renderizar, cerrarTodas: cerrarTodas };
+    })();
+    window.FaqApp = (function () {
       const contenedor = $('listaFaqContainer');
       const btnWaFaq = $('btnFaqWhatsapp');
       let indiceAbierto = -1;
@@ -590,9 +656,33 @@
         }
       }
 
+      function abrirYResaltar() {
+        setAbierto(true);
+        // Si hay varias sedes, NO forzamos abrir solo la primera para que se vean las 2
+        if (sedesActuales.length === 1 && sedeAbiertaIdx < 0) {
+          seleccionarSede(0);
+        }
+        esperarLayoutEstable(contenedorLista, function () {
+          contenedorLista.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+          setTimeout(function () {
+            contenedorLista.classList.add('focoAsistente');
+            if (typeof pulsoSuave === 'function') {
+              pulsoSuave(contenedorLista);
+            }
+            setTimeout(function () {
+              contenedorLista.classList.remove('focoAsistente');
+            }, 3500);
+          }, 320);
+        });
+      }
+
       btnToggle.addEventListener('click', function () { setAbierto(!abierto); });
       renderizarSedes();
-      return { renderizarSedes: renderizarSedes };
+      return {
+        renderizarSedes: renderizarSedes,
+        setAbierto: setAbierto,
+        abrirYResaltar: abrirYResaltar
+      };
     })();
 
     // =====================================================================
@@ -622,7 +712,10 @@
         btnCerrar.focus();
       }
 
-      function cerrar() { overlay.classList.remove('abierto'); }
+      function cerrar() {
+  		overlay.classList.remove('abierto');
+		ScrollLockApp.liberar('alerta');
+		}
 
       btnCerrar.addEventListener('click', function () { AlertaApp.cerrar(); });
       overlay.addEventListener('click', function (e) { if (e.target === overlay) AlertaApp.cerrar(); });
@@ -2410,10 +2503,12 @@ function actualizarBotonLimpiarForm() {
         renderizarItems();
         cambiarPaso(pasoInicial || 1);
         overlay.classList.add('abierto');
+		ScrollLockApp.bloquear('pedido');
       }
 
       function cerrar() {
         overlay.classList.remove('abierto');
+		ScrollLockApp.liberar('pedido');
       }
 
       $('btnPedirMasInfoLista').addEventListener('click', function () {
@@ -2931,6 +3026,7 @@ function actualizarBotonLimpiarForm() {
         productoDetalleActivo = null;
         rangoSeleccionadoDetalle = null;
         overlayDetalle.classList.remove('abierto');
+		ScrollLockApp.liberar('detalle');
         if (window.detenerGuiaAsistente) window.detenerGuiaAsistente();
       }
 
@@ -3410,6 +3506,7 @@ if (tokensQ.length) {
 
             tarjeta.addEventListener('click', function () {
               abrirDetalleProducto(prod);
+			  ScrollLockApp.bloquear('detalle');
             });
 
             const textoEstado = String(prod.disponibilidad || prod.nota || 'Disponible').trim();
@@ -3942,10 +4039,10 @@ function pedirCatalogo(forzar) {
         actualizarBarraPdf(4, 'Preparando visor...');
         iniciarAvanceSuavePdf(72, 0.032);
 
-        const promesaPdfJs = asegurarPdfJs().then(function (lib) {
-          actualizarBarraPdf(18, 'Descargando catálogo...');
-          return lib;
-        });
+   const promesaPdfJs = asegurarPdfJs().then(function (lib) {
+     actualizarBarraPdf(18, 'Descargando catálogo...');
+     return lib;
+   });
 
         Promise.all([promesaPdfJs, pedirCatalogo(forzar)])
           .then(async function (resultados) {
@@ -4060,6 +4157,14 @@ if (!activar) cuadrarVistaCatalogo();
         obtenerItemsLista: obtenerItemsLista,
         esProductoAgotado: esProductoAgotado,
         resetearAFiltroTodos: function () {
+          categoriaActiva = 'todas';
+          renderizarChipsCategorias();
+          renderizarListaProductos();
+        },
+        resetearVista: function () {
+          textoBusqueda = '';
+          if (inputBuscar) inputBuscar.value = '';
+          if (btnLimpiarBusq) btnLimpiarBusq.classList.remove('visible');
           categoriaActiva = 'todas';
           renderizarChipsCategorias();
           renderizarListaProductos();
@@ -4440,7 +4545,7 @@ setTimeout(function () {
         if (fase === 'inicio') {
           tituloEl.textContent = '¡Hola! ¿Te explico cómo consultar?';
           descEl.textContent = 'Puedo darte un recorrido rápido por el catálogo y las zonas de envío.';
-          btnNo.textContent = 'Quiero hacerlo yo';
+          btnNo.textContent = 'Ahora no';
           btnSi.textContent = 'Sí, ayúdame';
         } else {
           tituloEl.textContent = '¿Quieres que te ayude a hacer algo?';
@@ -4449,10 +4554,12 @@ setTimeout(function () {
           btnSi.textContent = 'Sí';
         }
         overlay.classList.add('abierto');
+		ScrollLockApp.bloquear('tour');
       }
 
       function cerrarCard() {
         overlay.classList.remove('abierto');
+		ScrollLockApp.liberar('tour');
       }
 
       function ocultarSaltar() {
@@ -4468,6 +4575,7 @@ setTimeout(function () {
         if (mostrarPreguntaFinal) {
           setTimeout(function () { mostrarCard('final'); }, 260);
         }
+		ScrollLockApp.liberar('tour');
       }
 
       function iniciarTourGuiado() {
@@ -4603,4 +4711,31 @@ setTimeout(function () {
         saltar: function () { btnSaltar.click(); },
         finalizar: finalizarTour
       };
+
     })();
+    (function iniciarFrasesAvatar() {
+  const avatar = document.getElementById('avatarChatAsistente');
+  if (!avatar) return;
+
+  const frases = [
+    "Hola!",
+    "Pregúntame",
+    "Te ayudo?",
+    "Te guío?",
+    "Estoy para ayudarte)",
+    "¡Aquí estoy!"
+  ];
+
+  let ultima = -1;
+
+  // Cambia la frase justo cuando está invisible (al reiniciar cada ciclo de 4.8s)
+  avatar.addEventListener('animationiteration', (e) => {
+    if (e.animationName !== 'holaFadeFlotante') return;
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * frases.length);
+    } while (idx === ultima && frases.length > 1);
+    ultima = idx;
+    avatar.style.setProperty('--frase-hola', `"${frases[idx]}"`);
+  });
+})();
