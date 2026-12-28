@@ -2739,16 +2739,7 @@ html.modo-eficiencia .card {
   background: #007AFF;
   box-shadow: 0 0 10px rgba(0, 122, 255, 0.35);
 }
-/* Ajusta el espacio interno del chat para que el micrófono y la barra de texto quepan cómodos */
-div:has(> #avatarChatAsistente) {
-  padding-top: 14px !important;
-  padding-bottom: 14px !important;
-  max-height: 92dvh !important;
-  overflow-y: auto !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 8px !important;
-}
+
 
 /* Reduce un poquito el espacio vacío en el área del saludo */
 #avatarChatAsistente {
@@ -2918,4 +2909,381 @@ div:has(> #avatarChatAsistente) {
   font-size: 15px;
   line-height: 1;
   opacity: 0.85;
+}
+/* Bloqueo de scroll de fondo cuando hay modales, pop-ups o tour activos */
+html.lcdp-scroll-bloqueado,
+html.lcdp-scroll-bloqueado body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none;
+}
+
+/* Permite scroll interno normal dentro de las capas superpuestas */
+html.lcdp-scroll-bloqueado .modal,
+html.lcdp-scroll-bloqueado .sheet,
+html.lcdp-scroll-bloqueado .detalleHero,
+html.lcdp-scroll-bloqueado .visorPdf,
+html.lcdp-scroll-bloqueado .cardTourAsist,
+html.lcdp-scroll-bloqueado #modalPedido,
+html.lcdp-scroll-bloqueado #modalAlerta {
+  touch-action: auto;
+  overscroll-behavior: contain;
+}
+/* Ocultar barra de scroll visual en el asistente y su chat (sigue haciendo scroll con ruedita/dedo) */
+.sheetAsistente,
+.chatAsistente {
+  scrollbar-width: none;       /* Firefox */
+  -ms-overflow-style: none;    /* Edge antiguo */
+}
+
+.sheetAsistente::-webkit-scrollbar,
+.chatAsistente::-webkit-scrollbar {
+  display: none;               /* Chrome, Edge, Safari */
+  width: 0;
+  height: 0;
+}
+/* ===== CINTA SUPERIOR FIJA CON AVATAR ANCLADO ===== */
+.sheetAsistente {
+  position: relative;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: visible !important;    /* Permite que el avatar salga por arriba */
+  max-height: 86dvh !important;
+}
+
+/* Avatar flotando en el borde superior (mitad afuera, mitad adentro, sin cortarse) */
+#avatarChatAsistente {
+  position: absolute !important;
+  top: -28px !important;
+  left: 50% !important;
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  margin: 0 !important;
+  z-index: 50 !important;          /* Siempre por encima de la cinta blanca */
+  transform: translateX(-50%);
+  animation: flotarAvatarChat 2.8s ease-in-out infinite;
+}
+
+@keyframes flotarAvatarChat {
+  0%, 100% { transform: translateX(-50%) translateY(0px) rotate(-1.5deg); }
+  50%      { transform: translateX(-50%) translateY(-6px) rotate(1.5deg); }
+}
+
+/* Parpadeo natural y animación de "sonreír" fiel a la referencia */
+#avatarChatAsistente .ojosAvatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+#avatarChatAsistente .ojoAvatar {
+  position: relative;
+  width: 7px;
+  height: 17px;
+  border-radius: 999px;
+  background: #007AFF;
+  box-shadow: 0 0 10px rgba(0, 122, 255, 0.35);
+  overflow: hidden;
+  transform-origin: center center;
+  animation: parpadearYsonreir 24s ease-in-out infinite;
+}
+
+/* Muesca curva inferior que crea la sonrisa exacta cuando los ojos se achican */
+#avatarChatAsistente .ojoAvatar::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: -6px;
+  height: 8px;
+  border-radius: 50% 50% 0 0;
+  background: #F2F3F7; /* mismo tono del avatar en modo claro */
+  opacity: 0;
+  transform: translateY(4px);
+  animation: muescaSonrisa 24s ease-in-out infinite;
+}
+
+:root[data-tema="oscuro"] #avatarChatAsistente .ojoAvatar::after {
+  background: #2C2C30; /* mismo tono del avatar en modo oscuro */
+}
+
+@keyframes parpadearYsonreir {
+  /* Mirada normal y pausas largas */
+  0%,
+  12%, 13.4%,
+  29%, 30.4%,
+  47%, 48.4%,
+  63%, 64.4%,
+  78%, 79.4%,
+  88%, 100% {
+    transform: scaleY(1) scaleX(1) translateY(0);
+    border-radius: 999px;
+  }
+  /* 5 parpadeos rápidos y nítidos (~0.3s total cada uno) */
+  12.7%, 29.7%, 47.7%, 63.7%, 78.7% {
+    transform: scaleY(0.14) scaleX(1.08) translateY(0);
+    border-radius: 999px;
+  }
+  /* Sonrisa ágil (~1.3s visible) */
+  90%, 96% {
+    transform: scaleY(0.68) scaleX(1.22) translateY(-1px);
+    border-radius: 999px 999px 3px 3px;
+  }
+}
+
+@keyframes muescaSonrisa {
+  0%, 88%, 98%, 100% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  90%, 96% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Etiqueta "Hola!" flotando al ladito, sincronizada con la sonrisa */
+#avatarChatAsistente::after {
+  content: var(--frase-hola, "Hola!");
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border-bottom-left-radius: 4px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #1D1D1F;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px) scale(0.92);
+  animation: holaFadeFlotante 24s ease-in-out infinite;
+}
+
+:root[data-tema="oscuro"] #avatarChatAsistente::after {
+  background: rgba(36, 36, 41, 0.96);
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+@keyframes holaFadeFlotante {
+  0%, 88.5%, 98.5%, 100% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.92);
+  }
+  90.5%, 95.5% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1);
+  }
+}
+/* 1. Cinta superior fija con degradado suave hacia abajo */
+.headAsistente {
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 20;                     /* Debajo del avatar (z-index: 50) */
+  margin: 0 !important;
+  padding: 34px 18px 12px 18px;    /* Espacio arriba para que no choque con el avatar */
+  background: #FFFFFF;
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
+}
+
+.headAsistente::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -24px;
+  height: 24px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    #FFFFFF 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+:root[data-tema="oscuro"] .headAsistente {
+  background: var(--surface);
+}
+:root[data-tema="oscuro"] .headAsistente::after {
+  background: linear-gradient(
+    to bottom,
+    var(--surface) 0%,
+    rgba(24, 24, 27, 0) 100%
+  );
+}
+.chatAsistente {
+  flex: 1 1 auto !important;
+  min-height: 120px;
+  max-height: none !important;
+  overflow-y: auto !important;
+  padding: 16px 18px 20px 18px !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.chatAsistente::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* 3. Zona inferior fija (micrófono + labels + teclado) con degradado hacia arriba */
+.zonaVozAsist {
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 30;
+  margin: 0 !important;
+  padding: 10px 18px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border-bottom-left-radius: 26px;
+  border-bottom-right-radius: 26px;
+}
+
+.zonaVozAsist::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -24px;
+  height: 24px;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    #FFFFFF 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+:root[data-tema="oscuro"] .zonaVozAsist {
+  background: var(--surface);
+}
+:root[data-tema="oscuro"] .zonaVozAsist::before {
+  background: linear-gradient(
+    to top,
+    var(--surface) 0%,
+    rgba(24, 24, 27, 0) 100%
+  );
+}
+
+/* Micrófono redondo garantizado */
+.btnMicAsist {
+  width: 68px !important;
+  height: 68px !important;
+  min-width: 68px !important;
+  min-height: 68px !important;
+  flex: 0 0 68px !important;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  transform: none !important;
+}
+
+.estadoAsist,
+.btnToggleTeclado {
+  transform: none !important;
+  flex-shrink: 0;
+}
+
+/* 4. Barra de texto que se despliega suave sin empujar fuera del cursor */
+.filaTecladoAsist {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 0;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition:
+    max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.filaTecladoAsist.activo {
+  max-height: 56px;
+  margin-top: 8px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.filaTecladoAsist input,
+#inputTextoAsist {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  box-sizing: border-box;
+}
+
+.filaTecladoAsist button,
+#btnEnviarTextoAsist {
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+/* ===== FIX FINAL: TÍTULO Y TECLADO SIEMPRE FIJOS ===== */
+.overlayAsistente .sheetAsistente {
+  height: auto !important;
+  max-height: 86dvh !important;
+  overflow: visible !important;
+}
+.overlayAsistente .headAsistente {
+  flex: 0 0 auto !important;
+}
+
+.overlayAsistente .chatAsistente {
+  flex: 1 1 auto !important;
+  min-height: 90px !important;
+  overflow-y: auto !important;
+}
+
+.overlayAsistente .zonaVozAsist {
+  flex: 0 0 auto !important;
+}
+/* ===== FIX PARA PANTALLAS BAJITAS (como el Preview de OneCompiler) ===== */
+@media (max-height: 600px) {
+  .overlayAsistente .sheetAsistente {
+    overflow: visible !important;
+    max-height: 90dvh !important;
+  }
+
+  .overlayAsistente .chatAsistente {
+    flex: 1 1 auto !important;
+    min-height: 60px !important;
+    max-height: 36dvh !important;
+    overflow-y: auto !important;
+  }
+
+  .overlayAsistente .zonaVozAsist {
+    padding-bottom: 14px !important;
+  }
 }
