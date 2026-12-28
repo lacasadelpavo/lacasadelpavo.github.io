@@ -144,6 +144,36 @@
             <div class="listaSedesContainer" id="listaSedesContainer"></div>
           </div>
         </div>
+                <button type="button" id="btnHorarios" class="tarjetaOpcion" aria-expanded="false" aria-controls="acordeonHorarios">
+          <div class="iconoOpcion naranja">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div class="textoOpcion">
+            <span class="tituloOpcion">Horarios de atención</span>
+            <span class="descOpcion">Consulta cuándo te atendemos</span>
+          </div>
+          <svg class="chevOpcion" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+
+        <div class="acordeonPanel" id="acordeonHorarios">
+          <div class="acordeonClip">
+            <div class="listaHorarios" id="listaHorarios"></div>
+          </div>
+        </div>
+        <button type="button" id="btnIrFaq" class="tarjetaOpcion">
+          <div class="iconoOpcion morado">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div class="textoOpcion">
+            <span class="tituloOpcion">Preguntas frecuentes</span>
+            <span class="descOpcion">Resuelve dudas sobre pedidos, envíos y pagos</span>
+          </div>
+          <svg class="chevOpcion" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
         <button type="button" id="btnAbrirAsistente" class="tarjetaOpcion pildoraAsistente">
           <div class="iconoOpcion azul">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icoAsistente">
@@ -411,6 +441,20 @@
 
       <div class="accionesPie" id="accionesPie"></div>
     </section>
+    <section id="vistaFaq" class="vistaPagina">
+      <h1>Preguntas frecuentes</h1>
+      <p class="subtituloInicio">Toca una pregunta para ver la respuesta</p>
+
+      <div class="listaFaqContainer" id="listaFaqContainer">
+        <div class="listaCiudadesVacia">Cargando preguntas frecuentes...</div>
+      </div>
+
+      <div class="accionesPie" style="margin-top:16px;">
+        <a href="#" id="btnFaqWhatsapp" target="_blank" rel="noopener noreferrer" class="btnEnlace btnWa">
+          <span>¿Tienes otra duda? Escríbenos</span>
+        </a>
+      </div>
+    </section>
   </div>
 
   <!-- MODAL DETALLE DE PRODUCTO (MENÚ SUPERPUESTO ESTILO APPLE) -->
@@ -643,6 +687,30 @@
   <button type="button" class="burbujaAsistente" id="burbujaAsistente" aria-label="Abrir asistente">
     <span class="burbujaOjos" aria-hidden="true"><i></i><i></i></span>
   </button>
+  <!-- ===== POP-UP / CARD DE TOUR DEL ASISTENTE (ESTILO iOS) ===== -->
+  <div class="overlayTourAsist" id="overlayTourAsist" role="dialog" aria-modal="true" aria-labelledby="tituloTourAsist">
+    <div class="cardTourAsist">
+      <div class="avatarTourWrap">
+        <div id="avatarTourAsistente" class="avatarSkinAsistente skin-normal avatarTourFlotando" aria-hidden="true">
+          <div class="ojosAvatar">
+            <span class="ojoAvatar"></span>
+            <span class="ojoAvatar"></span>
+          </div>
+        </div>
+      </div>
+      <h3 id="tituloTourAsist">¡Hola! ¿Te explico cómo consultar?</h3>
+      <p id="descTourAsist">Puedo darte un recorrido rápido por el catálogo y las zonas de envío.</p>
+      <div class="botonesTourAsist">
+        <button type="button" id="btnTourNo" class="btnTourSec">Quiero hacerlo yo</button>
+        <button type="button" id="btnTourSi" class="btnTourPri">Sí, ayúdame</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" id="btnSaltarTour" class="btnSaltarTour" aria-label="Saltar tour">
+    <span>Saltar tour</span>
+    <span class="xSaltar" aria-hidden="true">×</span>
+  </button>
   <script src="app.js?v=1"></script>
   <script>
 (function () {
@@ -852,24 +920,29 @@
   var burbujaOcultaManual = false;
   var estaSosteniendoBurbuja = false;
 
-  // Cambia aquí la skin cuando quieras: 'normal' | 'navidad' | 'halloween' | 'pavo'
-// Cambia aquí la skin cuando quieras: 'normal' | 'navidad' | 'halloween' | 'pavo'
   var SKIN_ASISTENTE = 'normal';
 
-  function aplicarSkinAsistente(nombreSkin) {
-    var s = String(nombreSkin || 'normal').toLowerCase();
-    var clases = ['skin-normal', 'skin-navidad', 'skin-halloween', 'skin-pavo'];
-    var targets = [burbuja, document.getElementById('avatarChatAsistente')];
-    targets.forEach(function (el) {
-      if (!el) return;
-      clases.forEach(function (c) { el.classList.remove(c); });
-      el.classList.add('skin-' + s);
-    });
+function aplicarSkinAsistente(nombreSkin) {
+  var s = String(nombreSkin || 'normal').toLowerCase();
+  var clases = ['skin-normal', 'skin-navidad', 'skin-halloween', 'skin-pavo'];
+  var targets = [burbuja, document.getElementById('avatarChatAsistente')];
+  targets.forEach(function (el) {
+    if (!el) return;
+    clases.forEach(function (c) { el.classList.remove(c); });
+    el.classList.add('skin-' + s);
+  });
+
+  if (s === 'pavo' && burbuja) {
+    var logoSrc = (typeof CONFIG_INICIAL !== 'undefined' && CONFIG_INICIAL.logoUrl)
+      ? CONFIG_INICIAL.logoUrl
+      : (document.getElementById('logoCabecera') ? document.getElementById('logoCabecera').src : '');
+    if (logoSrc) {
+      burbuja.style.setProperty('--logo-pavo-url', 'url("' + logoSrc + '")');
+    }
   }
-  aplicarSkinAsistente(SKIN_ASISTENTE);
-  window.cambiarSkinAsistente = aplicarSkinAsistente;
-  // Cambia aquí la skin cuando quieras: 'normal' | 'navidad' | 'halloween' | 'pavo'
-  var SKIN_ASISTENTE = 'normal';
+}
+aplicarSkinAsistente(SKIN_ASISTENTE);
+window.cambiarSkinAsistente = aplicarSkinAsistente;
 
   function aplicarSkinAsistente(nombreSkin) {
     if (!burbuja) return;
@@ -923,20 +996,116 @@
     var estilo = window.getComputedStyle(btnAbrir);
     return estilo.display !== 'none' && estilo.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
   }
+  var scrollPrevioGuia = null;
 
-  function actualizarVisibilidadBurbuja() {
-  if (!burbuja || estaSosteniendoBurbuja) return;
-  var modalAbierto = overlay.classList.contains('activo');
-  if (!modalAbierto && !burbujaOcultaManual && !estaEnInicio()) {
-    if (!burbuja.classList.contains('guiando') && !nubeEl.classList.contains('visible')) {
-      irAPosicionFija(false);
+  function guardarScrollGuia() {
+    if (scrollPrevioGuia === null) {
+      scrollPrevioGuia = window.scrollY || window.pageYOffset || 0;
     }
-    burbuja.classList.add('visible');
-  } else if (modalAbierto || estaEnInicio()) {
-    burbuja.classList.remove('visible');
   }
+
+  var _scrollLockActivo = false;
+
+function _bloquearScrollManual(e) {
+  if (!_scrollLockActivo) return;
+  // Permite hacer scroll solo si es dentro de un menú/chat si lo necesitas,
+  // de lo contrario bloquea el scroll manual de la página:
+  e.preventDefault();
 }
 
+function activarBloqueoScrollGuia() {
+  if (_scrollLockActivo) return;
+  _scrollLockActivo = true;
+  document.documentElement.classList.add('guia-scroll-bloqueado');
+  document.body.classList.add('guia-scroll-bloqueado');
+  window.addEventListener('wheel', _bloquearScrollManual, { passive: false, capture: true });
+  window.addEventListener('touchmove', _bloquearScrollManual, { passive: false, capture: true });
+}
+
+function desactivarBloqueoScrollGuia() {
+  if (!_scrollLockActivo) return;
+  _scrollLockActivo = false;
+  document.documentElement.classList.remove('guia-scroll-bloqueado');
+  document.body.classList.remove('guia-scroll-bloqueado');
+  window.removeEventListener('wheel', _bloquearScrollManual, { capture: true });
+  window.removeEventListener('touchmove', _bloquearScrollManual, { capture: true });
+}
+
+function enfocarElementoGuia(el) {
+  if (!el) return;
+  guardarScrollGuia();
+  activarBloqueoScrollGuia();
+
+  // 1) Intentar scrollIntoView directo (funciona mejor dentro de iframes como OneCompiler)
+  try {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+  } catch (e) {
+    try { el.scrollIntoView(true); } catch (e2) {}
+  }
+
+  // 2) Respaldo animado manual por scrollTop (no depende de smooth nativo)
+  var rect = el.getBoundingClientRect();
+  var scroller = document.scrollingElement || document.documentElement || document.body;
+  var parent = el.parentElement;
+  while (parent && parent !== document.body && parent !== document.documentElement) {
+    var st = window.getComputedStyle(parent);
+    if ((st.overflowY === 'auto' || st.overflowY === 'scroll') && parent.scrollHeight > parent.clientHeight) {
+      scroller = parent;
+      break;
+    }
+    parent = parent.parentElement;
+  }
+
+  var pRect = (scroller === document.scrollingElement || scroller === document.documentElement || scroller === document.body)
+    ? { top: 0, height: window.innerHeight }
+    : scroller.getBoundingClientRect();
+
+  var start = scroller.scrollTop;
+  var target = start + (rect.top - pRect.top) - (pRect.height / 2) + (rect.height / 2);
+  // Margen de seguridad para que nunca quede pegado al borde ni desbordado
+  var maxScroll = Math.max(0, scroller.scrollHeight - pRect.height);
+  target = Math.max(0, Math.min(maxScroll, target));
+
+  var diff = target - start;
+  if (Math.abs(diff) < 4) return;
+
+  var duracion = 360;
+  var inicio = null;
+  function animar(t) {
+    if (!inicio) inicio = t;
+    var p = Math.min((t - inicio) / duracion, 1);
+    var ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    scroller.scrollTop = start + diff * ease;
+    if (scroller === document.scrollingElement || scroller === document.documentElement || scroller === document.body) {
+      window.scrollTo(0, start + diff * ease);
+    }
+    if (p < 1) requestAnimationFrame(animar);
+  }
+  requestAnimationFrame(animar);
+}
+
+  function restaurarScrollGuia() {
+    if (scrollPrevioGuia !== null) {
+      var destino = scrollPrevioGuia;
+      scrollPrevioGuia = null;
+      window.scrollTo({ top: destino, behavior: 'smooth' });
+    }
+  }
+  function actualizarVisibilidadBurbuja() {
+    if (!burbuja || estaSosteniendoBurbuja) return;
+    // Si la burbuja está guiando o mostrando una nube, no la ocultes
+    if (burbuja.classList.contains('guiando') || (nubeEl && nubeEl.classList.contains('visible'))) {
+      burbuja.classList.add('visible');
+      return;
+    }
+    var modalAbierto = overlay.classList.contains('activo');
+    if (!modalAbierto && !burbujaOcultaManual && !estaEnInicio()) {
+      irAPosicionFija(false);
+      burbuja.classList.add('visible');
+    } else if (modalAbierto || estaEnInicio()) {
+      burbuja.classList.remove('visible');
+    }
+  }
   function abrirAsistente() {
     burbujaOcultaManual = false;
     overlay.classList.add('activo');
@@ -1175,6 +1344,7 @@
       return;
     }
     var idx = 0;
+    activarBloqueoScrollGuia();
     function siguiente() {
       if (idx >= frases.length) {
         if (alTerminarTodo) alTerminarTodo();
@@ -1330,26 +1500,23 @@
     var dur = Math.max(2500, Math.min(duracionMs || 4500, 7000));
     var inicio = performance.now();
     var startY = contenedor.scrollTop;
-    var cancelado = false;
-
-    function cancelar() { cancelado = true; }
-    contenedor.addEventListener('touchstart', cancelar, { once: true, passive: true });
-    contenedor.addEventListener('wheel', cancelar, { once: true, passive: true });
+   var cancelado = false;
+    activarBloqueoScrollGuia();
 
     function paso(ahora) {
       if (cancelado) return;
       var t = Math.min(1, (ahora - inicio) / dur);
-      // Desaceleración suave al inicio y al final
       var ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       contenedor.scrollTop = startY + (maxScroll - startY) * ease;
       if (t < 1) {
         requestAnimationFrame(paso);
       } else {
-        // Pausa breve abajo y vuelve arriba suavemente
         focoTimerSeq.push(setTimeout(function () {
           if (!cancelado) {
             contenedor.scrollTo({ top: 0, behavior: 'smooth' });
           }
+          // Desbloquea solo si no hay un foco/nube activo después
+          if (!focoTargetActual) desactivarBloqueoScrollGuia();
         }, 700));
       }
     }
@@ -1370,6 +1537,7 @@
     burbuja.classList.add('visible', 'guiando');
 
     var acumulado = 0;
+    activarBloqueoScrollGuia();
     // No cancelar focoTimerSeq para no borrar los pasos de la guía de botones
 
     pedazos.forEach(function (parte) {
@@ -1397,6 +1565,7 @@
         burbuja.classList.add('volviendo');
         void burbuja.offsetWidth;
         irAPosicionFija(true);
+        desactivarBloqueoScrollGuia();
       }
     }, acumulado + 150));
 
@@ -1404,6 +1573,7 @@
   }
 
   function limpiarGuiaVisual(regresarScroll) {
+    desactivarBloqueoScrollGuia();
     focoTimerSeq.forEach(function (t) { clearTimeout(t); });
     focoTimerSeq = [];
     focoTargetActual = null;
@@ -1423,16 +1593,16 @@
       }
     }
 
-    if (regresarScroll && scrollPrevioMuestra !== null) {
-      var destino = scrollPrevioMuestra;
-      scrollPrevioMuestra = null;
+    if (regresarScroll) {
       enModoGuia = false;
+      scrollPrevioMuestra = null;
       setTimeout(function () {
-        window.scrollTo({ top: destino, behavior: 'smooth' });
+        restaurarScrollGuia();
       }, 120);
     } else {
       enModoGuia = false;
       scrollPrevioMuestra = null;
+      scrollPrevioGuia = null;
     }
   }
   window.detenerGuiaAsistente = function () {
@@ -1476,8 +1646,8 @@
     if (r.width === 0 || r.height === 0) return;
 
     focoTargetActual = el;
-    // Autoscroll suave para mostrar el elemento
-    try { el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); } catch (e) {}
+    // Autoscroll suave guardando el scroll previo la primera vez
+    try { enfocarElementoGuia(el); } catch (e) {}
 
     if (focoLbl) {
       focoLbl.textContent = etiqueta || '';
@@ -1509,6 +1679,7 @@
     limpiarGuiaVisual(false);
     scrollPrevioMuestra = window.scrollY;
     enModoGuia = true;
+    activarBloqueoScrollGuia();
 
     var finTotal = 0;
     pasos.forEach(function (p) {
@@ -1984,6 +2155,98 @@
     estado.textContent = 'Voz no disponible en este navegador, usa el teclado';
     if (filaTeclado) filaTeclado.classList.add('activo');
   }
+  // ===== TOUR GUIADO INICIAL (CONECTADO A TU MOTOR DE FOCO Y AUTOSCROLL) =====
+  var overlayTour = document.getElementById('overlayTourAsist');
+  var btnTourSi = document.getElementById('btnTourSi');
+  var btnTourNo = document.getElementById('btnTourNo');
+  var btnSaltarTour = document.getElementById('btnSaltarTour');
+  var tourActivo = false;
+
+  function cerrarPopupTour() {
+    if (overlayTour) overlayTour.classList.remove('abierto');
+  }
+
+  function finalizarTour() {
+    tourActivo = false;
+    if (btnSaltarTour) btnSaltarTour.classList.remove('visible');
+    detenerVoz();
+    limpiarGuiaVisual(true);
+  }
+
+  function iniciarTourGuiado() {
+    cerrarPopupTour();
+    tourActivo = true;
+    if (btnSaltarTour) btnSaltarTour.classList.add('visible');
+
+    // Asegura estar en la vista de inicio
+    var btnInicio = document.getElementById('btnVolverInicio');
+    if (btnInicio && btnInicio.style.display !== 'none') btnInicio.click();
+
+    var pasosTour = [
+      {
+        sel: '#btnIrCatalogo',
+        label: '1. Ver Catálogo',
+        texto: 'Aquí puedes ver todos los productos, buscar por nombre y armar tu lista de pedido.',
+        delay: 0,
+        dur: 4200
+      },
+      {
+        sel: '#btnIrMapa',
+        label: '2. Cobertura',
+        texto: 'Toca aquí para verificar si llegamos a tu dirección en Bogotá o a nivel nacional.',
+        delay: 4400,
+        dur: 4200
+      },
+      {
+        sel: '#btnDondeEncuentro',
+        label: '3. Ubicación',
+        texto: 'Si prefieres recoger tu pedido, aquí encuentras nuestras sedes en el mapa.',
+        delay: 8800,
+        dur: 4000
+      },
+      {
+        sel: '#btnAbrirAsistente',
+        label: '4. Asistente',
+        texto: 'Y cuando necesites ayuda o buscar algo rápido, solo háblame o escríbeme aquí.',
+        delay: 13000,
+        dur: 4200
+      }
+    ];
+
+    enModoGuia = true;
+    scrollPrevioMuestra = window.scrollY;
+
+    var finTotal = 0;
+    pasosTour.forEach(function (p) {
+      if (p.delay + p.dur > finTotal) finTotal = p.delay + p.dur;
+      focoTimerSeq.push(setTimeout(function () {
+        if (!tourActivo) return;
+        senalarElemento(p.sel, p.label, 0, p.texto);
+      }, p.delay));
+    });
+
+    focoTimerSeq.push(setTimeout(function () {
+      if (tourActivo) finalizarTour();
+    }, finTotal + 350));
+  }
+
+  // Conectar botones del pop-up y botón "Saltar tour"
+  if (btnTourSi) btnTourSi.addEventListener('click', iniciarTourGuiado);
+  if (btnTourNo) btnTourNo.addEventListener('click', cerrarPopupTour);
+  if (btnSaltarTour) btnSaltarTour.addEventListener('click', finalizarTour);
+
+  // Abrir el pop-up automáticamente al cargar (solo si quieres probarlo siempre;
+  // luego puedes condicionarlo con localStorage)
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if (overlayTour && estaEnInicio()) {
+        overlayTour.classList.add('abierto');
+      }
+    }, 1200);
+  });
+
+  // Exponer función por si quieres lanzarlo desde consola o un botón
+  window.iniciarTourAsistente = iniciarTourGuiado;
 })();
 </script>
 </body>
