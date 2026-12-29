@@ -1336,7 +1336,35 @@ function enfocarElementoGuia(el) {
       }
     });
   }
+  // ===== Ajuste automático del chat cuando se abre el teclado en celular =====
+  function actualizarAltoTecladoChat() {
+    if (!overlay || !overlay.classList.contains('activo')) return;
+    var vv = window.visualViewport;
+    var vh = vv ? vv.height : window.innerHeight;
+    var tecladoAbierto =
+      (vv && vv.height < window.innerHeight - 110) ||
+      (document.activeElement === inputTexto);
 
+    overlay.classList.toggle('teclado-abierto', !!tecladoAbierto);
+    overlay.style.setProperty('--vh-teclado', Math.round(vh) + 'px');
+
+    if (tecladoAbierto && chat) {
+      setTimeout(function () {
+        chat.scrollTop = chat.scrollHeight;
+      }, 60);
+    }
+  }
+
+  if (inputTexto) {
+    inputTexto.addEventListener('focus', actualizarAltoTecladoChat);
+    inputTexto.addEventListener('blur', function () {
+      setTimeout(actualizarAltoTecladoChat, 120);
+    });
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', actualizarAltoTecladoChat);
+    window.visualViewport.addEventListener('scroll', actualizarAltoTecladoChat);
+  }
   function agregarMsg(texto, tipo) {
     var div = document.createElement('div');
     div.className = 'msgAsist ' + tipo;
@@ -1378,7 +1406,15 @@ function hablarConNavegador(texto, alTerminar, miToken) {
     ut.rate = 1.02;
     ut.onend = function () { if (miToken === tokenVoz && alTerminar) alTerminar(); };
     ut.onerror = function () { if (miToken === tokenVoz && alTerminar) alTerminar(); };
-    window.speechSynthesis.speak(ut);
+    setTimeout(function () {
+      if (miToken !== tokenVoz) return;
+      try {
+        window.speechSynthesis.resume();
+        window.speechSynthesis.speak(ut);
+      } catch (e) {
+        if (alTerminar) alTerminar();
+      }
+    }, 50);
   } catch (e) {
     if (miToken === tokenVoz && alTerminar) alTerminar();
   }
@@ -1401,28 +1437,7 @@ function hablarTexto(texto, alTerminar) {
     if (cb) cb();
   };
 
-  if (typeof llamarAppsScript === 'function') {
-    llamarAppsScript('tts', { texto: limpio })
-      .then(function (res) {
-        if (miToken !== tokenVoz) return; // Si se cerró mientras cargaba, no reproduce
-        if (res && res.ok && res.base64) {
-          var mime = res.mime || 'audio/mp3';
-          audioActualAsist = new Audio('data:' + mime + ';base64,' + res.base64);
-          audioActualAsist.onended = terminar;
-          audioActualAsist.onerror = function () { hablarConNavegador(limpio, terminar, miToken); };
-          audioActualAsist.play().catch(function () {
-            hablarConNavegador(limpio, terminar, miToken);
-          });
-        } else {
-          hablarConNavegador(limpio, terminar, miToken);
-        }
-      })
-      .catch(function () {
-        if (miToken === tokenVoz) hablarConNavegador(limpio, terminar, miToken);
-      });
-  } else {
-    hablarConNavegador(limpio, terminar, miToken);
-  }
+  hablarConNavegador(limpio, terminar, miToken);
 }
   function hablarYMostrarNubePorFrases(frases, porVoz, alTerminarTodo) {
     if (!Array.isArray(frases) || !frases.length) {
