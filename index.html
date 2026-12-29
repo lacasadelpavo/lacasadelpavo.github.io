@@ -1324,8 +1324,13 @@ function enfocarElementoGuia(el) {
   }
 
   if (btnTeclado) {
+    var overlayAsist = document.querySelector('.overlayAsistente');
+
     btnTeclado.addEventListener('click', function () {
       var activo = filaTeclado.classList.toggle('activo');
+      if (overlayAsist) {
+        overlayAsist.classList.toggle('teclado-abierto', activo);
+      }
       btnTeclado.textContent = activo ? 'Ocultar teclado' : 'Prefiero escribir';
       if (activo && inputTexto) {
         setTimeout(function () {
@@ -1342,6 +1347,7 @@ function enfocarElementoGuia(el) {
     var vh = vv ? vv.height : window.innerHeight;
     var offsetTop = vv ? vv.offsetTop : 0;
     var tecladoAbierto =
+      (filaTeclado && filaTeclado.classList.contains('activo')) ||
       (vv && vv.height < window.innerHeight - 110) ||
       (document.activeElement === inputTexto);
 
@@ -2599,6 +2605,40 @@ if (btnCerrar) btnCerrar.addEventListener('click', function () {
   if (typeof window.despertarAsistente === 'function') window.despertarAsistente();
 });
 })();
+function hablarConNavegador(texto, alTerminar, miToken) {
+  if (miToken !== tokenVoz) return;
+  if (!('speechSynthesis' in window)) {
+    if (alTerminar) alTerminar();
+    return;
+  }
+  try {
+    var synth = window.speechSynthesis;
+    synth.cancel();
+
+    var ut = new SpeechSynthesisUtterance(texto);
+    var voces = synth.getVoices() || [];
+    var vozEs = voces.find(function (v) { return /^es[-_]/i.test(v.lang); });
+    if (vozEs) {
+      ut.voice = vozEs;
+      ut.lang = vozEs.lang;
+    } else {
+      ut.lang = 'es';
+    }
+    ut.volume = 1;
+    ut.rate = 1.0;
+
+    ut.onend = function () { if (miToken === tokenVoz && alTerminar) alTerminar(); };
+    ut.onerror = function (e) {
+      console.log('Error TTS:', e.error);
+      if (miToken === tokenVoz && alTerminar) alTerminar();
+    };
+
+    synth.resume();
+    synth.speak(ut);
+  } catch (e) {
+    if (miToken === tokenVoz && alTerminar) alTerminar();
+  }
+}
 </script>
 </body>
 </html>
