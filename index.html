@@ -679,7 +679,7 @@
         <button type="button" class="btnToggleTeclado" id="btnToggleTeclado">Prefiero escribir</button>
 
         <div class="filaTecladoAsist" id="filaTecladoAsist">
-          <input type="text" id="inputTextoAsist" placeholder="Escribe tu pregunta...">
+          <input id="inputTextoAsist" type="search" autocomplete="off" autocorrect="on" spellcheck="true" name="asist_query" inputmode="search" placeholder="Escribe tu pregunta...">
           <button type="button" id="btnEnviarTextoAsist">Enviar</button>
         </div>
       </div>
@@ -1336,17 +1336,18 @@ function enfocarElementoGuia(el) {
       }
     });
   }
-  // ===== Ajuste automático del chat cuando se abre el teclado en celular =====
   function actualizarAltoTecladoChat() {
     if (!overlay || !overlay.classList.contains('activo')) return;
     var vv = window.visualViewport;
     var vh = vv ? vv.height : window.innerHeight;
+    var offsetTop = vv ? vv.offsetTop : 0;
     var tecladoAbierto =
       (vv && vv.height < window.innerHeight - 110) ||
       (document.activeElement === inputTexto);
 
     overlay.classList.toggle('teclado-abierto', !!tecladoAbierto);
     overlay.style.setProperty('--vh-teclado', Math.round(vh) + 'px');
+    overlay.style.setProperty('--offset-top-teclado', Math.round(offsetTop) + 'px');
 
     if (tecladoAbierto && chat) {
       setTimeout(function () {
@@ -1402,7 +1403,14 @@ function hablarConNavegador(texto, alTerminar, miToken) {
   try {
     window.speechSynthesis.cancel();
     var ut = new SpeechSynthesisUtterance(texto);
-    ut.lang = 'es-CO';
+    var voces = window.speechSynthesis.getVoices() || [];
+ var vozEs = voces.find(function (v) { return /^es[-_]/i.test(v.lang); });
+ if (vozEs) {
+   ut.voice = vozEs;
+   ut.lang = vozEs.lang;
+ } else {
+   ut.lang = 'es';
+ }
     ut.rate = 1.02;
     ut.onend = function () { if (miToken === tokenVoz && alTerminar) alTerminar(); };
     ut.onerror = function () { if (miToken === tokenVoz && alTerminar) alTerminar(); };
