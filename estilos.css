@@ -3287,3 +3287,352 @@ html.lcdp-scroll-bloqueado #modalAlerta {
     padding-bottom: 14px !important;
   }
 }
+/* ===== MODO DORMIDO DEL ASISTENTE (SUAVE, SIN TEMBLOR + Z CONTINUAS) ===== */
+#avatarChatAsistente {
+  overflow: visible !important;
+  will-change: transform;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#avatarChatAsistente .ojosAvatar {
+  will-change: transform;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Solo animamos transform y opacity para evitar el temblor de height/width */
+#avatarChatAsistente .ojoAvatar {
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+/* Estado dormido: respiración suave y estable */
+#avatarChatAsistente.dormido {
+  overflow: visible !important;
+  animation: respirarDormido 4s ease-in-out infinite !important;
+}
+
+/* Posición acurrucada: abajo y a la izquierda */
+#avatarChatAsistente.dormido .ojosAvatar {
+  transform: translate(-8px, 10px) rotate(6deg);
+}
+
+/* Ojos cerrados usando scale (0 saltos de layout, sin temblor) */
+#avatarChatAsistente.dormido .ojoAvatar,
+#avatarChatAsistente.dormido .ojoAvatar::before,
+#avatarChatAsistente.dormido .ojoAvatar::after {
+  animation: none !important;
+}
+
+#avatarChatAsistente.dormido .ojoAvatar {
+  transform: scaleX(1.65) scaleY(0.2) !important;
+  border-radius: 99px !important;
+  opacity: 0.92;
+}
+
+/* Ligera inclinación opuesta entre ojo izquierdo y derecho para simular el arco acurrucado */
+#avatarChatAsistente.dormido .ojoAvatar:first-child {
+  transform: rotate(10deg) scaleX(1.65) scaleY(0.2) !important;
+}
+
+#avatarChatAsistente.dormido .ojoAvatar:last-child {
+  transform: rotate(-10deg) scaleX(1.65) scaleY(0.2) !important;
+}
+
+/* Ocultar el "Hola!" mientras duerme */
+#avatarChatAsistente.dormido::after {
+  opacity: 0 !important;
+  animation: none !important;
+}
+@keyframes respirarDormido {
+  0%, 100% { transform: translateX(-50%) translateY(6px) rotate(4deg) scale(1); }
+  50%      { transform: translateX(-50%) translateY(4px) rotate(3.2deg) scale(1.03); }
+}
+
+/* ===== QUITAR DEFINITIVAMENTE EL PUNTITO SOBRANTE ===== */
+.burbujaSuenoAnime,
+#avatarChatAsistente .burbujaSuenoAnime,
+#avatarChatAsistente.dormido .burbujaSuenoAnime,
+:root[data-tema="oscuro"] .burbujaSuenoAnime {
+  display: none !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  animation: none !important;
+  pointer-events: none !important;
+}
+
+/* ===== 1) TRANSICIÓN: DURMIÉNDOSE POCO A POCO (4 parpadeos en 3.6s) ===== */
+#avatarChatAsistente.durmiendose {
+  animation: cabezaDurmiendose 3.6s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+#avatarChatAsistente.durmiendose .ojosAvatar {
+  animation: ojosBajandoSueno 3.6s ease-in-out forwards !important;
+}
+#avatarChatAsistente.durmiendose .ojoAvatar {
+  animation: parpadeoPesadoSueno 3.6s ease-in-out forwards !important;
+}
+#avatarChatAsistente.durmiendose .ojoAvatar::after,
+#avatarChatAsistente.durmiendose::after {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+/* Baja y ladea la cabecita poco a poco con cada parpadeo */
+@keyframes cabezaDurmiendose {
+  0%, 15%   { transform: translateX(-50%) translateY(0px) rotate(0deg); }
+  25%       { transform: translateX(-50%) translateY(2px) rotate(-1.5deg); }
+  45%       { transform: translateX(-50%) translateY(3px) rotate(1.5deg); }
+  65%       { transform: translateX(-50%) translateY(5px) rotate(2.5deg); }
+  85%, 100% { transform: translateX(-50%) translateY(6px) rotate(4deg); }
+}
+
+/* Los ojitos bajan a la posición acurrucada gradualmente */
+@keyframes ojosBajandoSueno {
+  0%, 15%   { transform: translate(0px, 0px) rotate(0deg); }
+  35%       { transform: translate(-2px, 2px) rotate(1.5deg); }
+  58%       { transform: translate(-4px, 5px) rotate(3deg); }
+  80%       { transform: translate(-6px, 8px) rotate(4.5deg); }
+  100%      { transform: translate(-8px, 10px) rotate(6deg); }
+}
+
+/* 4 parpadeos pesados cada vez más cerrados */
+@keyframes parpadeoPesadoSueno {
+  0%        { transform: scaleY(1) scaleX(1); }
+  /* Parpadeo 1 */
+  14%       { transform: scaleY(0.14) scaleX(1.1); }
+  22%       { transform: scaleY(0.85) scaleX(1.04); }
+  /* Parpadeo 2 */
+  38%       { transform: scaleY(0.12) scaleX(1.18); }
+  46%       { transform: scaleY(0.68) scaleX(1.1); }
+  /* Parpadeo 3 */
+  62%       { transform: scaleY(0.12) scaleX(1.3); }
+  70%       { transform: scaleY(0.45) scaleX(1.25); }
+  /* Parpadeo 4 (ya casi se duerme) */
+  84%       { transform: scaleY(0.15) scaleX(1.5); }
+  90%       { transform: scaleY(0.28) scaleX(1.55); }
+  100%      { transform: scaleY(0.2) scaleX(1.65); }
+}
+
+/* ===== 2) TRANSICIÓN: DESPERTANDO (2 parpadeos normales + "Aquí sigo, jeje") ===== */
+#avatarChatAsistente.despertando {
+  animation: flotarAvatarChat 2.8s ease-in-out infinite !important;
+}
+#avatarChatAsistente.despertando .ojosAvatar {
+  transform: translate(0px, 0px) rotate(0deg) !important;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+#avatarChatAsistente.despertando .ojoAvatar {
+  animation: dosParpadeosDespertar 1.05s ease-in-out forwards !important;
+}
+#avatarChatAsistente.despertando .ojoAvatar::after {
+  opacity: 0 !important;
+  animation: none !important;
+}
+/* Globo "Aquí sigo, jeje" con el mismo fade in / fade out suave que "Hola!" */
+#avatarChatAsistente.despertando::after {
+  content: "Aquí sigo, jeje" !important;
+  animation: aquiSigoFadeFlotante 3.05s ease-in-out forwards !important;
+}
+
+@keyframes aquiSigoFadeFlotante {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.92);
+  }
+  20%, 75% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.92);
+  }
+}
+
+/* ===== 3 Z EN CICLO CONTINUO (NUNCA DESAPARECEN JUNTAS) ===== */
+.zzzAsistente {
+  position: absolute;
+  top: -18px;
+  right: -22px;
+  width: 42px;
+  height: 48px;
+  z-index: 60 !important;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+#avatarChatAsistente.dormido .zzzAsistente {
+  opacity: 1 !important;
+}
+
+.zzzAsistente span {
+  position: absolute;
+  left: 2px;
+  bottom: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  line-height: 1;
+  opacity: 0;
+  /* Todo en GPU: sin margin-left para eliminar el temblor de raíz */
+  will-change: transform, translate, opacity;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  animation:
+    flotarZzzContinuo 3s linear infinite,
+    zigZagSuaveZzz 3s ease-in-out infinite !important;
+}
+
+:root[data-tema="oscuro"] .zzzAsistente span {
+  color: #FFFFFF !important;
+}
+
+/* Mismo desfase exacto en ambas animaciones para flujo continuo */
+.zzzAsistente span:nth-child(1) { animation-delay: 0s, 0s !important; }
+.zzzAsistente span:nth-child(2) { animation-delay: -1s, -1s !important; }
+.zzzAsistente span:nth-child(3) { animation-delay: -2s, -2s !important; }
+
+/* Subida vertical, opacidad, escala y tus ángulos exactos (-10° -> +10° -> -12°) */
+@keyframes flotarZzzContinuo {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) rotate(-10deg) scale(0.75) translateZ(0);
+  }
+  20% {
+    opacity: 0.7;
+    transform: translateY(-6px) rotate(-10deg) scale(0.9) translateZ(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-21px) rotate(10deg) scale(1.22) translateZ(0);
+  }
+  85% {
+    opacity: 0.55;
+    transform: translateY(-38px) rotate(-12deg) scale(0.9) translateZ(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-42px) rotate(-12deg) scale(0.8) translateZ(0);
+  }
+}
+
+/* Vaivén horizontal en GPU (sub-píxel, cero temblor) */
+@keyframes zigZagSuaveZzz {
+  0%   { translate: 0px 0px; }
+  50%  { translate: 18px 0px; }
+  100% { translate: 0px 0px; }
+}
+/* ===== 3) ESTADO: ESCRIBIENDO (ojos abajo siguiendo el texto, estilo iOS) ===== */
+#avatarChatAsistente.escribiendo .ojosAvatar {
+  transform: translate(var(--mirada-x, 0px), 12px) scaleY(0.76) !important;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+#avatarChatAsistente.escribiendo .ojoAvatar {
+  /* Hereda el parpadeo natural mientras mira hacia abajo */
+  animation: parpadearYsonreir 24s ease-in-out infinite !important;
+}
+
+#avatarChatAsistente.escribiendo::after {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+/* ===== 4) ESTADO: OYENDO (ojitos atentos + 3 ondas continuas estilo Z) ===== */
+#avatarChatAsistente.oyendo {
+  animation: cabezaOyendo 3.4s ease-in-out infinite !important;
+}
+
+#avatarChatAsistente.oyendo .ojosAvatar {
+  transform: translate(-8px, 4px) rotate(-10deg) !important;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+#avatarChatAsistente.oyendo .ojoAvatar {
+  /* Hereda el parpadeo natural mientras escucha */
+  animation: parpadearYsonreir 24s ease-in-out infinite !important;
+}
+
+#avatarChatAsistente.oyendo::after {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+@keyframes cabezaOyendo {
+  0%, 100% { transform: translateX(-50%) translateY(0px) rotate(-2deg); }
+  50%      { transform: translateX(-50%) translateY(-2px) rotate(-4deg); }
+}
+
+/* Contenedor de las 3 ondas a la derecha del avatar */
+.ondasOidoAsistente {
+  position: absolute;
+  top: 50%;
+  right: -28px;
+  width: 34px;
+  height: 54px;
+  transform: translateY(-50%);
+  z-index: 60 !important;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+#avatarChatAsistente.oyendo .ondasOidoAsistente {
+  opacity: 1 !important;
+}
+
+/* Cada onda: arco derecho con el mismo ángulo siempre */
+.ondasOidoAsistente .onda {
+  position: absolute;
+  top: 50%;
+  left: -8px;
+  width: 24px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-right-color: #6BB2FF;
+  transform-origin: center center;
+  opacity: 0;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  animation: ondaOidoContinua 3s linear infinite !important;
+}
+
+:root[data-tema="oscuro"] .ondasOidoAsistente .onda {
+  border-right-color: #54A4FF;
+}
+
+/* Desfase continuo: una reemplaza a la otra sin desaparecer todas juntas */
+.ondasOidoAsistente .onda:nth-child(1) { animation-delay: 0s !important; }
+.ondasOidoAsistente .onda:nth-child(2) { animation-delay: -1s !important; }
+.ondasOidoAsistente .onda:nth-child(3) { animation-delay: -2s !important; }
+
+/* Sin cambio de ángulo: solo se desplaza, cambia de tamaño y se desvanece */
+@keyframes ondaOidoContinua {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) translateX(18px) scale(0.55) translateZ(0);
+  }
+  20% {
+    opacity: 0.75;
+    transform: translateY(-50%) translateX(11px) scale(0.76) translateZ(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-50%) translateX(4px) scale(1) translateZ(0);
+  }
+  82% {
+    opacity: 0.45;
+    transform: translateY(-50%) translateX(-2px) scale(1.18) translateZ(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-6px) scale(1.26) translateZ(0);
+  }
+}
