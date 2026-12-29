@@ -646,6 +646,15 @@
           <span class="ojoAvatar"></span>
           <span class="ojoAvatar"></span>
         </div>
+        <div class="burbujaSuenoAnime" aria-hidden="true"></div>
+        <div class="zzzAsistente" aria-hidden="true">
+          <span>z</span><span>Z</span><span>z</span>
+        </div>
+        <div class="ondasOidoAsistente" aria-hidden="true">
+          <span class="onda"></span>
+          <span class="onda"></span>
+          <span class="onda"></span>
+        </div>
       </div>
 
       <div class="headAsistente">
@@ -676,19 +685,6 @@
       </div>
     </div>
   </div>
-  <div class="zonaPapeleraBurbuja" id="zonaPapeleraBurbuja" aria-hidden="true">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="3 6 5 6 21 6"/>
-      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-      <path d="M10 11v6M14 11v6"/>
-    </svg>
-  </div>
-  <div class="focoAsistente" id="focoAsistente" aria-hidden="true"></div>
-  <div class="focoAsistenteEtiqueta" id="focoAsistenteEtiqueta" aria-hidden="true"></div>
-  <div class="nubeAsistente" id="nubeAsistente" aria-live="polite"></div>
-  <button type="button" class="burbujaAsistente" id="burbujaAsistente" aria-label="Abrir asistente">
-    <span class="burbujaOjos" aria-hidden="true"><i></i><i></i></span>
-  </button>
   <div class="zonaPapeleraBurbuja" id="zonaPapeleraBurbuja" aria-hidden="true">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="3 6 5 6 21 6"/>
@@ -983,8 +979,6 @@ window.cambiarSkinAsistente = aplicarSkinAsistente;
       }
     }
   }
-  aplicarSkinAsistente(SKIN_ASISTENTE);
-  window.cambiarSkinAsistente = aplicarSkinAsistente;
 
   // Calcula la esquina fija visible incluso cuando el teclado está abierto
   function obtenerPosicionFija() {
@@ -1178,11 +1172,19 @@ function enfocarElementoGuia(el) {
     }
   }
   function abrirAsistente() {
-    burbujaOcultaManual = false;
-    overlay.classList.add('activo');
-    if (window.ScrollLockApp) window.ScrollLockApp.bloquear('asistente');
-    if (burbuja) burbuja.classList.remove('visible');
+  tourActivo = false;
+  var btnSaltar = document.getElementById('btnSaltarTour');
+  if (btnSaltar) btnSaltar.classList.remove('visible');
+  if (window.TourAsistApp && typeof window.TourAsistApp.cerrar === 'function') {
+    window.TourAsistApp.cerrar();
   }
+  limpiarGuiaVisual(false);
+
+  burbujaOcultaManual = false;
+  overlay.classList.add('activo');
+  if (window.ScrollLockApp) window.ScrollLockApp.bloquear('asistente');
+  if (burbuja) burbuja.classList.remove('visible');
+}
 
   function minimizarABurbuja() {
     overlay.classList.remove('activo');
@@ -1343,75 +1345,85 @@ function enfocarElementoGuia(el) {
     chat.scrollTop = chat.scrollHeight;
   }
   var audioActualAsist = null;
-  var onFinVozActual = null;
+var onFinVozActual = null;
+var tokenVoz = 0;
 
-  function detenerVoz() {
-    onFinVozActual = null;
-    if (audioActualAsist) {
-      try { audioActualAsist.pause(); audioActualAsist.onended = null; } catch (e) {}
-      audioActualAsist = null;
-    }
-    if ('speechSynthesis' in window) {
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-    }
-  }
-
-  function hablarConNavegador(texto, alTerminar) {
-    if (!('speechSynthesis' in window)) {
-      if (alTerminar) setTimeout(alTerminar, Math.max(2400, texto.length * 60));
-      return;
-    }
+function detenerVoz() {
+  tokenVoz++;
+  onFinVozActual = null;
+  if (audioActualAsist) {
     try {
-      window.speechSynthesis.cancel();
-      var ut = new SpeechSynthesisUtterance(texto);
-      ut.lang = 'es-CO';
-      ut.rate = 1.02;
-      ut.onend = function () { if (alTerminar) alTerminar(); };
-      ut.onerror = function () { if (alTerminar) alTerminar(); };
-      window.speechSynthesis.speak(ut);
-    } catch (e) {
-      if (alTerminar) alTerminar();
-    }
+      audioActualAsist.pause();
+      audioActualAsist.currentTime = 0;
+      audioActualAsist.onended = null;
+      audioActualAsist.onerror = null;
+    } catch (e) {}
+    audioActualAsist = null;
   }
-
-  function hablarTexto(texto, alTerminar) {
-    var limpio = String(texto || '').trim();
-    if (!limpio) {
-      if (alTerminar) alTerminar();
-      return;
-    }
-    detenerVoz();
-    onFinVozActual = alTerminar || null;
-
-    var terminar = function () {
-      var cb = onFinVozActual;
-      onFinVozActual = null;
-      if (cb) cb();
-    };
-
-    if (typeof llamarAppsScript === 'function') {
-      llamarAppsScript('tts', { texto: limpio })
-        .then(function (res) {
-          if (res && res.ok && res.base64) {
-            var mime = res.mime || 'audio/mp3';
-            audioActualAsist = new Audio('data:' + mime + ';base64,' + res.base64);
-            audioActualAsist.onended = terminar;
-            audioActualAsist.onerror = function () { hablarConNavegador(limpio, terminar); };
-            audioActualAsist.play().catch(function () {
-              hablarConNavegador(limpio, terminar);
-            });
-          } else {
-            hablarConNavegador(limpio, terminar);
-          }
-        })
-        .catch(function () {
-          hablarConNavegador(limpio, terminar);
-        });
-    } else {
-      hablarConNavegador(limpio, terminar);
-    }
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
   }
+}
 
+function hablarConNavegador(texto, alTerminar, miToken) {
+  if (miToken !== tokenVoz) return;
+  if (!('speechSynthesis' in window)) {
+    if (alTerminar) setTimeout(function () { if (miToken === tokenVoz) alTerminar(); }, Math.max(2400, texto.length * 60));
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    var ut = new SpeechSynthesisUtterance(texto);
+    ut.lang = 'es-CO';
+    ut.rate = 1.02;
+    ut.onend = function () { if (miToken === tokenVoz && alTerminar) alTerminar(); };
+    ut.onerror = function () { if (miToken === tokenVoz && alTerminar) alTerminar(); };
+    window.speechSynthesis.speak(ut);
+  } catch (e) {
+    if (miToken === tokenVoz && alTerminar) alTerminar();
+  }
+}
+
+function hablarTexto(texto, alTerminar) {
+  var limpio = String(texto || '').trim();
+  if (!limpio) {
+    if (alTerminar) alTerminar();
+    return;
+  }
+  detenerVoz();
+  var miToken = tokenVoz;
+  onFinVozActual = alTerminar || null;
+
+  var terminar = function () {
+    if (miToken !== tokenVoz) return;
+    var cb = onFinVozActual;
+    onFinVozActual = null;
+    if (cb) cb();
+  };
+
+  if (typeof llamarAppsScript === 'function') {
+    llamarAppsScript('tts', { texto: limpio })
+      .then(function (res) {
+        if (miToken !== tokenVoz) return; // Si se cerró mientras cargaba, no reproduce
+        if (res && res.ok && res.base64) {
+          var mime = res.mime || 'audio/mp3';
+          audioActualAsist = new Audio('data:' + mime + ';base64,' + res.base64);
+          audioActualAsist.onended = terminar;
+          audioActualAsist.onerror = function () { hablarConNavegador(limpio, terminar, miToken); };
+          audioActualAsist.play().catch(function () {
+            hablarConNavegador(limpio, terminar, miToken);
+          });
+        } else {
+          hablarConNavegador(limpio, terminar, miToken);
+        }
+      })
+      .catch(function () {
+        if (miToken === tokenVoz) hablarConNavegador(limpio, terminar, miToken);
+      });
+  } else {
+    hablarConNavegador(limpio, terminar, miToken);
+  }
+}
   function hablarYMostrarNubePorFrases(frases, porVoz, alTerminarTodo) {
     if (!Array.isArray(frases) || !frases.length) {
       if (alTerminarTodo) alTerminarTodo();
@@ -1464,7 +1476,8 @@ function enfocarElementoGuia(el) {
   var focoLbl = document.getElementById('focoAsistenteEtiqueta');
   var nubeEl = document.getElementById('nubeAsistente');
   var focoTimerSeq = [];
-  var focoTargetActual = null;
+  var focoTargetActual = null; 
+  var barridoRafId = 0;
   var focoRaf = 0;
   var scrollPrevioMuestra = null;
   var enModoGuia = false;
@@ -1567,35 +1580,35 @@ function enfocarElementoGuia(el) {
 
   // Barrido lento suave dentro de un contenedor con scroll (catálogo, modal de detalle, etc.)
   function hacerBarridoLento(contenedor, duracionMs) {
-    if (!contenedor) return;
-    var maxScroll = contenedor.scrollHeight - contenedor.clientHeight;
-    if (maxScroll <= 40) return; // Ya cabe todo en pantalla, no hace falta barrer
+  if (!contenedor) return;
+  if (barridoRafId) { cancelAnimationFrame(barridoRafId); barridoRafId = 0; }
+  var maxScroll = contenedor.scrollHeight - contenedor.clientHeight;
+  if (maxScroll <= 40) return;
 
-    var dur = Math.max(2500, Math.min(duracionMs || 4500, 7000));
-    var inicio = performance.now();
-    var startY = contenedor.scrollTop;
-   var cancelado = false;
-    activarBloqueoScrollGuia();
+  var dur = Math.max(2500, Math.min(duracionMs || 4500, 7000));
+  var inicio = performance.now();
+  var startY = contenedor.scrollTop;
+  activarBloqueoScrollGuia();
 
-    function paso(ahora) {
-      if (cancelado) return;
-      var t = Math.min(1, (ahora - inicio) / dur);
-      var ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      contenedor.scrollTop = startY + (maxScroll - startY) * ease;
-      if (t < 1) {
-        requestAnimationFrame(paso);
-      } else {
-        focoTimerSeq.push(setTimeout(function () {
-          if (!cancelado) {
-            contenedor.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-          // Desbloquea solo si no hay un foco/nube activo después
-          if (!focoTargetActual) desactivarBloqueoScrollGuia();
-        }, 700));
-      }
+  function paso(ahora) {
+    if (!enModoGuia && !focoTargetActual) { barridoRafId = 0; return; }
+    var t = Math.min(1, (ahora - inicio) / dur);
+    var ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    contenedor.scrollTop = startY + (maxScroll - startY) * ease;
+    if (t < 1) {
+      barridoRafId = requestAnimationFrame(paso);
+    } else {
+      barridoRafId = 0;
+      focoTimerSeq.push(setTimeout(function () {
+        if (enModoGuia || focoTargetActual) {
+          contenedor.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        if (!focoTargetActual) desactivarBloqueoScrollGuia();
+      }, 700));
     }
-    requestAnimationFrame(paso);
   }
+  barridoRafId = requestAnimationFrame(paso);
+}
 
   function mostrarNubeSola(texto, duracionMs) {
     if (!nubeEl || !burbuja) return 0;
@@ -1647,11 +1660,13 @@ function enfocarElementoGuia(el) {
   }
 
   function limpiarGuiaVisual(regresarScroll) {
-    desactivarBloqueoScrollGuia();
-    focoTimerSeq.forEach(function (t) { clearTimeout(t); });
-    focoTimerSeq = [];
-    focoTargetActual = null;
-    if (focoRaf) { cancelAnimationFrame(focoRaf); focoRaf = 0; }
+  detenerVoz();
+  desactivarBloqueoScrollGuia();
+  focoTimerSeq.forEach(function (t) { clearTimeout(t); });
+  focoTimerSeq = [];
+  focoTargetActual = null;
+  if (barridoRafId) { cancelAnimationFrame(barridoRafId); barridoRafId = 0; }
+  if (focoRaf) { cancelAnimationFrame(focoRaf); focoRaf = 0; }
     if (focoEl) focoEl.classList.remove('activo');
     if (focoLbl) focoLbl.classList.remove('activo');
     ocultarNube();
@@ -1680,9 +1695,13 @@ function enfocarElementoGuia(el) {
     }
   }
   window.detenerGuiaAsistente = function () {
-    detenerVoz();
-    limpiarGuiaVisual(false);
-  };
+  if (typeof tourRunId !== 'undefined') tourRunId++;
+  if (typeof tourActivo !== 'undefined') tourActivo = false;
+  var btnSaltar = document.getElementById('btnSaltarTour');
+  if (btnSaltar) btnSaltar.classList.remove('visible');
+  detenerVoz();
+  limpiarGuiaVisual(false);
+};
   function posicionarFoco() {
     if (!focoTargetActual || !focoEl) return;
     var r = focoTargetActual.getBoundingClientRect();
@@ -2183,7 +2202,7 @@ function enfocarElementoGuia(el) {
       'tajado', 'tajada', 'libra', 'kilo', 'paquete',
       'salsa', 'adobo', 'menu', 'navidad', 'navideno', 'campesina', 
       'francesa', 'kentucky', 'pimientas', 'cajún', 'cajun', 'orange', 'lemon'
-      , 'ciruelas'
+      , 'ciruelas', 'filete'
     ];
     var vacias = [
       'hola', 'buenas', 'buenos', 'dias', 'tardes', 'noches', 'quiero', 'quisiera',
@@ -2357,92 +2376,205 @@ function enfocarElementoGuia(el) {
   var btnTourNo = document.getElementById('btnTourNo');
   var btnSaltarTour = document.getElementById('btnSaltarTour');
   var tourActivo = false;
+var tourRunId = 0;
 
-  function cerrarPopupTour() {
-    if (overlayTour) overlayTour.classList.remove('abierto');
+function cerrarPopupTour() {
+  if (overlayTour) overlayTour.classList.remove('abierto');
+}
+
+function finalizarTour() {
+  tourRunId++; // Invalida cualquier setTimeout pendiente de pasos anteriores
+  tourActivo = false;
+  if (btnSaltarTour) btnSaltarTour.classList.remove('visible');
+  detenerVoz();
+  limpiarGuiaVisual(false);
+  if (burbuja && !burbujaOcultaManual && !estaEnInicio()) {
+    burbuja.classList.remove('guiando');
+    burbuja.classList.add('volviendo');
+    irAPosicionFija(true);
   }
+}
 
-  function finalizarTour() {
-    tourActivo = false;
-    if (btnSaltarTour) btnSaltarTour.classList.remove('visible');
-    detenerVoz();
-    limpiarGuiaVisual(true);
-  }
+function iniciarTourGuiado() {
+  finalizarTour(); // Limpia cualquier tour anterior antes de empezar uno nuevo
+  cerrarPopupTour();
+  var miRunId = ++tourRunId;
+  tourActivo = true;
+  if (btnSaltarTour) btnSaltarTour.classList.add('visible');
 
-  function iniciarTourGuiado() {
-    cerrarPopupTour();
-    tourActivo = true;
-    if (btnSaltarTour) btnSaltarTour.classList.add('visible');
+  // Asegura estar en la vista de inicio
+  var btnInicio = document.getElementById('btnVolverInicio');
+  if (btnInicio && btnInicio.style.display !== 'none') btnInicio.click();
 
-    // Asegura estar en la vista de inicio
-    var btnInicio = document.getElementById('btnVolverInicio');
-    if (btnInicio && btnInicio.style.display !== 'none') btnInicio.click();
+  var pasosTour = [
+    {
+      sel: '#btnIrCatalogo',
+      label: '1. Ver Catálogo',
+      texto: 'Aquí puedes ver todos los productos, buscar por nombre y armar tu lista de pedido.',
+      delay: 0,
+      dur: 4200
+    },
+    {
+      sel: '#btnIrMapa',
+      label: '2. Cobertura',
+      texto: 'Toca aquí para verificar si llegamos a tu dirección en Bogotá o a nivel nacional.',
+      delay: 4400,
+      dur: 4200
+    },
+    {
+      sel: '#btnDondeEncuentro',
+      label: '3. Ubicación',
+      texto: 'Si prefieres comprar directamente tu pedido, aquí encuentras nuestras sedes en el mapa.',
+      delay: 8800,
+      dur: 4000
+    },
+    {
+      sel: '#btnAbrirAsistente',
+      label: '4. Asistente',
+      texto: 'Y cuando necesites ayuda o buscar algo rápido, solo háblame o escríbeme aquí.',
+      delay: 13000,
+      dur: 4200
+    }
+  ];
 
-    var pasosTour = [
-      {
-        sel: '#btnIrCatalogo',
-        label: '1. Ver Catálogo',
-        texto: 'Aquí puedes ver todos los productos, buscar por nombre y armar tu lista de pedido.',
-        delay: 0,
-        dur: 4200
-      },
-      {
-        sel: '#btnIrMapa',
-        label: '2. Cobertura',
-        texto: 'Toca aquí para verificar si llegamos a tu dirección en Bogotá o a nivel nacional.',
-        delay: 4400,
-        dur: 4200
-      },
-      {
-        sel: '#btnDondeEncuentro',
-        label: '3. Ubicación',
-        texto: 'Si prefieres comprar directamente tu pedido, aquí encuentras nuestras sedes en el mapa.',
-        delay: 8800,
-        dur: 4000
-      },
-      {
-        sel: '#btnAbrirAsistente',
-        label: '4. Asistente',
-        texto: 'Y cuando necesites ayuda o buscar algo rápido, solo háblame o escríbeme aquí.',
-        delay: 13000,
-        dur: 4200
-      }
-    ];
+  enModoGuia = true;
+  scrollPrevioMuestra = window.scrollY;
 
-    enModoGuia = true;
-    scrollPrevioMuestra = window.scrollY;
-
-    var finTotal = 0;
-    pasosTour.forEach(function (p) {
-      if (p.delay + p.dur > finTotal) finTotal = p.delay + p.dur;
-      focoTimerSeq.push(setTimeout(function () {
-        if (!tourActivo) return;
-        senalarElemento(p.sel, p.label, 0, p.texto);
-      }, p.delay));
-    });
-
+  var finTotal = 0;
+  pasosTour.forEach(function (p) {
+    if (p.delay + p.dur > finTotal) finTotal = p.delay + p.dur;
     focoTimerSeq.push(setTimeout(function () {
-      if (tourActivo) finalizarTour();
-    }, finTotal + 350));
-  }
-
-  // Conectar botones del pop-up y botón "Saltar tour"
-  if (btnTourSi) btnTourSi.addEventListener('click', iniciarTourGuiado);
-  if (btnTourNo) btnTourNo.addEventListener('click', cerrarPopupTour);
-  if (btnSaltarTour) btnSaltarTour.addEventListener('click', finalizarTour);
-
-  // Abrir el pop-up automáticamente al cargar (solo si quieres probarlo siempre;
-  // luego puedes condicionarlo con localStorage)
-  window.addEventListener('load', function () {
-    setTimeout(function () {
-      if (overlayTour && estaEnInicio()) {
-        overlayTour.classList.add('abierto');
-      }
-    }, 1200);
+      if (!tourActivo || miRunId !== tourRunId) return;
+      senalarElemento(p.sel, p.label, 0, p.texto);
+    }, p.delay));
   });
+
+  focoTimerSeq.push(setTimeout(function () {
+    if (tourActivo && miRunId === tourRunId) finalizarTour();
+  }, finTotal + 350));
+}
+
+  // Los botones del pop-up (btnTourSi / btnTourNo) ya los controla app.js.
+// Aquí solo conectamos btnSaltarTour como respaldo de limpieza inmediata.
+if (btnSaltarTour) btnSaltarTour.addEventListener('click', finalizarTour);
+
+  /* Desactivado en index.html porque app.js ya controla la apertura del pop-up
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    if (overlayTour && estaEnInicio()) {
+      overlayTour.classList.add('abierto');
+    }
+  }, 1200);
+});
+*/
 
   // Exponer función por si quieres lanzarlo desde consola o un botón
   window.iniciarTourAsistente = iniciarTourGuiado;
+  // ===== RESETEO SUAVE DE SECCIONES AL SALIR O VOLVER A INICIO =====
+function resetearInterfazVista(seccionSaliente) {
+  // 1. Plegar acordeones de Inicio (¿Dónde los encuentro? y Horarios)
+  var acMapa = document.getElementById('acordeonMapa');
+  var btnMapaAc = document.getElementById('btnDondeEncuentro');
+  if (acMapa) acMapa.classList.remove('abierto');
+  if (btnMapaAc) {
+    btnMapaAc.classList.remove('abierta');
+    btnMapaAc.setAttribute('aria-expanded', 'false');
+  }
+
+  var acHor = document.getElementById('acordeonHorarios');
+  var btnHor = document.getElementById('btnHorarios');
+  if (acHor) acHor.classList.remove('abierto');
+  if (btnHor) {
+    btnHor.classList.remove('abierta');
+    btnHor.setAttribute('aria-expanded', 'false');
+  }
+
+  // 2. Plegar cualquier sede individual desplegada dentro de Inicio
+  document.querySelectorAll('.panelUbicacionLocal.sedeActiva').forEach(function (el) {
+    el.classList.remove('sedeActiva');
+  });
+
+  // 3. Plegar todas las preguntas frecuentes (FAQ) abiertas
+  document.querySelectorAll('#listaFaqContainer .itemFaq.abierta').forEach(function (el) {
+    el.classList.remove('abierta');
+  });
+
+  // 4. Limpiar buscador del catálogo y volver al filtro "Todos"
+  var inputBuscar = document.getElementById('inputBuscarProducto');
+  if (inputBuscar && inputBuscar.value !== '') {
+    inputBuscar.value = '';
+    inputBuscar.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  var btnLimpiarBusq = document.getElementById('btnLimpiarBusqueda');
+  if (btnLimpiarBusq) btnLimpiarBusq.classList.remove('visible');
+  if (window.CatalogoApp && typeof window.CatalogoApp.resetearAFiltroTodos === 'function') {
+    window.CatalogoApp.resetearAFiltroTodos();
+  }
+
+  // 5. Plegar armador de dirección y limpiar resultados temporales en Cobertura
+  var armador = document.getElementById('cuerpoArmador');
+  if (armador) armador.classList.remove('abierto');
+  var btnManual = document.getElementById('btnDireccionManual');
+  if (btnManual) btnManual.classList.remove('activo');
+  var sugerencias = document.getElementById('resultadosDireccion');
+  if (sugerencias) sugerencias.innerHTML = '';
+
+  // 6. Volver el scroll arriba de los contenedores internos (catálogo y página)
+  var listaCat = document.getElementById('listaProductosMarco');
+  if (listaCat) listaCat.scrollTop = 0;
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+// Conectar automáticamente al botón "Inicio"
+var btnInicioReset = document.getElementById('btnVolverInicio');
+if (btnInicioReset) {
+  btnInicioReset.addEventListener('click', function () {
+    resetearInterfazVista('inicio');
+  });
+}
+
+// Conectar también a NavegacionApp.irA si existe (por si el cambio es por voz o código)
+if (window.NavegacionApp && typeof window.NavegacionApp.irA === 'function' && !window.NavegacionApp._conReset) {
+  var _irAOriginal = window.NavegacionApp.irA;
+  window.NavegacionApp.irA = function (destino) {
+    resetearInterfazVista(destino);
+    return _irAOriginal.apply(this, arguments);
+  };
+  window.NavegacionApp._conReset = true;
+}
+
+window.resetearInterfazVista = resetearInterfazVista;
+// ===== MODO DORMIDO TRAS INACTIVIDAD EN EL CHAT (CON TRANSICIÓN GRADUAL) =====
+var timerSuenoChat = null;
+var TIEMPO_SUENO_MS = 60000; // 5s para probar (cámbialo a 60000 para 1 minuto)
+
+function despertarAvatarChat() {
+  if (typeof window.despertarAsistente === 'function') {
+    window.despertarAsistente();
+  }
+  if (timerSuenoChat) clearTimeout(timerSuenoChat);
+  // Solo vuelve a contar si el chat del asistente está abierto
+  if (overlay && overlay.classList.contains('activo')) {
+    timerSuenoChat = setTimeout(function () {
+      if (overlay.classList.contains('activo') && typeof window.dormirAsistente === 'function') {
+        window.dormirAsistente();
+      }
+    }, TIEMPO_SUENO_MS);
+  }
+}
+
+// Reinicia el reloj con cualquier interacción dentro del chat
+['pointerdown', 'keydown', 'input', 'focusin', 'touchstart'].forEach(function (ev) {
+  overlay.addEventListener(ev, despertarAvatarChat, { passive: true });
+});
+
+// Se despierta al abrir el chat y limpia el reloj al cerrarlo
+if (btnAbrir) btnAbrir.addEventListener('click', despertarAvatarChat);
+if (burbuja) burbuja.addEventListener('click', despertarAvatarChat);
+if (btnCerrar) btnCerrar.addEventListener('click', function () {
+  if (timerSuenoChat) clearTimeout(timerSuenoChat);
+  if (typeof window.despertarAsistente === 'function') window.despertarAsistente();
+});
 })();
 </script>
 </body>
