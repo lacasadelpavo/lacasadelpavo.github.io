@@ -4714,28 +4714,165 @@ setTimeout(function () {
 
     })();
     (function iniciarFrasesAvatar() {
-  const avatar = document.getElementById('avatarChatAsistente');
-  if (!avatar) return;
+      const avatar = document.getElementById('avatarChatAsistente');
+      if (!avatar) return;
 
-  const frases = [
-    "Hola!",
-    "Pregúntame",
-    "Te ayudo?",
-    "Te guío?",
-    "Estoy para ayudarte)",
-    "¡Aquí estoy!"
-  ];
+      const frases = [
+        "Hola!",
+        "¡Pregúntame algo!",
+        "¿Quieres que te ayude?",
+        "¿Te guío?",
+        "Estoy para ayudarte",
+        "¡Aquí estoy!"
+      ];
 
-  let ultima = -1;
+      let ultima = -1;
 
-  // Cambia la frase justo cuando está invisible (al reiniciar cada ciclo de 4.8s)
-  avatar.addEventListener('animationiteration', (e) => {
-    if (e.animationName !== 'holaFadeFlotante') return;
-    let idx;
-    do {
-      idx = Math.floor(Math.random() * frases.length);
-    } while (idx === ultima && frases.length > 1);
-    ultima = idx;
-    avatar.style.setProperty('--frase-hola', `"${frases[idx]}"`);
+      // Cambia la frase justo cuando está invisible (al reiniciar cada ciclo de 4.8s)
+      let pendientes = [];
+
+      function siguienteFraseSinRepetir() {
+        if (!frases.length) return;
+        if (pendientes.length === 0) {
+          // Llena y mezcla todos los índices (Fisher-Yates)
+          pendientes = frases.map((_, i) => i);
+          for (let i = pendientes.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pendientes[i], pendientes[j]] = [pendientes[j], pendientes[i]];
+          }
+          // Evita que la primera del nuevo ciclo coincida con la última del anterior
+          if (pendientes.length > 1 && pendientes[pendientes.length - 1] === ultima) {
+            const tmp = pendientes[0];
+            pendientes[0] = pendientes[pendientes.length - 1];
+            pendientes[pendientes.length - 1] = tmp;
+          }
+        }
+        const idx = pendientes.pop();
+        ultima = idx;
+        avatar.style.setProperty('--frase-hola', `"${frases[idx]}"`);
+      }
+
+      // Cambia la frase justo cuando está invisible (al reiniciar cada ciclo)
+      avatar.addEventListener('animationiteration', (e) => {
+        if (e.animationName !== 'holaFadeFlotante') return;
+        siguienteFraseSinRepetir();
+      });
+    })();
+    // =====================================================================
+//  CONTROL DE SUEÑO Y DESPERTAR DEL AVATAR (#avatarChatAsistente)
+// =====================================================================
+let timerDurmiendose = null;
+let timerDespertando = null;
+let timerInactividadAvatar = null;
+const MS_PARA_DORMIR = 20000; // 20 segundos sin actividad (ajústalo a tu gusto)
+
+function dormirAsistente() {
+  const av = document.getElementById('avatarChatAsistente');
+  if (!av || av.classList.contains('dormido') || av.classList.contains('durmiendose')) return;
+
+  clearTimeout(timerDespertando);
+  av.classList.remove('despertando');
+  av.classList.add('durmiendose');
+
+  // Espera los 3.6s de los 4 parpadeos pesados y pasa al modo dormido con las Z
+  timerDurmiendose = setTimeout(() => {
+    av.classList.remove('durmiendose');
+    av.classList.add('dormido');
+  }, 3600);
+}
+
+function despertarAsistente() {
+  const av = document.getElementById('avatarChatAsistente');
+  if (!av) return;
+
+  // Reinicia el contador de inactividad cada vez que se llama
+  clearTimeout(timerInactividadAvatar);
+  timerInactividadAvatar = setTimeout(dormirAsistente, MS_PARA_DORMIR);
+
+  // Si estaba a mitad de dormirse, solo cancela y vuelve normal
+  if (av.classList.contains('durmiendose')) {
+    clearTimeout(timerDurmiendose);
+    av.classList.remove('durmiendose');
+    return;
+  }
+
+  if (!av.classList.contains('dormido')) return;
+
+  clearTimeout(timerDurmiendose);
+  clearTimeout(timerDespertando);
+  av.classList.remove('dormido');
+  av.classList.add('despertando');
+
+  // Mantiene "Aquí sigo, jeje" y los 2 parpadeos normales (~2.4s) y vuelve al ciclo normal
+  timerDespertando = setTimeout(() => {
+    av.classList.remove('despertando');
+  }, 3050);
+}
+
+// Opcional: conectar automáticamente al movimiento/clic/teclado para probarlo de inmediato
+(function iniciarMonitorSuenoAvatar() {
+  const av = document.getElementById('avatarChatAsistente');
+  if (!av) return;
+
+  // Arranca el contador inicial
+  timerInactividadAvatar = setTimeout(dormirAsistente, MS_PARA_DORMIR);
+
+  ['pointerdown', 'keydown', 'input', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, despertarAsistente, { passive: true });
   });
+['pointerdown', 'keydown', 'input', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, despertarAsistente, { passive: true });
+  });
+})();
+
+// ===== ESTADOS: ESCRIBIENDO (mirada abajo) Y OYENDO (ondas continuas) =====
+(function () {
+  var avatarEl = document.getElementById('avatarChatAsistente');
+  var inputEl = document.getElementById('inputTextoAsist');
+  var btnMicEl = document.getElementById('btnMicAsist');
+  if (!avatarEl) return;
+
+  var timerEscribiendo = null;
+
+  function actualizarMiradaTexto() {
+    if (!inputEl) return;
+    var len = inputEl.value.length;
+    var progreso = Math.min(len / 28, 1);
+    var offsetX = (-6 + progreso * 12).toFixed(1) + 'px';
+    avatarEl.style.setProperty('--mirada-x', offsetX);
+  }
+
+  function activarEscribiendo() {
+    if (avatarEl.classList.contains('oyendo')) return;
+    actualizarMiradaTexto();
+    avatarEl.classList.add('escribiendo');
+    if (timerEscribiendo) clearTimeout(timerEscribiendo);
+    timerEscribiendo = setTimeout(function () {
+      avatarEl.classList.remove('escribiendo');
+      avatarEl.style.setProperty('--mirada-x', '0px');
+    }, 1200);
+  }
+
+  if (inputEl) {
+    inputEl.addEventListener('input', activarEscribiendo);
+    inputEl.addEventListener('focus', activarEscribiendo);
+    inputEl.addEventListener('blur', function () {
+      if (timerEscribiendo) clearTimeout(timerEscribiendo);
+      avatarEl.classList.remove('escribiendo');
+      avatarEl.style.setProperty('--mirada-x', '0px');
+    });
+  }
+
+  if (btnMicEl && typeof MutationObserver !== 'undefined') {
+    function syncOyendo() {
+      var estaEscuchando = btnMicEl.classList.contains('escuchando');
+      avatarEl.classList.toggle('oyendo', estaEscuchando);
+      if (estaEscuchando) {
+        avatarEl.classList.remove('escribiendo');
+      }
+    }
+    var obsMic = new MutationObserver(syncOyendo);
+    obsMic.observe(btnMicEl, { attributes: true, attributeFilter: ['class'] });
+    syncOyendo();
+  }
 })();
