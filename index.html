@@ -1923,11 +1923,11 @@ function hablarTexto(texto, alTerminar) {
 
       var pasosBogota = [
         { sel: null, label: '', texto: 'Sí llegamos a Bogotá. El domicilio vale ' + formatearPesos(resultado.tarifa) + ' pesos.' },
-        { sel: '#btnUsarUbicacion', label: '1. Mi Ubicación', texto: 'Toca el botón rojo "Mi Ubicación" para detectarla automáticamente.' },
-        { sel: '#btnDireccionManual', label: '2. Quiero armarla', texto: 'O toca el botón verde "Quiero armarla" para ingresarla paso a paso.' },
-        { sel: '#direccionFinal', label: 'O escríbela aquí', texto: 'Si prefieres escribirla, toca este cuadro de texto.' },
-        { sel: '#btnValidarDir', label: '3. Validar', texto: 'Cuando esté lista, toca el botón azul "Validar".' },
-        { sel: '#botonesExternos .btnWa', label: '4. Pedir por WhatsApp', texto: 'Si es válida, toca "Pedir por WhatsApp". Si no, te esperamos en nuestros almacenes.' }
+        { sel: '#btnUsarUbicacion', label: '1. Mi Ubicación', texto: 'Puedes usar tu ubicación tocando el botón rojo "Mi Ubicación" y se detectará automáticamente.' },
+        { sel: '#btnDireccionManual', label: '2. Quiero armarla', texto: 'O puedes armarla manualmente tocando el botón verde "Quiero armarla" para ingresarla paso a paso.' },
+        { sel: '#direccionFinal', label: 'O escríbela aquí', texto: 'Si prefieres escribirla, toca el boton verde y luego este cuadro de texto.' },
+        { sel: '#btnValidarDir', label: '3. Validar', texto: 'Cuando esté lista la direccion, toca el botón azul "Validar".' },
+        { sel: '#botonesExternos .btnWa', label: '4. Pedir por WhatsApp', texto: 'Si es válida, puedes tocar el boton verde "Pedir por WhatsApp". Si no, te esperamos en nuestros almacenes.' }
       ];
 
       agregarMsg(pasosBogota.map(function (p) { return p.texto; }).join(' '), 'bot');
@@ -2090,7 +2090,7 @@ function hablarTexto(texto, alTerminar) {
       return;
     }
     // 0.2. Ubicación / Sedes / Visitar / Tienda o Almacén
-    if (/\b(donde quedan|donde estan|donde los encuentro|donde se encuentran|donde puedo encontrarlos|donde puedo encontrar|donde encontrarlos|donde encontrar|como encontrarlos|como los encuentro|donde ubicarlos|donde los ubico|ubicacion|ubicados|direccion|direcciones|sede|sedes|punto|puntos|punto fisico|puntos fisicos|tienda|tiendas|local|locales|almacen|almacenes|negocio|sucursal|sucursales|ir a la tienda|ir al almacen|ir al local|ir alla|quiero ir|puedo ir|visitar|visitarlos|visitar la tienda|visitar el almacen|pasar por|recoger|recogerlo|recoger en tienda|retirar|retirar en tienda|comprar personalmente|en persona|como llego|como llegar|mapa de ubicacion)\b/.test(base)) {
+    if (/\b(donde quedan|ubicarlos|ubicarles|donde estan|donde los encuentro|donde se encuentran|donde puedo encontrarlos|donde puedo encontrar|donde encontrarlos|donde encontrar|como encontrarlos|como los encuentro|donde ubicarlos|donde los ubico|ubicacion|ubicados|direccion|direcciones|sede|sedes|punto|puntos|punto fisico|puntos fisicos|tienda|tiendas|local|locales|almacen|almacenes|negocio|sucursal|sucursales|ir a la tienda|ir al almacen|ir al local|ir alla|quiero ir|puedo ir|visitar|visitarlos|visitar la tienda|visitar el almacen|pasar por|recoger|recogerlo|recoger en tienda|retirar|retirar en tienda|comprar personalmente|en persona|como llego|como llegar|mapa de ubicacion|hallar|hallarlos|hallarles)\b/.test(base)) {
       guiarEnPantalla(function () {
         NavegacionApp.irA('inicio');
         if (window.SedesApp && typeof window.SedesApp.abrirYResaltar === 'function') {
