@@ -2613,24 +2613,5 @@ if (btnCerrar) btnCerrar.addEventListener('click', function () {
 });
 })();
 </script>
-<script id="diagnostico">
-window.addEventListener('load', function () {
-  setTimeout(function () {
-    var n = 0, t0 = performance.now();
-    (function contar(t) {
-      n++;
-      if (t - t0 < 1200) return requestAnimationFrame(contar);
-      alert(
-        'Modo eficiencia: ' + document.documentElement.classList.contains('modo-eficiencia') +
-        '\nRAM: ' + navigator.deviceMemory +
-        '\nNúcleos: ' + navigator.hardwareConcurrency +
-        '\nFPS: ' + Math.round(n * 1000 / (t - t0)) +
-        '\nMenos movimiento: ' + matchMedia('(prefers-reduced-motion: reduce)').matches +
-        '\nMenos transparencia: ' + matchMedia('(prefers-reduced-transparency: reduce)').matches
-      );
-    })(t0);
-  }, 5000);
-});
-</script>
 </body>
 </html>
