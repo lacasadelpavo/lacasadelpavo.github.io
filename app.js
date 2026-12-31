@@ -112,15 +112,29 @@
       const pieCat = $('accionesPie');
       if (!switchCat) return;
       esperarLayoutEstable(pieCat || switchCat, function () {
-        const rectSwitch = switchCat.getBoundingClientRect();
-        let destinoY = window.scrollY + rectSwitch.top - 12;
-        if (pieCat) {
-          const rectPie = pieCat.getBoundingClientRect();
-          const altoBloque = rectPie.bottom - rectSwitch.top;
-          if (altoBloque <= window.innerHeight - 16) {
-            destinoY = window.scrollY + rectSwitch.top - Math.max(10, (window.innerHeight - altoBloque) / 2);
+        const vista = $('vistaCatalogo');
+        if (vista.classList.contains('catalogo-fullscreen')) return;
+        const margenArriba = 58; // espacio para el botón flotante "Inicio"
+        const margenAbajo = 10;
+
+        // La lista (o el PDF) que se esté mostrando
+        const marco = [$('listaProductosMarco'), $('visorMarco')].find(function (el) {
+          return el && el.offsetParent !== null;
+        });
+
+        // Si no cabe todo, solo se acorta el área que ya tiene scroll propio
+        if (marco && pieCat) {
+          marco.style.height = marco.style.maxHeight = marco.style.minHeight = '';
+          const altoMarco = marco.getBoundingClientRect().height;
+          const resto = pieCat.getBoundingClientRect().bottom - switchCat.getBoundingClientRect().top - altoMarco;
+          const disponible = window.innerHeight - margenArriba - margenAbajo - resto;
+          if (altoMarco > disponible) {
+            const alto = Math.max(160, Math.floor(disponible)) + 'px';
+            marco.style.height = marco.style.maxHeight = marco.style.minHeight = alto;
           }
         }
+
+        const destinoY = window.scrollY + switchCat.getBoundingClientRect().top - margenArriba;
         window.scrollTo({ top: Math.max(0, destinoY), behavior: 'smooth' });
       });
     }
@@ -293,6 +307,7 @@ window.ScrollLockApp = (() => {
       let vistaActual = 'inicio';
 
       function resetearSeccion(vistaAnterior) {
+        document.querySelectorAll('[data-lcdp-validar-temp]').forEach(function (b) { b.remove(); });
         if (window.ScrollLockApp && typeof window.ScrollLockApp.limpiarTodo === 'function') {
           window.ScrollLockApp.limpiarTodo();
         }
@@ -535,7 +550,8 @@ window.ScrollLockApp = (() => {
       }
 
       function seleccionarSede(idx) {
-        const nuevoIdx = (sedeAbiertaIdx === idx && sedesActuales.length > 1) ? -1 : idx;
+        const yaActiva = itemsSedes[idx].tarjeta.classList.contains('sedeActiva');
+        const nuevoIdx = (yaActiva && sedesActuales.length > 1) ? -1 : idx;
         sedeAbiertaIdx = nuevoIdx;
 
         itemsSedes.forEach(function (it, i) {
@@ -546,6 +562,7 @@ window.ScrollLockApp = (() => {
 
         if (sedeAbiertaIdx >= 0) {
           setTimeout(function () { inicializarORefrescarMapaSede(sedeAbiertaIdx); }, 260);
+          setTimeout(function () { inicializarORefrescarMapaSede(sedeAbiertaIdx); }, 650);
           autoScrollAlDesplegar(itemsSedes[sedeAbiertaIdx].tarjeta, 380);
         }
       }
@@ -645,7 +662,7 @@ window.ScrollLockApp = (() => {
         acordeon.classList.toggle('abierto', abierto);
 
         if (abierto) {
-          if (sedesActuales.length === 1 && sedeAbiertaIdx !== 0) {
+          if (sedesActuales.length === 1 && itemsSedes[0] && !itemsSedes[0].tarjeta.classList.contains('sedeActiva')) {
             seleccionarSede(0);
           } else {
             if (sedeAbiertaIdx >= 0) {
@@ -4118,6 +4135,10 @@ function pedirCatalogo(forzar) {
         const posicion = recorridoAntes > 0 ? marco.scrollTop / recorridoAntes : 0;
 
         vistaCatalogoEl.classList.toggle('catalogo-fullscreen', activar);
+if (activar) {
+  const visor = $('visorMarco');
+  if (visor) visor.style.height = visor.style.maxHeight = visor.style.minHeight = '';
+}
 document.documentElement.style.overflow = activar ? 'hidden' : '';
 document.body.style.overflow = activar ? 'hidden' : '';
 
@@ -4168,6 +4189,20 @@ if (!activar) cuadrarVistaCatalogo();
           categoriaActiva = 'todas';
           renderizarChipsCategorias();
           renderizarListaProductos();
+        },
+        buscarSinMostrar: function (texto) {
+          var consulta = productosCargados
+            ? Promise.resolve({ ok: true, productos: datosProductos.productos })
+            : pedirProductos(false).then(function (res) {
+                window.__pfProductos = Promise.resolve(res); // el catálogo reutiliza esta respuesta
+                return res;
+              });
+          return consulta.then(function (res) {
+            if (!res || !res.ok || !res.productos || !res.productos.length) throw new Error('sin lista');
+            var tokens = tokensBusqueda(texto);
+            if (!tokens.length) return 0;
+            return res.productos.filter(function (p) { return puntajeBusqueda(p, tokens) > 0; }).length;
+          });
         },
         obtenerProductoPorNombre: function (nombreBuscado) {
           var q = normalizarTexto(nombreBuscado).trim();
@@ -4758,7 +4793,7 @@ setTimeout(function () {
         siguienteFraseSinRepetir();
       });
     })();
-    // =====================================================================
+// =====================================================================
 //  CONTROL DE SUEÑO Y DESPERTAR DEL AVATAR (#avatarChatAsistente)
 // =====================================================================
 let timerDurmiendose = null;
@@ -4785,9 +4820,7 @@ function despertarAsistente() {
   const av = document.getElementById('avatarChatAsistente');
   if (!av) return;
 
-  // Reinicia el contador de inactividad cada vez que se llama
-  clearTimeout(timerInactividadAvatar);
-  timerInactividadAvatar = setTimeout(dormirAsistente, MS_PARA_DORMIR);
+  // El tiempo de inactividad lo controla el chat (index.html)
 
   // Si estaba a mitad de dormirse, solo cancela y vuelve normal
   if (av.classList.contains('durmiendose')) {
@@ -4809,21 +4842,12 @@ function despertarAsistente() {
   }, 3050);
 }
 
-// Opcional: conectar automáticamente al movimiento/clic/teclado para probarlo de inmediato
-(function iniciarMonitorSuenoAvatar() {
+function reiniciarSuenoAvatar() {
+  clearTimeout(timerDurmiendose);
+  clearTimeout(timerDespertando);
   const av = document.getElementById('avatarChatAsistente');
-  if (!av) return;
-
-  // Arranca el contador inicial
-  timerInactividadAvatar = setTimeout(dormirAsistente, MS_PARA_DORMIR);
-
-  ['pointerdown', 'keydown', 'input', 'touchstart'].forEach(function (ev) {
-    document.addEventListener(ev, despertarAsistente, { passive: true });
-  });
-['pointerdown', 'keydown', 'input', 'touchstart'].forEach(function (ev) {
-    document.addEventListener(ev, despertarAsistente, { passive: true });
-  });
-})();
+  if (av) av.classList.remove('dormido', 'durmiendose', 'despertando');
+}
 
 // ===== ESTADOS: ESCRIBIENDO (mirada abajo) Y OYENDO (ondas continuas) =====
 (function () {
