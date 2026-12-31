@@ -1486,6 +1486,19 @@ function hablarTexto(texto, alTerminar) {
     siguiente();
   }
 
+  function narrarConNube(texto, alTerminar) {
+    hablarYMostrarNubePorFrases(dividirTextoEnPedazos(texto), true, function () {
+      ocultarNube();
+      desactivarBloqueoScrollGuia();
+      if (burbuja && burbuja.classList.contains('guiando')) {
+        burbuja.classList.remove('guiando');
+        burbuja.classList.add('volviendo');
+        irAPosicionFija(true);
+      }
+      if (alTerminar) alTerminar();
+    });
+  }
+
   function normalizarSimple(s) {
     return String(s || '')
       .toLowerCase()
@@ -1616,7 +1629,6 @@ function hablarTexto(texto, alTerminar) {
   activarBloqueoScrollGuia();
 
   function paso(ahora) {
-    if (!enModoGuia && !focoTargetActual) { barridoRafId = 0; return; }
     var t = Math.min(1, (ahora - inicio) / dur);
     var ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     contenedor.scrollTop = startY + (maxScroll - startY) * ease;
@@ -1625,9 +1637,7 @@ function hablarTexto(texto, alTerminar) {
     } else {
       barridoRafId = 0;
       focoTimerSeq.push(setTimeout(function () {
-        if (enModoGuia || focoTargetActual) {
-          contenedor.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        contenedor.scrollTo({ top: 0, behavior: 'smooth' });
         if (!focoTargetActual) desactivarBloqueoScrollGuia();
       }, 700));
     }
@@ -1686,6 +1696,7 @@ function hablarTexto(texto, alTerminar) {
 
   function limpiarGuiaVisual(regresarScroll) {
   detenerVoz();
+  quitarValidarTemporal();
   desactivarBloqueoScrollGuia();
   focoTimerSeq.forEach(function (t) { clearTimeout(t); });
   focoTimerSeq = [];
@@ -1756,8 +1767,21 @@ function hablarTexto(texto, alTerminar) {
     posicionarBurbujaYNube(r, nubeEl ? nubeEl.textContent : '');
   }
 
+  function quitarValidarTemporal() {
+    document.querySelectorAll('[data-lcdp-validar-temp]').forEach(function (b) { b.remove(); });
+  }
+
   function senalarElemento(selectorOEl, etiqueta, duracionMs, textoNube) {
     var el = typeof selectorOEl === 'string' ? document.querySelector(selectorOEl) : selectorOEl;
+    quitarValidarTemporal();
+    if (selectorOEl === '#btnValidarDir' && el && !el.classList.contains('visible')) {
+      var clon = el.cloneNode(true);
+      clon.removeAttribute('id');
+      clon.setAttribute('data-lcdp-validar-temp', '1');
+      clon.classList.add('visible');
+      el.parentNode.insertBefore(clon, el.nextSibling);
+      el = clon;
+    }
     if (!el || !focoEl) return;
 
     var r = el.getBoundingClientRect();
@@ -1847,10 +1871,12 @@ function hablarTexto(texto, alTerminar) {
     if (minimizar) {
       minimizarABurbuja();
       if (!omitirNube) {
-        // Muestra la nube escrita aunque NO haya audio
+        // Con voz: la nube avanza con el audio. Sin voz: igual que antes
         setTimeout(function () {
-          mostrarNubeSola(texto, 3600);
+          if (porVoz) narrarConNube(texto);
+          else mostrarNubeSola(texto, 3600);
         }, 220);
+        return;
       }
     }
     if (porVoz) hablarTexto(texto);
@@ -1959,14 +1985,19 @@ function hablarTexto(texto, alTerminar) {
         'Para ' + resultado.muni.nombre + ' tenemos cobertura en la zona "' + resultado.grupo.nombre + '", ' +
         'vale ' + formatearPesos(tarifaC) + ' pesos. ' +
         (resultado.grupo.minimo > 0 ? 'El pedido mínimo es de ' + formatearPesos(resultado.grupo.minimo) + ' pesos.' : '').trim();
-      responderAsist(msgCundi, porVoz, true, true);
+      responderAsist(msgCundi, false, true, true);
       setTimeout(function () {
-        var duracionTotal = mostrarNubeSola(msgCundi, 3600) || 4000;
-        focoTimerSeq.push(setTimeout(function () {
+        var seguir = function () {
           ejecutarSecuenciaGuia([
             { sel: '#botonesExternos .btnWa, #botonesExternos', label: 'Pedir por WhatsApp', texto: 'Toca aquí en "Pedir por WhatsApp" para continuar.', delay: 0, dur: 3800 }
           ]);
-        }, duracionTotal + 150));
+        };
+        if (porVoz) {
+          narrarConNube(msgCundi, seguir);
+        } else {
+          var duracionTotal = mostrarNubeSola(msgCundi, 3600) || 4000;
+          focoTimerSeq.push(setTimeout(seguir, duracionTotal + 150));
+        }
       }, 220);
       return;
     }
@@ -1987,14 +2018,19 @@ function hablarTexto(texto, alTerminar) {
       var msgNac =
         'Para ' + c.ciudad + ' tenemos cobertura nacional, vale ' + formatearPesos(c.tarifa) + ' pesos, ' +
         'esos pedidos salen el ' + c.diaParte + ' y llegan ' + c.diaLlega + '.';
-      responderAsist(msgNac, porVoz, true, true);
+      responderAsist(msgNac, false, true, true);
       setTimeout(function () {
-        var duracionTotal = mostrarNubeSola(msgNac, 3600) || 4000;
-        focoTimerSeq.push(setTimeout(function () {
+        var seguir = function () {
           ejecutarSecuenciaGuia([
             { sel: '#botonesExternos .btnWa, #botonesExternos', label: 'Pedir por WhatsApp', texto: 'Toca aquí en "Pedir por WhatsApp" para continuar.', delay: 0, dur: 3800 }
           ]);
-        }, duracionTotal + 150));
+        };
+        if (porVoz) {
+          narrarConNube(msgNac, seguir);
+        } else {
+          var duracionTotal = mostrarNubeSola(msgNac, 3600) || 4000;
+          focoTimerSeq.push(setTimeout(seguir, duracionTotal + 150));
+        }
       }, 220);
     }
   }
@@ -2078,9 +2114,13 @@ function hablarTexto(texto, alTerminar) {
       { sel: '#btnFaqWhatsapp', texto: 'Pulsar el botón verde «¿Tienes otra duda? Escríbenos».' }
     ], porVoz);
   }
+  var turnoConsulta = 0;
+
   function procesarConsulta(texto, porVoz) {
     var q = String(texto || '').trim();
     if (!q) return;
+    var turno = ++turnoConsulta;
+    limpiarGuiaVisual(false);
     agregarMsg(q, 'user');
 
     var base = normalizarSimple(q);
@@ -2249,7 +2289,14 @@ function hablarTexto(texto, alTerminar) {
     });
     var limpia = encontradas.length
       ? encontradas.join(' ')
-      : (sinRelleno.length ? sinRelleno.join(' ') : q.trim());
+      : sinRelleno.join(' ');
+    if (!limpia) {
+      var sinResultado = 'No encontré resultados para tu consulta, intenta nuevamente con alguna palabra como "Pavo", "Pechuga", etc.';
+      agregarMsg(sinResultado, 'bot');
+      if (porVoz) hablarTexto(sinResultado);
+      return;
+    }
+    var mostrarEnCatalogo = function () {
     var limpiaNorm = normalizarSimple(limpia);
     var btnCat = document.getElementById('btnIrCatalogo');
     if (btnCat) btnCat.click();
@@ -2262,6 +2309,7 @@ function hablarTexto(texto, alTerminar) {
       inputCat.dispatchEvent(new Event('input', { bubbles: true }));
     }
     setTimeout(function () {
+      if (turno !== turnoConsulta) return;
       var tarjetas = document.querySelectorAll('#listaProductosMarco .tarjetaProducto');
       var respuesta = '';
 
@@ -2314,27 +2362,34 @@ function hablarTexto(texto, alTerminar) {
         }
         agregarMsg(respuesta, 'bot');
         minimizarABurbuja();
-        if (porVoz && !objetivo) hablarTexto(respuesta);
         if (objetivo) {
           // 1. Abre el detalle del producto
           objetivo.click();
-          if (porVoz) hablarTexto(respuesta);
-          // 2. Muestra la explicación por pedazos y barre el modal si no cabe en pantalla
+          // 2. Explica por pedazos, barre el modal y al final señala el botón
           setTimeout(function () {
-            var duracionTotal = mostrarNubeSola(respuesta, 3200) || 3200;
-            var bodyModal = document.getElementById('bodyDetalleProd');
-            if (bodyModal) hacerBarridoLento(bodyModal, duracionTotal);
-            focoTimerSeq.push(setTimeout(function () {
+            if (turno !== turnoConsulta) return;
+            var senalarAgregar = function () {
               var btnAdd = document.querySelector('#footerDetalleProd .btnPrimarioSheet');
               if (btnAdd && !btnAdd.disabled) {
                 senalarElemento(btnAdd, '', 4200, 'Toca aquí en "Agregar a la lista" para sumarlo a tu pedido.');
               }
-            }, duracionTotal + 120));
+            };
+            var duracionTotal = porVoz
+              ? Math.max(3200, respuesta.length * 75)
+              : (mostrarNubeSola(respuesta, 3200) || 3200);
+            var bodyModal = document.getElementById('bodyDetalleProd');
+            if (bodyModal) hacerBarridoLento(bodyModal, duracionTotal);
+            if (porVoz) narrarConNube(respuesta, senalarAgregar);
+            else focoTimerSeq.push(setTimeout(senalarAgregar, duracionTotal + 120));
           }, 220);
         } else {
-          // Cuando hay varios resultados (ej. 5 opciones): SÍ muestra la nubecita y hace barrido lento en el catálogo
+          // Varios resultados: nube y barrido lento en el catálogo
           setTimeout(function () {
-            var duracionTotal = mostrarNubeSola(respuesta, 3400) || 3400;
+            if (turno !== turnoConsulta) return;
+            var duracionTotal = porVoz
+              ? Math.max(3400, respuesta.length * 75)
+              : (mostrarNubeSola(respuesta, 3400) || 3400);
+            if (porVoz) narrarConNube(respuesta);
             var listaCat = document.getElementById('listaProductosMarco');
             if (listaCat) hacerBarridoLento(listaCat, Math.max(3200, duracionTotal));
           }, 220);
@@ -2344,6 +2399,28 @@ function hablarTexto(texto, alTerminar) {
         if (porVoz) hablarTexto(respuesta);
       }
     }, 600);
+    };
+
+    // Primero busca por dentro; solo abre el catálogo si hay algo
+    var noHallado = function (mensaje) {
+      agregarMsg(mensaje, 'bot');
+      if (porVoz) hablarTexto(mensaje);
+    };
+    if (!window.CatalogoApp || !window.CatalogoApp.buscarSinMostrar) {
+      mostrarEnCatalogo();
+    } else {
+      if (estado) estado.textContent = 'Buscando...';
+      window.CatalogoApp.buscarSinMostrar(limpia).then(function (cantidad) {
+        if (turno !== turnoConsulta) return;
+        if (estado) estado.textContent = 'Toca para hablar';
+        if (cantidad > 0) mostrarEnCatalogo();
+        else noHallado('No encontré "' + limpia + '" en nuestra lista. Prueba otra vez.');
+      }).catch(function () {
+        if (turno !== turnoConsulta) return;
+        if (estado) estado.textContent = 'Toca para hablar';
+        noHallado('No pude consultar la lista en este momento. Prueba otra vez.');
+      });
+    }
   }
 
   if (btnEnviar && inputTexto) {
@@ -2453,7 +2530,7 @@ function iniciarTourGuiado() {
     {
       sel: '#btnIrMapa',
       label: '2. Cobertura',
-      texto: 'Toca aquí para verificar si llegamos a tu dirección en Bogotá o a nivel nacional.',
+      texto: 'Puedes verificar si llegamos a tu dirección en Bogotá o a nivel nacional, tocando aquí',
       delay: 4400,
       dur: 4200
     },
@@ -2582,7 +2659,7 @@ if (window.NavegacionApp && typeof window.NavegacionApp.irA === 'function' && !w
 window.resetearInterfazVista = resetearInterfazVista;
 // ===== MODO DORMIDO TRAS INACTIVIDAD EN EL CHAT (CON TRANSICIÓN GRADUAL) =====
 var timerSuenoChat = null;
-var TIEMPO_SUENO_MS = 60000; // 5s para probar (cámbialo a 60000 para 1 minuto)
+var TIEMPO_SUENO_MS = 65000; // 20 segundos sin actividad dentro del chat
 
 function despertarAvatarChat() {
   if (typeof window.despertarAsistente === 'function') {
@@ -2604,13 +2681,19 @@ function despertarAvatarChat() {
   overlay.addEventListener(ev, despertarAvatarChat, { passive: true });
 });
 
-// Se despierta al abrir el chat y limpia el reloj al cerrarlo
-if (btnAbrir) btnAbrir.addEventListener('click', despertarAvatarChat);
-if (burbuja) burbuja.addEventListener('click', despertarAvatarChat);
-if (btnCerrar) btnCerrar.addEventListener('click', function () {
-  if (timerSuenoChat) clearTimeout(timerSuenoChat);
-  if (typeof window.despertarAsistente === 'function') window.despertarAsistente();
-});
+// Al abrir el chat empieza a contar; al cerrarlo se cancela todo
+var chatEstabaAbierto = overlay.classList.contains('activo');
+new MutationObserver(function () {
+  var abierto = overlay.classList.contains('activo');
+  if (abierto === chatEstabaAbierto) return;
+  chatEstabaAbierto = abierto;
+  if (abierto) {
+    despertarAvatarChat();
+  } else {
+    clearTimeout(timerSuenoChat);
+    if (typeof window.reiniciarSuenoAvatar === 'function') window.reiniciarSuenoAvatar();
+  }
+}).observe(overlay, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 </body>
